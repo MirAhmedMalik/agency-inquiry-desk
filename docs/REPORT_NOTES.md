@@ -40,3 +40,19 @@
 - The emergency stop acts at the next permission check, LLM call, token use, or message. A call already in progress finishes; its result still cannot be sent without a usable token.
 - An account lockout can be triggered by anyone who knows a user name.
 - The permission table is the spec's first version plus actions it implies (sign-offs, config approval, data deletion approval, resume).
+
+## Step 4 limits
+- The "fake mail server" is a **local folder of email files**, not a network mail server. Real Gmail comes at step 11.
+- The Front Desk service does not yet watch the mailbox by itself; intake runs when called. This gets wired in with the agents.
+- Sender check trusts an `Authentication-Results` header from our mail server's name; in fake mail we write it ourselves. Must be re-checked against real Gmail at step 11. No header means quarantine.
+- Hidden-text detection covers inline styles, hidden elements, comments, and invisible characters. Text hidden by CSS class rules, same-colour backgrounds, or images is **not** detected.
+- Attack patterns are a short English list and can be avoided by rewording. Long coded text is only partly detected.
+- PDF checks look for active content markers and may miss compressed or disguised ones. PDF text is not checked for hidden (white or tiny) text. Images are not read (no OCR). **No virus scan.**
+- The "strange link" and English checks are rough rules and can be wrong both ways.
+- Hiding card, ID, and password numbers is pattern based; other formats can slip through.
+- The neutral reply for quarantined emails, the short reply for empty or off-topic emails, grouping many emails into one, extra contacts named by the client, and slowing or auto-blocking repeat attackers are **not built yet**.
+- Conversation-wide watch for slow attacks and canary words are not built yet (canary check belongs with the Output Reviewer, step 8).
+- A "stop" reply stops the case and flags it; deleting the data is a staff action that is not built yet (step 13).
+- The consent notice waits for human approval: spec 13 lets fixed messages go automatically, but spec 19 requires approval for the first email to a new address. The stricter rule is followed.
+- The Input Guard has **not been tested with a real AI** yet (no provider or key). Its code checks are tested with a stand-in.
+- pypdf 7.2.0 added (BSD-3-Clause).

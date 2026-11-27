@@ -1,0 +1,23 @@
+# Fixed messages: no AI text. The case number is added to the subject by code.
+
+[consent_notice]
+subject = "We got your message"
+body = """
+Hello,
+
+Thank you for writing to us.
+
+Before we continue, please know:
+- We keep your name, email address, and what you tell us about your project, so we can help you.
+- An AI service outside Pakistan helps us read your messages. Our team checks our work.
+- Your original emails are kept for a short time (30 days).
+- You can ask to see or delete your information, or reply STOP at any time.
+- Please do not send card numbers, passwords, or ID numbers.
+
+Next step: if this is fine, reply with the words "I agree".
+
+To reach a person, reply and write "I want to talk to a person".
+
+This message was written by an AI assistant, reviewed by our team.
+Sample Software House (Karachi)
+"""
