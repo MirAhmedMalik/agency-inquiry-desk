@@ -2,7 +2,8 @@
 
 A secure, governed multi-agent system that takes a software house from a client's first email to the handoff to developers.
 All data is fake. It is being built step by step; the agents are **not built yet** (see `docs/STEP_LOG.md`).
-Built so far: databases, tamper-evident audit log, cost-capped LLM layer with replay mode, two services exchanging signed A2A messages.
+Built so far: databases, tamper-evident audit log, cost-capped LLM layer with replay mode, two services exchanging signed A2A messages,
+staff logins and roles, approval tokens, and the emergency stop (no screens yet).
 The run command starts both services on this computer (ports 8701 and 8702), sends fake messages, and stops them.
 
 ## Quick start (Windows PowerShell)

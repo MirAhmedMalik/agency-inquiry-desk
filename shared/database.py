@@ -21,6 +21,45 @@ CREATE TABLE IF NOT EXISTS llm_cache (
     reply TEXT NOT NULL,
     at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS staff (
+    username TEXT PRIMARY KEY,
+    password TEXT NOT NULL,     -- scrypt hash
+    totp TEXT NOT NULL,         -- encrypted
+    roles TEXT NOT NULL,
+    failed INTEGER NOT NULL DEFAULT 0,
+    locked_until TEXT,
+    last_step INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS sessions (
+    token TEXT PRIMARY KEY,     -- fingerprint only
+    username TEXT NOT NULL,
+    created TEXT NOT NULL,
+    seen TEXT NOT NULL,
+    password_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS agent_keys (
+    agent TEXT NOT NULL,
+    case_id TEXT NOT NULL,
+    fingerprint TEXT NOT NULL,
+    PRIMARY KEY (agent, case_id)
+);
+CREATE TABLE IF NOT EXISTS approvals (
+    id INTEGER PRIMARY KEY,
+    action TEXT NOT NULL,
+    case_id TEXT,
+    item TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    content_hash TEXT NOT NULL,
+    contributors TEXT NOT NULL,
+    status TEXT NOT NULL,       -- waiting, approved, rejected, used, void
+    approver TEXT,
+    token TEXT,                 -- fingerprint only
+    expires TEXT
+);
+CREATE TABLE IF NOT EXISTS stops (
+    scope TEXT PRIMARY KEY,     -- 'system' or a case number
+    reason TEXT NOT NULL
+);
 """
 
 

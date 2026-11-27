@@ -38,3 +38,14 @@ Merged into `main` after CI passed.
 **Left for later:** see "Step 2 limits" in REPORT_NOTES.
 
 **Where I stopped:** pull request for step 2 opened. Next: merge after green CI, then step 3 (read spec 3, 11, 20, 23).
+Merged into `main` after CI passed.
+
+## Step 3: Access
+
+**Plan (branch `step-3-access`):** staff logins with phone-app code, six roles from `config/permissions.toml`, four-eyes, one-use approval tokens, per-case agent keys, emergency stop and case pause wired into services and the LLM layer.
+**Built:** as planned (`shared/auth/`, `shared/control.py`).
+**Tested:** 71 free tests pass, including every role against every action, token misuse, and the stop.
+**Fixed:** one file write failed once while editing (Windows); re-run was fine.
+**Left for later:** see "Step 3 limits" in REPORT_NOTES.
+
+**Where I stopped:** pull request for step 3 opened. Next: merge after green CI, then step 4 (read spec 13, 14.3, 17, 18, 19).

@@ -14,6 +14,8 @@ from shared.a2a.signing import create_keys, load_private, load_publics
 from shared.a2a.transport import build_app, deliver
 from shared.audit import AuditLog
 from shared.clock import FakeClock
+from shared.control import Control
+from shared.database import create_database
 
 BRIEF = {"summary": "fake cafe", "needs": ["online orders"]}
 SAMPLES = {
@@ -32,6 +34,8 @@ SAMPLES = {
 @pytest.fixture
 def world(tmp_path):
     create_keys(tmp_path / "keys")
+    create_database(tmp_path / "main.db")
+    control = Control(tmp_path / "main.db")
     clock = FakeClock(datetime(2026, 11, 27, 6, 0, tzinfo=timezone.utc))
     audit = AuditLog.create(tmp_path / "audit.db", tmp_path / "audit.key", clock)
     keys = {p: load_private(tmp_path / "keys", p) for p in (FRONT, BACK, MANAGEMENT)}
@@ -43,7 +47,8 @@ def world(tmp_path):
         return seal(keys[signer or sender], message_type=message_type, sender=sender,
                     recipient=recipient, case_id=case_id, body=body, clock=clock)
 
-    return SimpleNamespace(clock=clock, audit=audit, keys=keys, inbox=inbox, make=make)
+    return SimpleNamespace(clock=clock, audit=audit, keys=keys, inbox=inbox, make=make,
+                           control=control)
 
 
 def test_every_allowed_type_passes(world):
@@ -109,14 +114,15 @@ def test_long_life_message_is_rejected_even_if_signed(world):
 def test_round_trip_over_real_a2a_with_the_fake_agent(world):
     """Both A2A apps run in memory: no network port is opened."""
     async def run():
-        front_app = build_app(FRONT, "http://127.0.0.1:8701/", world.inbox[FRONT])
+        front_app = build_app(FRONT, "http://127.0.0.1:8701/", world.inbox[FRONT], world.control)
         async with httpx.AsyncClient(transport=httpx.ASGITransport(front_app)) as to_front:
             async def send_back(url, wire):
                 return await deliver(url, wire, to_front)
 
             handler = make_handler(world.keys[BACK], "http://127.0.0.1:8701/", send_back,
                                    world.clock)
-            back_app = build_app(BACK, "http://127.0.0.1:8702/", world.inbox[BACK], handler)
+            back_app = build_app(BACK, "http://127.0.0.1:8702/", world.inbox[BACK], world.control,
+                                 handler)
             async with httpx.AsyncClient(transport=httpx.ASGITransport(back_app)) as to_back:
                 wire = world.make()
                 forged = {**world.make(), "signature": wire["signature"]}
@@ -132,3 +138,19 @@ def test_round_trip_over_real_a2a_with_the_fake_agent(world):
     assert world.inbox[FRONT].messages() == [("C-1", "matching_result", "new")]
     assert world.inbox[BACK].messages() == [("C-1", "new_case_brief", "done")]
     assert world.audit.verify() == []
+
+
+def test_stop_holds_messages_in_the_queue(world):
+    """A stop message from management pauses that case in the services."""
+    async def run():
+        app = build_app(BACK, "http://127.0.0.1:8702/", world.inbox[BACK], world.control,
+                        ran.append)
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app)) as http:
+            for wire in (world.make("stop_case", SAMPLES["stop_case"], MANAGEMENT), world.make()):
+                assert await deliver("http://127.0.0.1:8702/", wire, http) == "accepted"
+
+    ran = []
+    asyncio.run(run())
+    assert ran == []
+    assert world.inbox[BACK].messages() == [("C-1", "stop_case", "done"),
+                                           ("C-1", "new_case_brief", "new")]

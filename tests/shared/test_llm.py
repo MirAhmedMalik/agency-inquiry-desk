@@ -6,6 +6,7 @@ import pytest
 from shared.audit import AuditLog
 from shared.clock import FakeClock
 from shared.config import app_config
+from shared.control import Control, Stopped
 from shared.database import create_database
 from shared.llm import (
     BadReply, CapReached, LLMLayer, LLMPaused, LLMRequest, MissingRecording,
@@ -126,6 +127,16 @@ def test_fallback_rests_the_failing_provider(world):
     clock.advance(seconds=301)
     llm.complete(ask("three"))
     assert broken.calls == 2
+
+
+def test_stopped_system_makes_no_calls(world):
+    layer, _, _ = world
+    provider = FakeProvider([GOOD])
+    llm = layer(provider)
+    Control(llm.db_path).stop_case("C-1", "test")
+    with pytest.raises(Stopped):
+        llm.complete(ask())
+    assert provider.calls == 0
 
 
 def test_all_providers_down_pauses_and_alerts(world):
