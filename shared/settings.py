@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ENVIRONMENTS = ("dev", "test", "demo")
-LLM_MODES = ("replay",)  # live modes are added with the LLM swap layer
+LLM_MODES = ("replay", "live", "record")
 
 
 @dataclass(frozen=True)

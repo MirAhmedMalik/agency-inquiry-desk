@@ -24,6 +24,8 @@ powershell -ExecutionPolicy Bypass -File scripts\test.ps1
 
 Tested on Windows 10 only. Mac and Linux are not tested.
 
+Optional live mode (free Google Gemini key, **fake data only**): put the key after `GEMINI_API_KEY=` in `.env`. `scriptsun_discovery_check.py` shows the size of the AI check; add `--yes` to run it.
+
 To check that the audit log has not been tampered with:
 
 ```powershell

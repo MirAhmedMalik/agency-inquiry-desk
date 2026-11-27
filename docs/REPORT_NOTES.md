@@ -73,3 +73,13 @@
 - Gemini free tier: content is used to improve Google products and may be read by human reviewers; users must be 18 or older; only "available regions" (Pakistan's availability **not checked**). So: fake data only. Free request limits for most models are **not published** on the pages read. Source: ai.google.dev (redirects to aistudio.google.com/docs: pricing, rate-limits, terms).
 - Groq: the limits table did not clearly say whether it is the free plan. Not confirmed. Source: console.groq.com/docs/rate-limits.
 - Model names must be checked again when the key is first used.
+
+## Step 6 limits
+- The Gemini model names in `config/settings.toml` appeared in the account's model list (27 Nov 2026); not yet tried with a real AI call. Both fallbacks are from the same provider, so a Google outage stops everything. No second provider or paid backup yet.
+- The free provider is priced at 0, so the money caps do not limit it. This assumes **no billing** is set up on the key. There is no limit on the number of free calls.
+- Plain-word checks on AI questions use the banned-word list, sentence length, links, and a few promise phrases. No reading-score check on questions. A technical or misleading phrase can slip through; a human approves every draft.
+- "Contradiction" is detected when a known answer changes; a new answer worded differently is also asked again, and an answer that contradicts a different item is only caught if the AI notices.
+- After a re-asked question, the new answer becomes current (all versions are kept).
+- The email sender code sends only fixed templates and approved text; the path from an approved discovery draft to the outbox, and reading the client's "yes, that is right" confirmation, are **not wired in yet**. The services do not run the coordinator by themselves yet.
+- Test clients: 5 of the 30 are written (development set). Scoring "needs found" is a rough word match.
+- The case file does not yet hold SRS versions or approvals; "On hold" after 14 idle days comes at step 12.
