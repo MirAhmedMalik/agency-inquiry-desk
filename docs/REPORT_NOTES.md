@@ -17,3 +17,13 @@
 - Audit log: the key sits next to the database (outside it, same folder and user). Someone who controls the machine can rewrite the log; restoring an older checkpoint together with cutting records would also go unnoticed.
 - Hiding personal details in the log is a pattern-based backstop. It does not catch names or addresses; code must pass case numbers only.
 - Encryption of sensitive fields and one-place storage of client contact details come with case data.
+
+## Step 2 limits
+- The two services are separate processes but run under the **same Windows user**. Each loads only its own signing key, but the computer does not stop it reading the other's key file or the shared audit key. Separate limited accounts (spec 17) are **not set up yet** (needs a system change and Mir's permission).
+- Messages are signed but **not encrypted**: plain HTTP on 127.0.0.1 only (spec 17 asks for encrypted connections).
+- All agents are fake stand-ins. The fields of matching results, questions, and approvals are provisional; the approval token is a placeholder until step 3.
+- A stop message is accepted and recorded but stops nothing yet (emergency stop is step 3).
+- If handling a message fails, it stays 'new' in the queue; automatic retry is not built yet.
+- No rate limit between services yet. Signing key rotation is not built.
+- Library licenses (installed package data, 27 Nov 2026): permissive (MIT, BSD, Apache-2.0, PSF) except certifi (MPL-2.0). detect-secrets lists none in its metadata; its license file is Apache-2.0. A scan for known security holes is not set up yet.
+- A2A: official `a2a-sdk` 1.3.1, protocol version 1.0, JSON-RPC.
