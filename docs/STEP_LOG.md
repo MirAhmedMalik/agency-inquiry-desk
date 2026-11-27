@@ -28,3 +28,13 @@
 **Left for later:** see "Step 1 limits" in REPORT_NOTES.
 
 **Where I stopped:** pull request 1 (`step-1-foundation`) is open. Next: check that CI is green, merge it into `main` (merge-after-CI rule), then start step 2 (read spec 6, 14, 19) on a new branch.
+Merged into `main` after CI passed.
+
+## Step 2: Two services
+
+**Plan (branch `step-2-two-services`):** Front Desk and Back Office as separate processes; official A2A library; the eight fixed message types with field rules; Ed25519 signing; expiry; repeated IDs ignored; fake Back Office agent.
+**Built:** as planned (`shared/a2a/`, `services/`). The run command now starts both and shows accepted, duplicate, rejected.
+**Tested:** 50 free tests pass; a real run of both services works and the audit log stays intact.
+**Left for later:** see "Step 2 limits" in REPORT_NOTES.
+
+**Where I stopped:** pull request for step 2 opened. Next: merge after green CI, then step 3 (read spec 3, 11, 20, 23).

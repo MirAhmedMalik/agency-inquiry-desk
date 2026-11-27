@@ -1,8 +1,9 @@
 # Agency Inquiry Desk
 
 A secure, governed multi-agent system that takes a software house from a client's first email to the handoff to developers.
-All data is fake. It is being built step by step; the services are **not built yet** (see `docs/STEP_LOG.md`).
-Built so far: databases, tamper-evident audit log, cost-capped LLM layer with replay mode.
+All data is fake. It is being built step by step; the agents are **not built yet** (see `docs/STEP_LOG.md`).
+Built so far: databases, tamper-evident audit log, cost-capped LLM layer with replay mode, two services exchanging signed A2A messages.
+The run command starts both services on this computer (ports 8701 and 8702), sends fake messages, and stops them.
 
 ## Quick start (Windows PowerShell)
 
@@ -31,6 +32,7 @@ To check that the audit log has not been tampered with:
 ## Troubleshooting
 
 - **`python` is not recognized:** install Python and tick "Add Python to PATH", then open a new terminal.
+- **A service did not start:** another program may be using port 8701 or 8702. Close it and run again.
 - **"Running scripts is disabled":** use the full commands above (with `-ExecutionPolicy Bypass`).
 - **A commit is blocked by the secret scan:** remove the secret from the file. Keys belong only in `.env`.
 

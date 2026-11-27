@@ -9,3 +9,5 @@ Fake data only. All data is local, in `var/<environment>/` (not in Git). Retenti
 | LLM costs | Enforce cost caps | `main.db` | Staff | Case data rule |
 | Saved LLM replies (may hold case content) | Avoid paying twice | `main.db` | Staff | Case data rule |
 | Recordings for replay (fake data only) | Run with no key | `data/recordings/` (in Git) | Anyone with the repo | Life of the repo |
+| Messages between the two services (cleaned content) and their IDs | Process once only; keep a queue | `front_desk.db`, `back_office.db` | The receiving service; staff | Case data rule |
+| Message signing keys | Prove who sent a message | `keys/` | This computer's user | Until changed |
