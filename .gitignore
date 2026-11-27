@@ -1,0 +1,17 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# generated
+.venv/
+.cache/
+__pycache__/
+.pytest_cache/
+*.db
+*.sqlite*
+*.log
+var/
+# local tool settings
+.claude/settings.local.json

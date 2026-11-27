@@ -1,0 +1,23 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  checks:
+    # Windows is the main target. It uses free minutes faster than Linux.
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Setup from a clean clone
+        shell: powershell
+        run: .\scripts\setup.ps1
+      - name: Free tests and secret scan
+        shell: powershell
+        run: .\scripts\test.ps1

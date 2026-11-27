@@ -1,0 +1,6 @@
+#!/bin/sh
+# Block a commit or push that contains a secret.
+if [ -x .venv/Scripts/python.exe ]; then PY=.venv/Scripts/python.exe
+elif [ -x .venv/bin/python ]; then PY=.venv/bin/python
+else echo "Secret scan cannot run: run scripts/setup.ps1 first."; exit 1; fi
+exec "$PY" scripts/secret_scan.py

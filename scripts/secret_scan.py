@@ -1,0 +1,31 @@
+"""Fail if any file Git would store looks like it contains a secret."""
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def git_files() -> list[str]:
+    """Tracked files plus new files that are not ignored."""
+    out = subprocess.run(
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+        cwd=ROOT, check=True, capture_output=True,
+    ).stdout.decode("utf-8")
+    # requirements.lock holds only names and versions
+    return [f for f in out.split("\0") if f and f != "requirements.lock" and (ROOT / f).is_file()]
+
+
+def scan(files: list[str], cwd: Path = ROOT) -> int:
+    if not files:
+        print("Secret scan: no files to check.")
+        return 1  # an empty scan must never look like a pass
+    command = [sys.executable, "-m", "detect_secrets.pre_commit_hook", "--", *files]
+    return subprocess.run(command, cwd=cwd).returncode
+
+
+if __name__ == "__main__":
+    code = scan(git_files())
+    print("Secret scan: clean." if code == 0 else "Secret scan: FAILED.")
+    sys.exit(code)
