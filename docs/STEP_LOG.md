@@ -26,3 +26,5 @@
 **Tested:** 31 free tests pass: chain change, removal and cut-off detected; each cap blocks before the call; replay works and never calls a provider.
 **Fixed:** a setup script typo; one wrong number in a test; audit checkpoint made safe for two writers.
 **Left for later:** see "Step 1 limits" in REPORT_NOTES.
+
+**Where I stopped:** pull request 1 (`step-1-foundation`) is open. Next: check that CI is green, merge it into `main` (merge-after-CI rule), then start step 2 (read spec 6, 14, 19) on a new branch.
