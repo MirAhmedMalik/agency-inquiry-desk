@@ -1,0 +1,6 @@
+# Requests that match nothing in the catalog (to test the gap path). Fake.
+requests = [
+  "I want a video game where players race camels across the desert.",
+  "We need software to control the irrigation pumps on our farm using soil sensors.",
+  "Please build a tool that predicts cricket scores for our TV show.",
+]

@@ -1,0 +1,76 @@
+# INVENTED past projects: extra work done on top of a solution, with real hours spent.
+[[project]]
+id = "PP-01"
+solution = "SOL-01"
+work = "Reward points for repeat restaurant guests"
+hours = 40
+[[project]]
+id = "PP-02"
+solution = "SOL-01"
+work = "Table reservation for a future date with confirmation"
+hours = 32
+[[project]]
+id = "PP-03"
+solution = "SOL-02"
+work = "Online card and mobile wallet payment at checkout"
+hours = 56
+[[project]]
+id = "PP-04"
+solution = "SOL-02"
+work = "Discount coupon codes for the online shop basket"
+hours = 24
+[[project]]
+id = "PP-05"
+solution = "SOL-03"
+work = "School bus route list and live location for parents"
+hours = 72
+[[project]]
+id = "PP-06"
+solution = "SOL-03"
+work = "Online class video links and homework upload"
+hours = 60
+[[project]]
+id = "PP-07"
+solution = "SOL-04"
+work = "Video visit with a doctor inside the clinic booking system"
+hours = 68
+[[project]]
+id = "PP-08"
+solution = "SOL-04"
+work = "Upload and view patient lab reports"
+hours = 36
+[[project]]
+id = "PP-09"
+solution = "SOL-05"
+work = "Gym entry gate fingerprint machine link"
+hours = 52
+[[project]]
+id = "PP-10"
+solution = "SOL-05"
+work = "Gym member diet and workout plans"
+hours = 28
+[[project]]
+id = "PP-11"
+solution = "SOL-06"
+work = "Sync room availability with an outside booking website"
+hours = 64
+[[project]]
+id = "PP-12"
+solution = "SOL-07"
+work = "Join stock from three shop branches in one report"
+hours = 48
+[[project]]
+id = "PP-13"
+solution = "SOL-07"
+work = "Barcode scanner support at the billing counter"
+hours = 20
+[[project]]
+id = "PP-14"
+solution = "SOL-08"
+work = "Live rider location on a map for delivery tracking"
+hours = 58
+[[project]]
+id = "PP-15"
+solution = "SOL-08"
+work = "Text message updates to parcel customers"
+hours = 22

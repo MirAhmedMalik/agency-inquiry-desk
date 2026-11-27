@@ -1,0 +1,20 @@
+# The ONE place for prices. INVENTED values in PKR. Agents can read, never change.
+currency = "PKR"
+hourly_rate = 3500
+oversight_percent = 12      # spec: 10 to 15, shown as its own line
+risk_buffer_percent = 15    # spec: 10 to 20, shown as its own line
+
+[configuration]             # fixed prices for settings-only changes
+logo_and_colors = 8000
+menu_or_item_setup = 15000
+extra_language = 25000
+
+[base]                      # price of each existing solution
+SOL-01 = 120000
+SOL-02 = 140000
+SOL-03 = 220000
+SOL-04 = 130000
+SOL-05 = 110000
+SOL-06 = 150000
+SOL-07 = 100000
+SOL-08 = 160000

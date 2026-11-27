@@ -1,0 +1,83 @@
+# INVENTED catalog (the real "Global Demo Server" is not available). All data is fake.
+# The words here are printed on the solution sheets: short sentences, plain words.
+# Only a person may change this file. Prices are in data/pricing.toml.
+
+[[solution]]
+id = "SOL-01"
+name = "Restaurant ordering and menu"
+description = "Your customers see your food menu on their phone. They can order food to eat in, pick up, or get at home."
+can_do = ["Show a food menu with photos and prices.", "Take food orders for pick up or home delivery.", "Take orders from a table.", "Show new orders to your kitchen.", "Let you mark a dish as sold out.", "Show your daily sales."]
+can_change = ["Your logo and colors.", "Your menu, prices, and photos.", "Your opening hours and delivery areas."]
+needs_new_work = ["Reward points for regular guests.", "Booking a table for later."]
+search_words = "restaurant cafe food menu order ordering dishes kitchen takeaway delivery dine meals biryani pizza"
+screens = ["Menu", "Your order", "Kitchen list"]
+
+[[solution]]
+id = "SOL-02"
+name = "Online shop"
+description = "You show your products online. Customers pick what they like and place an order."
+can_do = ["Show products with photos and prices.", "Group products by type.", "Let customers add items to a basket.", "Take orders with cash on delivery.", "Track how many items are left.", "Show you all new orders."]
+can_change = ["Your logo and colors.", "Your products, prices, and photos.", "Your delivery fee and areas."]
+needs_new_work = ["Paying online with a card or mobile wallet.", "Selling on behalf of other sellers."]
+search_words = "online shop store sell selling products ecommerce clothes basket cart buy customers catalogue boutique website"
+screens = ["Products", "Basket", "New orders"]
+
+[[solution]]
+id = "SOL-03"
+name = "School management"
+description = "Your school keeps student records in one place. Parents can see attendance, fees, and results."
+can_do = ["Keep student and class records.", "Mark daily attendance.", "Record which fees are paid or due.", "Enter exam marks and make result cards.", "Send notices to parents.", "Let parents see their own child's record."]
+can_change = ["Your school logo and colors.", "Your classes, subjects, and fee types.", "The layout of the result card."]
+needs_new_work = ["Online classes with video.", "School bus tracking."]
+search_words = "school students teachers classes attendance fees exam results marks parents academy coaching education"
+screens = ["Class list", "Attendance", "Result card"]
+
+[[solution]]
+id = "SOL-04"
+name = "Clinic appointments"
+description = "Patients ask for a time to see a doctor. Your clinic sees the day's bookings in one list."
+can_do = ["Let patients book a time with a doctor.", "Show each doctor's free times.", "Send a reminder before the visit.", "Let staff change or cancel a booking.", "Show the day's patient list.", "Keep basic visit history for staff."]
+can_change = ["Your clinic logo and colors.", "Your doctors, visit times, and fees.", "The reminder message."]
+needs_new_work = ["Video visits with a doctor.", "Full medical records with lab reports."]
+search_words = "clinic doctor patients appointment appointments booking hospital dentist medical visit schedule token"
+screens = ["Pick a doctor", "Pick a time", "Today's patients"]
+
+[[solution]]
+id = "SOL-05"
+name = "Salon or gym booking"
+description = "Customers book a service or a class. You see who is coming and when."
+can_do = ["Show your services with prices.", "Let customers book a time.", "Let customers pick a staff member.", "Keep a list of members and their plans.", "Remind customers before a booking.", "Show a daily booking calendar."]
+can_change = ["Your logo and colors.", "Your services, prices, and staff.", "Your opening hours and member plans."]
+needs_new_work = ["Entry gate or fingerprint machine link.", "Personal diet and workout plans."]
+search_words = "salon parlour barber spa gym fitness members membership booking services stylist class haircut beauty"
+screens = ["Services", "Book a time", "Day calendar"]
+
+[[solution]]
+id = "SOL-06"
+name = "Hotel or guest house booking"
+description = "Guests see your rooms and ask to book them. You see which rooms are free."
+can_do = ["Show rooms with photos and prices.", "Let guests ask to book by date.", "Show which rooms are free.", "Record check in and check out.", "Keep guest booking history.", "Show how full you are each month."]
+can_change = ["Your logo and colors.", "Your rooms, prices, and photos.", "Your booking rules."]
+needs_new_work = ["Linking with other booking websites.", "Door lock cards."]
+search_words = "hotel guest house rooms room booking reservation guests stay nights checkin lodge resort"
+screens = ["Rooms", "Pick dates", "Room calendar"]
+
+[[solution]]
+id = "SOL-07"
+name = "Shop stock and billing"
+description = "Your shop makes bills quickly and always knows how much stock is left."
+can_do = ["Make and print customer bills.", "Take away sold items from your stock.", "Warn you when stock runs low.", "Record what you buy from suppliers.", "Keep track of money customers owe you.", "Show daily sales and profit."]
+can_change = ["Your shop name and logo on the bill.", "Your items, prices, and low stock levels.", "The bill layout."]
+needs_new_work = ["Linking many shops in different cities.", "Full tax and accounts reports."]
+search_words = "stock inventory billing bill invoice receipt shop counter grocery pharmacy supplier warehouse sales credit udhaar"
+screens = ["New bill", "Stock list", "Daily sales"]
+
+[[solution]]
+id = "SOL-08"
+name = "Delivery tracking"
+description = "You give parcels to your riders and see where each delivery stands."
+can_do = ["Record each parcel or delivery.", "Give a delivery to a rider.", "Let riders update the status from their phone.", "Let customers check the status with a code.", "Record cash collected by each rider.", "Show late and failed deliveries."]
+can_change = ["Your logo and colors.", "Your delivery areas and charges.", "The status steps."]
+needs_new_work = ["Live rider location on a map.", "Automatic best route planning."]
+search_words = "delivery courier parcel parcels rider riders tracking track shipment logistics dispatch cash collection"
+screens = ["Deliveries", "Rider view", "Parcel status"]

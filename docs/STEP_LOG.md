@@ -58,4 +58,14 @@ Merged into `main` after CI passed.
 **Fixed:** quarantined originals are now kept (encrypted) for human review.
 **Left for later:** see "Step 4 limits". The one-time LLM test of the Input Guard needs a free LLM key.
 
-**Where I stopped:** step 4 pull request opened. Next: merge after green CI, then step 5 (read spec 8, 10.1, 26.3). A free LLM key is needed before step 6.
+Merged into `main` after CI passed.
+
+## Step 5: Data
+
+**Plan (branch `step-5-data`):** catalog, price list, past projects, search, sheet builder, plain-word checks, seed and reset scripts. (Test clients are written at step 6.)
+**Built:** as planned. Setup now builds the 8 sheets.
+**Tested:** 146 free tests pass: search returns the right solution and ID; every sheet passes the plain-word checks.
+**Fixed:** one dropped download; a secret-scan false alarm on fingerprints.
+**Left for later:** embedding search; a person reading the sheets.
+
+**Where I stopped:** step 5 pull request opened. Next: merge after green CI. Step 6 (read spec 5.5, 7, 13) needs a free LLM key from Mir: first check current free limits and data terms.

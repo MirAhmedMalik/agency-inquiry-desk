@@ -19,6 +19,7 @@ iniconfig==2.3.1
 json-rpc==1.15.0
 opentelemetry-api==1.45.2
 packaging==26.4
+pillow==13.0.0
 pluggy==1.7.0
 proto-plus==1.29.0
 protobuf==7.36.2
@@ -31,6 +32,7 @@ Pygments==2.21.0
 pypdf==7.2.0
 pytest==9.2.0
 PyYAML==6.0.4
+reportlab==5.1.2
 requests==2.34.2
 sse-starlette==3.7.1
 starlette==1.10.0

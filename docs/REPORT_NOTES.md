@@ -56,3 +56,15 @@
 - The consent notice waits for human approval: spec 13 lets fixed messages go automatically, but spec 19 requires approval for the first email to a new address. The stricter rule is followed.
 - The Input Guard has **not been tested with a real AI** yet (no provider or key). Its code checks are tested with a stand-in.
 - pypdf 7.2.0 added (BSD-3-Clause).
+
+## Step 5 limits
+- The catalog (8 solutions), all prices, and the 15 past projects are **invented**.
+- Search matches **words, not meaning** (BM25 plus extra search words per solution). It will miss requests worded very differently. The spec's light embedding model (RAG, spec 10.1 and 27) is **not added yet**: it means downloading a model, which needs a size and license check and Mir's OK. To be done by step 8.
+- Search was tested with 8 requests written by the builder, plus 3 unrelated ones. This is not a measure of accuracy.
+- Sheet wording was drafted by AI. It is locked so it cannot change unnoticed, but **no person has read or edited it yet**. Mir (or Ayan) must read the 8 sheets, then run `scripts/seed.py --lock` after any edit. Classmate reading comes at step 14.
+- Mock screens are very simple boxes with titles, and are also not yet approved by a person.
+- The lock file is skipped by the secret scan (it holds only fingerprints; a test checks that).
+- "Cannot be changed by agents" means the code offers no way to write the data files; the operating system does not enforce it.
+- The reading score is an estimate (syllables are guessed).
+- The reset script was not run in tests, because it deletes data.
+- reportlab 5.1.2 (BSD) and pillow 13.0.0 (MIT-CMU) added.
