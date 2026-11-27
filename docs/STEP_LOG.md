@@ -48,4 +48,14 @@ Merged into `main` after CI passed.
 **Fixed:** one file write failed once while editing (Windows); re-run was fine.
 **Left for later:** see "Step 3 limits" in REPORT_NOTES.
 
-**Where I stopped:** pull request for step 3 opened. Next: merge after green CI, then step 4 (read spec 13, 14.3, 17, 18, 19).
+Merged into `main` after CI passed.
+
+## Step 4: Email in
+
+**Plan (branch `step-4-email-in`):** folder mailbox, code checks, attachments, case matching, consent hold, approved-only sender, Input Guard.
+**Built:** `services/front_desk/intake/`, `outbound.py`, `agents/input_guard.py`, settings and prompt files.
+**Tested:** 117 free tests pass: hidden text, bad files, and loops are caught.
+**Fixed:** quarantined originals are now kept (encrypted) for human review.
+**Left for later:** see "Step 4 limits". The one-time LLM test of the Input Guard needs a free LLM key.
+
+**Where I stopped:** step 4 pull request opened. Next: merge after green CI, then step 5 (read spec 8, 10.1, 26.3). A free LLM key is needed before step 6.

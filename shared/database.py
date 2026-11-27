@@ -60,6 +60,34 @@ CREATE TABLE IF NOT EXISTS stops (
     scope TEXT PRIMARY KEY,     -- 'system' or a case number
     reason TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS contacts (   -- the ONLY place a client address is kept
+    id INTEGER PRIMARY KEY,
+    sender_key TEXT NOT NULL UNIQUE,    -- keyed fingerprint
+    address TEXT NOT NULL               -- encrypted
+);
+CREATE TABLE IF NOT EXISTS cases (
+    case_id TEXT PRIMARY KEY,
+    contact_id INTEGER NOT NULL,
+    status TEXT NOT NULL,   -- waiting_consent, open, needs_human, quarantined, stopped
+    opened TEXT NOT NULL,
+    consent_at TEXT
+);
+CREATE TABLE IF NOT EXISTS threads (thread_key TEXT PRIMARY KEY, case_id TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS emails (     -- which emails were handled
+    message_key TEXT PRIMARY KEY,
+    at TEXT NOT NULL,
+    sender_key TEXT NOT NULL,
+    text_key TEXT NOT NULL,
+    case_id TEXT,
+    status TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS held_text (  -- cleaned email text, encrypted
+    id INTEGER PRIMARY KEY,
+    case_id TEXT NOT NULL,
+    at TEXT NOT NULL,
+    content TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS blocked_senders (sender_key TEXT PRIMARY KEY, reason TEXT NOT NULL);
 """
 
 

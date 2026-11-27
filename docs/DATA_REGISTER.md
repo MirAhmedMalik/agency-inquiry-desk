@@ -13,3 +13,7 @@ Fake data only. All data is local, in `var/<environment>/` (not in Git). Retenti
 | Message signing keys | Prove who sent a message | `keys/` | This computer's user | Until changed |
 | Staff accounts: user name, hashed password, encrypted phone-app secret, roles | Login and permissions | `main.db` (encryption key in `field.key`) | Login code | While the person is staff (removal of accounts is not built; access can be removed) |
 | Session, agent key, and approval token fingerprints | Check access | `main.db` | Access code | Until expired or replaced (cleanup not built) |
+| Client email address | Reply to the client | `main.db`, `contacts` only, encrypted | Intake and sender code; staff | Case data rule |
+| Cleaned email text and subject | Work on the case | `main.db`, `held_text`, encrypted | Front Desk | Case data rule |
+| Original email, only if a person must review it and it held no card, password, or ID number | Human review | mailbox `processed/`, encrypted | Staff | 30 days (cleanup not built) |
+| Keyed fingerprints of addresses, message IDs, and text; case status | Match cases, stop loops, act once | `main.db` | Intake code | Case data rule |

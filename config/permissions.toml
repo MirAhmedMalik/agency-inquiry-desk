@@ -41,7 +41,7 @@ delete_client_data    = { roles = ["owner"], reauth = true }
 # Agents: least access (spec 6.1, 14.2, 20). An agent not listed can do nothing.
 # No agent may approve, send, or change rules.
 [agents]
-input_guard             = ["read_raw_email"]
+input_guard             = ["read_raw_email", "llm"]
 discovery               = ["llm"]
 demo_guide              = ["llm", "read_catalog"]
 proposal_writer         = ["llm", "draft_email"]

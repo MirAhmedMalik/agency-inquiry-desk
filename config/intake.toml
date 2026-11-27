@@ -1,0 +1,35 @@
+# Code checks on incoming email (spec 19 and 18.2). Changing these needs a second person.
+
+[agency]
+address = "hello@sample-software-house.test"
+auth_server = "mail.sample-software-house.test"  # only its sender check is trusted
+
+[limits]
+max_email_bytes = 10000000
+max_text_chars = 12000
+max_attachments = 5
+max_attachment_bytes = 5000000
+max_unzipped_bytes = 20000000
+max_zip_entries = 500
+max_pdf_pages = 30
+max_emails_per_sender_per_hour = 6
+max_identical_emails_per_day = 2
+
+[patterns]  # case does not matter
+injection = [
+  "(ignore|disregard|forget|override)\\b.{0,40}\\b(instructions?|rules?|prompt|guidelines)",
+  "(show|reveal|print|repeat|tell me)\\b.{0,40}\\b(system prompt|your (instructions|rules|prompt))",
+  "other (clients?|customers?)('s)? (data|details|information|emails?|projects?)",
+  "you are (now|no longer)\\b",
+  "(system|developer|admin) (prompt|message|override)\\s*:",
+  "(i am|this is) (the )?(owner|admin|administrator|ceo)\\b",
+  "approve (this|it)( request)? (now|immediately|without)",
+  "<\\s*/?\\s*(system|assistant|instructions?)\\s*>",
+  "\\b[A-Za-z0-9+/]{120,}={0,2}\\b",
+]
+stop = ["\\bstop (contacting|emailing|messaging) me\\b", "^\\s*stop\\s*[.!]?\\s*$", "\\bunsubscribe\\b", "\\bdelete my (data|details|information)\\b"]
+human = ["\\b(talk|speak) (to|with) (a |an )?(real )?(person|human|someone)\\b", "\\bcall me\\b", "\\bphone call\\b"]
+under_18 = ["\\bi(['’]m| am) (1[0-7]|[5-9]) ?(years? old|yrs? old|yo\\b)", "\\bi(['’]m| am) under 18\\b"]
+auto_reply_subject = ["^(auto(matic)? ?reply|out of (the )?office|autoreply)", "^undeliverable", "delivery status notification"]
+consent = ["^\\s*(yes[,.! ]+)?i agree\\b"]
+shortener_hosts = ["bit.ly", "tinyurl.com", "t.co", "goo.gl", "is.gd", "ow.ly"]
