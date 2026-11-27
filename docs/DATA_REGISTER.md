@@ -11,3 +11,5 @@ Fake data only. All data is local, in `var/<environment>/` (not in Git). Retenti
 | Recordings for replay (fake data only) | Run with no key | `data/recordings/` (in Git) | Anyone with the repo | Life of the repo |
 | Messages between the two services (cleaned content) and their IDs | Process once only; keep a queue | `front_desk.db`, `back_office.db` | The receiving service; staff | Case data rule |
 | Message signing keys | Prove who sent a message | `keys/` | This computer's user | Until changed |
+| Staff accounts: user name, hashed password, encrypted phone-app secret, roles | Login and permissions | `main.db` (encryption key in `field.key`) | Login code | While the person is staff (removal of accounts is not built; access can be removed) |
+| Session, agent key, and approval token fingerprints | Check access | `main.db` | Access code | Until expired or replaced (cleanup not built) |

@@ -7,6 +7,7 @@ from pathlib import Path
 
 from shared.audit import AuditLog
 from shared.clock import Clock
+from shared.control import Control
 from shared.database import connect
 from shared.llm.costs import CostLedger, estimate_tokens, price
 from shared.llm.types import (
@@ -50,6 +51,7 @@ class LLMLayer:
         self._resting: dict[str, object] = {}  # provider name -> time it may be tried again
 
     def complete(self, request: LLMRequest) -> dict:
+        Control(self.db_path).check(request.case_id)
         prompt_file = self.prompts_dir / f"{request.prompt_name}.v{request.prompt_version}.txt"
         instructions = prompt_file.read_text(encoding="utf-8")
         form = {k: t.__name__ for k, t in sorted(request.reply_form.items())}
@@ -93,6 +95,7 @@ class LLMLayer:
         max_out = min(request.max_output_tokens, self.limits["max_output_tokens"])
         input_estimate = estimate_tokens(instructions + request.client_text)
         for provider in self.providers:
+            Control(self.db_path).check(request.case_id)
             until = self._resting.get(provider.name)
             if until is not None and self.clock.now() < until:
                 continue

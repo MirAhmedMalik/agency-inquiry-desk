@@ -7,6 +7,7 @@ from shared.a2a.messages import BACK, FRONT
 from shared.a2a.signing import load_private, load_publics
 from shared.a2a.transport import HOST, build_app
 from shared.audit import AuditLog
+from shared.control import Control
 from shared.database import data_dir
 from shared.settings import load_settings
 
@@ -22,5 +23,6 @@ def serve(me: str, make_handler) -> None:
     audit = AuditLog(folder / "audit.db", folder / "audit.key")
     inbox = Inbox(me, folder / f"{me}.db", load_publics(folder / "keys"), audit)
     private_key = load_private(folder / "keys", me)  # a service loads only its own
-    app = build_app(me, url_of(me), inbox, make_handler(private_key))
+    app = build_app(me, url_of(me), inbox, Control(folder / "main.db"),
+                    make_handler(private_key))
     uvicorn.run(app, host=HOST, port=PORTS[me], log_level="warning")

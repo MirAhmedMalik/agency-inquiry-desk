@@ -64,8 +64,8 @@ class SizeLimit:
 
 
 class Receiver(AgentExecutor):
-    def __init__(self, inbox, on_accepted):
-        self.inbox, self.on_accepted = inbox, on_accepted
+    def __init__(self, inbox, on_accepted, control):
+        self.inbox, self.on_accepted, self.control = inbox, on_accepted, control
 
     async def execute(self, context, event_queue):
         parts = get_data_parts(context.message.parts)
@@ -76,7 +76,14 @@ class Receiver(AgentExecutor):
         except Rejected:
             # the sender is not told why; the reason is in the audit log
             result, content = "rejected", None
-        if content is not None and self.on_accepted is not None:
+        if content is not None and content["type"] == "stop_case":
+            self.control.stop_case(content["case_id"], content["body"]["reason"])
+            self.inbox.done(content["id"])
+        elif content is not None and self.control.stopped(content["case_id"]):
+            # kept in the queue, so nothing is lost, but nothing runs
+            self.inbox.audit.append(self.inbox.me, "a2a.handle", "held: stopped",
+                                    case_id=content["case_id"])
+        elif content is not None and self.on_accepted is not None:
             try:
                 await self.on_accepted(content)
                 self.inbox.done(content["id"])
@@ -90,9 +97,9 @@ class Receiver(AgentExecutor):
         raise NotImplementedError("messages cannot be cancelled")
 
 
-def build_app(name: str, url: str, inbox, on_accepted=None) -> Starlette:
+def build_app(name: str, url: str, inbox, control, on_accepted=None) -> Starlette:
     card = agent_card(name, url)
-    handler = DefaultRequestHandler(Receiver(inbox, on_accepted), InMemoryTaskStore(), card)
+    handler = DefaultRequestHandler(Receiver(inbox, on_accepted, control), InMemoryTaskStore(), card)
     return Starlette(
         routes=[*create_agent_card_routes(card), *create_jsonrpc_routes(handler, "/")],
         middleware=[Middleware(TrustedHostMiddleware, allowed_hosts=[HOST, "localhost"]),

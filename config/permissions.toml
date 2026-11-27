@@ -1,0 +1,63 @@
+# Who may do what (spec 3.4). Anything not listed is blocked.
+# four_eyes: needs a second person; the one who prepared or changed it cannot approve.
+# reauth: the password must have been entered again in the last few minutes.
+
+roles = ["owner", "cse", "approver", "qa_lead", "ops_lead", "viewer"]
+
+[sessions]
+idle_minutes = 15
+max_hours = 8
+reauth_minutes = 5
+max_failed_logins = 5
+lock_minutes = 15
+min_password_length = 12
+
+[approvals]
+token_minutes = 15
+
+[actions]
+view_dashboard        = { roles = ["owner", "cse", "approver", "qa_lead", "ops_lead", "viewer"] }
+see_private_details   = { roles = ["owner", "cse", "approver", "qa_lead", "ops_lead"] }
+read_audit            = { roles = ["owner", "viewer"] }
+review_srs            = { roles = ["cse"] }
+approve_outgoing      = { roles = ["owner", "approver"], four_eyes = true }
+approve_srs           = { roles = ["approver"], four_eyes = true }
+qa_signoff            = { roles = ["qa_lead"] }
+ops_signoff           = { roles = ["ops_lead"] }
+approve_handoff       = { roles = ["owner", "approver"], four_eyes = true }
+approve_config_change = { roles = ["owner"], four_eyes = true, reauth = true }
+change_config         = { roles = ["owner"], reauth = true }
+approve_staff_change  = { roles = ["owner"], four_eyes = true, reauth = true }
+manage_staff          = { roles = ["owner"], reauth = true }
+emergency_stop        = { roles = ["owner"] }
+resume_system         = { roles = ["owner"], reauth = true }
+pause_case            = { roles = ["owner", "approver"] }
+takeover_case         = { roles = ["owner", "approver"] }
+block_sender          = { roles = ["owner", "approver"] }
+enter_project_hours   = { roles = ["owner", "cse"] }
+approve_data_deletion = { roles = ["owner"], four_eyes = true, reauth = true }
+delete_client_data    = { roles = ["owner"], reauth = true }
+
+# Agents: least access (spec 6.1, 14.2, 20). An agent not listed can do nothing.
+# No agent may approve, send, or change rules.
+[agents]
+input_guard             = ["read_raw_email"]
+discovery               = ["llm"]
+demo_guide              = ["llm", "read_catalog"]
+proposal_writer         = ["llm", "draft_email"]
+output_reviewer         = ["llm"]
+negotiator              = ["llm", "draft_email"]
+follow_up               = ["llm", "draft_email"]
+scope_watcher           = ["llm"]
+requirements_translator = ["llm"]
+matching                = ["llm", "read_catalog"]
+estimator               = ["llm", "read_prices", "read_past_projects"]
+risk_spotter            = ["llm"]
+srs_writer              = ["llm"]
+qa_reviewer             = ["llm"]
+ops_review              = ["llm"]
+handoff                 = ["llm", "create_repo", "create_event"]
+
+# These agent actions also need an unused approval token.
+[agent_rules]
+needs_token = ["create_repo", "create_event"]

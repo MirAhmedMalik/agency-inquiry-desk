@@ -27,3 +27,16 @@
 - No rate limit between services yet. Signing key rotation is not built.
 - Library licenses (installed package data, 27 Nov 2026): permissive (MIT, BSD, Apache-2.0, PSF) except certifi (MPL-2.0). detect-secrets lists none in its metadata; its license file is Apache-2.0. A scan for known security holes is not set up yet.
 - A2A: official `a2a-sdk` 1.3.1, protocol version 1.0, JSON-RPC.
+
+## Step 3 limits
+- No screens or commands for logins, approvals, or the emergency stop yet; they are code with tests. Screens come with the dashboard.
+- Four-eyes needs two different people. For staff and settings changes only Owners are allowed, so the system needs **two Owner accounts** (set up by hand once). With one real person, four-eyes is not real: note this for the viva.
+- Emergency override of approvals (spec 11) is **not built**: the spec does not say what it may skip. To be decided at step 9.
+- Approval reminders and escalation, and showing reasons and differences to approvers, come at step 9.
+- Settings changes through four-eyes have permissions, but there is no settings editor yet.
+- Rate limits: only the login lockout exists. Limits per client, staff member, and agent are **not built** (client limits at step 4).
+- The "pause one agent / one team", safe mode, and maintenance mode controls come at step 13.
+- Agent permissions are enforced where code asks. Tool servers (step 11) must call this check. All processes share one database and Windows user, so a hostile program on this computer could bypass it.
+- The emergency stop acts at the next permission check, LLM call, token use, or message. A call already in progress finishes; its result still cannot be sent without a usable token.
+- An account lockout can be triggered by anyone who knows a user name.
+- The permission table is the spec's first version plus actions it implies (sign-offs, config approval, data deletion approval, resume).
