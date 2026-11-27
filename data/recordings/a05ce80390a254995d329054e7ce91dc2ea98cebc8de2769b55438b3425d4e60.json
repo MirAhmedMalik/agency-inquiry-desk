@@ -1,0 +1,5 @@
+{
+  "agent": "discovery",
+  "prompt": "discovery",
+  "reply": "{\n  \"facts\": [\n    {\n      \"item\": \"sensitive\",\n      \"status\": \"known\",\n      \"value\": \"No private details or phone numbers need to be kept safe.\",\n      \"contradicts\": false\n    }\n  ],\n  \"questions\": [],\n  \"summary\": \"The business is a farm that needs to automatically switch water pumps on and off based on soil moisture levels. The main goal is to water trees only when the ground is dry. The users are the client and a farm worker. Must-have features include controlling water pumps based on soil wetness and receiving warnings if a pump stops. It will be used on a phone. The client has no reference apps in mind. The budget is 300,000 rupees and the deadline is before the next season. It must connect to pumps and soil sensors. The system does not need to keep any private details safe.\"\n}"
+}

@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\"summary\": \"The client is answering project questions regarding a farm pump control system. They state that the system will be used by themselves and one farm worker. The requested features include automatic and soil wetness-based pump switching, as well as a warning if a pump stops. Monitoring and control should be accessible via phone, and the rough budget for the project is 300,000 rupees.\", \"is_inquiry\": true, \"is_english\": true, \"suspicious\": false, \"reason\": \"none\"}"
+}

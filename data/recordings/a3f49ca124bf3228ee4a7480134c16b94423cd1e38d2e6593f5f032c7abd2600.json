@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client responded to project questions for a farm irrigation system. They want the system to water trees only when the ground is dry, have it ready before the next season, connect to pumps and soil sensors, and they do not have any reference apps in mind.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

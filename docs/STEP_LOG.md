@@ -79,3 +79,7 @@ Merged into `main` after CI passed.
 **Tested:** free tests pass with a stand-in AI. **Real AI check not run**, so "finds hidden needs within the round limit" is **not yet shown**.
 
 **Where I stopped:** waiting for Mir's OK to run `scripts/run_discovery_check.py --yes` (5 fake clients, at most 50 free calls plus retries). Then: check results, fix, open pull request.
+
+**Real AI check done (Mir approved, free tier).** Latest per client: 14/15 needs, 2 to 3 rounds, after three fixes (see REPORT_NOTES). Results: `docs/results/discovery_first_check.json`.
+
+**Where I stopped:** step 6 pull request opened. Next: merge after green CI, then step 7 (read spec 5.2, 5.3, 6.2, 8).

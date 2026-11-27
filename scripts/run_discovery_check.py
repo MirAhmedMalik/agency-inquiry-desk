@@ -105,12 +105,18 @@ def main() -> None:
         print(json.dumps(results[-1]))
     out = ROOT / "docs" / "results"
     out.mkdir(exist_ok=True)
-    (out / "discovery_first_check.json").write_text(
-        json.dumps({"calls": guard.calls + strong.calls, "results": results}, indent=2) + "\n",
-        encoding="utf-8")
+    path = out / "discovery_first_check.json"
+    saved = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {
+        "calls": 0, "results": []}
+    # keep the latest result of each client; calls are added up over reruns
+    saved["last_run_calls"] = guard.calls + strong.calls
+    latest = {r["client"]: r for r in [*saved["results"], *results]}
+    saved["results"] = [latest[k] for k in sorted(latest)]
+    path.write_text(json.dumps(saved, indent=2) + "
+", encoding="utf-8")
     reasons = [r for r in audit.read(viewer="check") if r["result"] == "provider error"]
     print(f"AI calls: {guard.calls + strong.calls}. Provider errors: {len(reasons)}",
-          sorted({r["details"] for r in reasons}))
+          sorted({r["versions"] + " " + r["details"] for r in reasons}))
 
 
 if __name__ == "__main__":

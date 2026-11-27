@@ -76,6 +76,7 @@ def test_questions_become_a_polite_draft_with_not_sure(world):
 
 
 def test_all_ten_known_gives_the_summary_then_confirm(world):
+    assert run(world, reply(asks=["users", "must_have", "goal"])).status == "asking"
     turn = run(world, reply([fact(i) for i in ITEMS[:9]]
                             + [fact("sensitive", "no", "assumed")]))
     assert turn.status == "summary" and "(our guess, please check)" in turn.email
@@ -84,10 +85,18 @@ def test_all_ten_known_gives_the_summary_then_confirm(world):
     assert run(world, reply()).status == "needs_human"
 
 
+def test_users_and_must_haves_are_asked_at_least_once(world):
+    everything = [fact(i) for i in ITEMS]
+    turn = run(world, reply(everything, ["users", "must_have"]))
+    assert turn.status == "asking" and turn.email.count("Not sure") == 2
+    assert run(world, reply()).status == "summary"
+
+
 def test_it_stops_after_four_rounds(world):
     important = [fact(i) for i in ("business", "goal", "must_have")]
-    asks = reply(asks=["users", "devices", "budget"])
+    asks = reply(asks=["users", "must_have", "budget"])
     assert run(world, reply(important, asks["questions"])).status == "asking"
+    asks = reply(asks=["users", "devices", "budget"])
     assert [run(world, asks).status for _ in range(3)] == ["asking"] * 3
     assert run(world, asks).status == "summary"
     assert world.cases.state("C-1")["rounds"] == 4
@@ -218,7 +227,9 @@ def test_gemini_reply_is_read_and_key_is_sent_only_in_a_header():
 
 @pytest.mark.parametrize("response", [
     httpx.Response(429), httpx.Response(500), httpx.Response(200, json={"candidates": []}),
-    httpx.Response(200, text="not json")])
+    httpx.Response(200, text="not json"),
+    httpx.Response(200, json={"candidates": [
+        {"finishReason": "MAX_TOKENS", "content": {"parts": [{"text": '{"a'}]}}]})])
 def test_gemini_failures_become_provider_errors(response):
     with pytest.raises(ProviderError):
         gemini(lambda request: response).complete("r", "c", max_output_tokens=5, temperature=0)

@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client, a small clinic in Karachi with two doctors, is inquiring about developing a mobile app for patients and front desk staff. They specify that the most important initial features are appointment booking and reminder messages to reduce missed appointments. Their budget for the project is currently undetermined.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

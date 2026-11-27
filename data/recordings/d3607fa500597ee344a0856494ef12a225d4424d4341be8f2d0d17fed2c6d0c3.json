@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client is answering project questions regarding a restaurant ordering system. They specify that customers and two kitchen staff will use the system, the core features needed from day one include a menu, ordering, and a kitchen display screen for new orders, the budget is approximately 150,000 rupees, and the desired launch timeframe is two months.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

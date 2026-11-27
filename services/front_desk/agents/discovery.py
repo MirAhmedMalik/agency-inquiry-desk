@@ -64,11 +64,13 @@ def run_round(llm: LLMLayer, cases: CaseFile, case_id: str, new_from_client: str
     if state["status"] in ("confirmed", "needs_human"):
         return Turn("needs_human", reason=f"discovery is already {state['status']}")
     facts = cases.facts(case_id)
+    to_check = [i for i in rules["always_ask"] if i not in state["asked_ever"]]
     data = json.dumps({"items": rules["items"], "case_file": facts,
+                       "check_by_asking": to_check,
                        "asked_last_time": state["asked"],
                        "new_from_client": new_from_client}, ensure_ascii=False)
-    answer = llm.complete(LLMRequest("discovery", "discovery", 1, data, FORM, case_id=case_id,
-                                     max_output_tokens=2000))
+    answer = llm.complete(LLMRequest("discovery", "discovery", 2, data, FORM, case_id=case_id,
+                                     max_output_tokens=8000))
     state["last_held"] = max(state["last_held"], held_up_to)
 
     def human(reason: str, new_facts=()) -> Turn:
@@ -98,7 +100,8 @@ def run_round(llm: LLMLayer, cases: CaseFile, case_id: str, new_from_client: str
     state["summary"] = "" if _unsafe(summary) else summary
     open_items = [i for i, f in facts.items() if f["status"] == "unknown"]
 
-    if (not open_items and not conflicts) or state["rounds"] >= cases.round_limit(state):
+    unchecked = [i for i in to_check if i not in {q["item"] for q in state["asked"]}]
+    if (not open_items and not conflicts and not unchecked) or state["rounds"] >= cases.round_limit(state):
         missing = [i for i in rules["important"] if facts[i]["status"] == "unknown"]
         if missing or conflicts:
             return human("still unclear after the last round: "
@@ -107,7 +110,7 @@ def run_round(llm: LLMLayer, cases: CaseFile, case_id: str, new_from_client: str
         cases.save(case_id, state, new_facts)
         return Turn("summary", cases.summary_email(case_id))
 
-    wanted = set(open_items) | set(conflicts)
+    wanted = set(open_items) | set(conflicts) | set(unchecked)
     questions, seen = [], set()
     for question in answer["questions"]:
         if _check_question(question, rules["items"]) and question["item"] in wanted - seen:
@@ -120,5 +123,6 @@ def run_round(llm: LLMLayer, cases: CaseFile, case_id: str, new_from_client: str
     state["rounds"] += 1
     state["status"] = "asking"
     state["asked"] = [{"item": q["item"], "text": q["text"]} for q in questions]
+    state["asked_ever"] = sorted(set(state["asked_ever"]) | seen)
     cases.save(case_id, state, new_facts)
     return Turn("asking", cases.questions_email(case_id, questions))

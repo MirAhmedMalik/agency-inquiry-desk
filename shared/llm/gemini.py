@@ -21,7 +21,7 @@ class GeminiProvider:
             raise ValueError("GEMINI_API_KEY is empty")
         self.model = model
         self._key = api_key
-        self._http = http or httpx.Client(timeout=60)
+        self._http = http or httpx.Client(timeout=120)
         self.name = f"gemini-free:{model}"  # each model rests on its own after errors
 
     def __repr__(self):  # the key must never show up in logs or errors
@@ -45,6 +45,9 @@ class GeminiProvider:
             raise ProviderError(f"HTTP {response.status_code}")
         try:
             data = response.json()
+            finish = data["candidates"][0].get("finishReason", "STOP")
+            if finish != "STOP":  # a cut-off answer must not pass as a bad form
+                raise ProviderError(f"answer not finished: {str(finish)[:30]}")
             parts = data["candidates"][0]["content"]["parts"]
             text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
             usage = data.get("usageMetadata", {})

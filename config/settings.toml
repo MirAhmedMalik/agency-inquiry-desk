@@ -7,11 +7,11 @@ per_case = 0.10
 warn_at = 0.80          # warn at 80% of any cap
 
 [llm.models]            # first is tried first; free tier (names checked 27 Nov 2026)
-strong = ["gemini-3.8-flash", "gemini-3.6-flash"]
+strong = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"]
 small = ["gemini-3.5-flash-lite", "gemini-3.6-flash"]
 
 [llm.limits]
-max_output_tokens = 2000   # upper limit for any one call
+max_output_tokens = 8000   # upper limit for any one call (includes hidden "thinking")
 cooldown_seconds = 300     # a failing provider is not called for this long
 
 [working_hours]         # Pakistan time

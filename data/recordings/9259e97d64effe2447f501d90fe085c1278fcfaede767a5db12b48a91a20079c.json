@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client is responding to project intake questions regarding a smart farm system. They want the system ready before the next season, it needs to connect with pumps and soil sensors to send alerts and get readings, there is no private data to protect, and they have not seen any smart farm apps that they like.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

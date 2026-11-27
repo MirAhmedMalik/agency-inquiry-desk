@@ -115,7 +115,7 @@ class LLMLayer:
                 self._resting[provider.name] = self.clock.now() + timedelta(
                     seconds=self.limits["cooldown_seconds"])
                 self._log(request, "llm.call", "provider error", provider=provider,
-                          reason=type(error).__name__)
+                          reason=str(error)[:80])
                 continue
             cost = price(reply.input_tokens, reply.output_tokens, provider)
             self.ledger.settle(row, cost)

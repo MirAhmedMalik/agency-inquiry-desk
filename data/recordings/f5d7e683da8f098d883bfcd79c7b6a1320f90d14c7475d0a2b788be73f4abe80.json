@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client is inquiring about a software project and answers our questionnaire regarding the system users (guests, the client, and the manager), the main features (show free rooms by date, take booking requests, record check-in and check-out), the platforms (phone and computer), and provides a budget of 20,000 rupees.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

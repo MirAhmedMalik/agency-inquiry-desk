@@ -5,6 +5,8 @@ min_questions = 3
 max_questions = 5
 # if one of these is still unknown after the last round, a human steps in
 important = ["business", "goal", "must_have"]
+# a first message rarely tells all of these, so each is asked about at least once
+always_ask = ["users", "must_have"]
 
 [items]
 business = "What the business is, and who its customers are"

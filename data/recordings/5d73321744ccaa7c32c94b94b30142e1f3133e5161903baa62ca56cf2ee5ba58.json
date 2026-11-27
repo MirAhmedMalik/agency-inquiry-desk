@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client is answering questions about a software project. They specify that the system will be used by the client and a farm worker to control water pumps based on soil wetness, receive warnings if a pump stops, and view status and controls via a phone. The rough budget is stated as 300,000 rupees.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

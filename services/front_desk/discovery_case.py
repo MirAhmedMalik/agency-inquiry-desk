@@ -35,7 +35,7 @@ class CaseFile:
                              " WHERE case_id = ?", (case_id,)).fetchone()
         if row is None:
             return {"rounds": 0, "extra": 0, "status": "asking", "last_held": 0,
-                    "asked": [], "summary": ""}
+                    "asked": [], "asked_ever": [], "summary": ""}
         return {"rounds": row[0], "extra": row[1], "status": row[2], "last_held": row[3],
                 **self._open(row[4])}
 
@@ -62,7 +62,7 @@ class CaseFile:
             db.execute("INSERT OR REPLACE INTO discovery VALUES (?,?,?,?,?,?)",
                        (case_id, state["rounds"], state["extra"], state["status"],
                         state["last_held"],
-                        self._seal({"asked": state["asked"], "summary": state["summary"]})))
+                        self._seal({k: state[k] for k in ("asked", "asked_ever", "summary")})))
         self.audit.append("discovery_rules", "casefile.save", state["status"], case_id=case_id,
                           details={"round": state["rounds"],
                                    "facts": [f"{i}:{s}" for i, s, _ in new_facts]})

@@ -25,8 +25,8 @@ def review(llm: LLMLayer, case_id: str, subject: str, text: str,
     # JSON keeps the client's words clearly marked as data
     data = json.dumps({"what_the_client_wrote": {"subject": subject, "text": text}},
                       ensure_ascii=False)
-    answer = llm.complete(LLMRequest("input_guard", "input_guard", 1, data, FORM,
-                                     case_id=case_id, max_output_tokens=700))
+    answer = llm.complete(LLMRequest("input_guard", "input_guard", 2, data, FORM,
+                                     case_id=case_id, max_output_tokens=3000))
     if answer["suspicious"]:
         return GuardResult("quarantine", reason="the Input Guard found it suspicious")
     if not answer["is_inquiry"] or not answer["is_english"]:
