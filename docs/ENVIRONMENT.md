@@ -28,9 +28,9 @@ Note: C: has only 3.9 GB free. Keep Python caches and virtual environments on E:
 
 | Item | Value |
 |------|-------|
-| Free LLM keys | None yet (Mir). Not needed for the first steps. |
+| Free LLM keys | Google Gemini key from a new project Gmail, saved by Mir in `.env` (27 Nov 2026). Checked with a model-list request (accepted; no AI call made). No billing set up as far as we know. |
 | GitHub account | MirAhmedMalik. The private repo goes under this account (Mir). Saved `gh` login on this laptop has expired (checked). |
-| Test accounts (Gmail + Calendar, GitHub) | Mir creates them at step 11 (Mir). Before then, check GitHub's terms on how many free accounts one person may have. |
+| Test accounts (Gmail + Calendar, GitHub) | New project Gmail created 27 Nov 2026; the rest at step 11 (Mir). Before then, check GitHub's terms on how many free accounts one person may have. |
 
 ## Shared Claude plan
 

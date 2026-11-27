@@ -68,4 +68,8 @@ Merged into `main` after CI passed.
 **Fixed:** one dropped download; a secret-scan false alarm on fingerprints.
 **Left for later:** embedding search; a person reading the sheets.
 
-**Where I stopped:** step 5 pull request opened. Next: merge after green CI. Step 6 (read spec 5.5, 7, 13) needs a free LLM key from Mir: first check current free limits and data terms.
+Merged into `main` after CI passed.
+
+## Step 6: Discovery
+
+**Where I stopped:** not started. Branch `step-6-discovery` is ready. The Gemini key is in `.env` and was accepted (model list only). Next: read spec 5.5, 7, 13; add the Gemini provider to `shared/llm/` (pick a current model ID from the model list; free limits are not published, so handle rate limits); build the Discovery agent, case file, and first test clients with free tests; then ask Mir before the first real AI test (spec 26.2), including the pending 3 to 5 Input Guard examples.
