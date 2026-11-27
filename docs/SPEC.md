@@ -837,7 +837,7 @@ Exact numbers (except safety and reliability, fixed at zero) are set after the f
 | PDFs | A free PDF library, fixed templates | Safe, readable |
 | Tests | pytest | Standard and free |
 | Security scans | Free tools for secrets, known holes, and common code mistakes | Run on every push at no cost |
-| CI | GitHub Actions | Runs the free tests and scans on every push. `main` is protected: CI must pass before merging. A second reviewer is optional while only Mir is building. |
+| CI | GitHub Actions | Runs the free tests and scans on every push. CI must pass before merging into `main`. GitHub cannot enforce this on our free private repo, so it is a working rule: work on a branch, merge only after CI is green (GitHub Pro can enforce it later). A second reviewer is optional while only Mir is building. |
 | Isolation | Separate limited accounts and processes. Docker is not available on this laptop, so it is not used. | Decided: no Docker |
 | Email in dev and tests | A **local fake mail server** (no real Gmail) | No test can reach a real person |
 
@@ -893,7 +893,7 @@ agency-inquiry-desk/
 
 | # | Step | What gets built | Done when |
 |---|------|-----------------|-----------|
-| 0 | **Setup** | Folders, Git, Python, the private repo, secret scanner, pytest, CI, branch protection, README, CLAUDE.md, docs folder, license, environment notes, first version of the setup, run, and test scripts (section 29.4) | A test and a secret scan run clean on a first push, and a fresh clone runs the setup script |
+| 0 | **Setup** | Folders, Git, Python, the private repo, secret scanner, pytest, CI, merge-after-CI rule, README, CLAUDE.md, docs folder, license, environment notes, first version of the setup, run, and test scripts (section 29.4) | A test and a secret scan run clean on a first push, and a fresh clone runs the setup script |
 | 1 | **Foundation** | Database, chained audit log, settings and agency profile, LLM swap layer with cost cap, replay mode, fake clock | Audit chain break is detected; cap blocks a call; replay works |
 | 2 | **Two services** | Front Desk and Back Office as separate services, A2A with fake agents, message forms, signing | Allowed messages pass, anything else is rejected |
 | 3 | **Access** | Logins with the second step, six roles, permission checks, approval tokens, emergency stop | Every forbidden action is blocked; stop works within seconds |
@@ -1012,6 +1012,7 @@ Anyone must be able to get the project running on their own PC by **cloning the 
 
 | Date | Change | Reason | Agreed by |
 |------|--------|--------|-----------|
+| 27 Nov 2026 | Sections 27 and 28: branch protection replaced by a working rule (merge into `main` only after CI passes). Weaker, because GitHub does not enforce it. | GitHub refused protection for a free private repo (HTTP 403) | Mir (left the choice to Claude Code, which had recommended this: "do as u think that will be right"). For Ayan to review. |
 | 27 Nov 2026 | Sections 4 and 29.4: recorded Mir's laptop (also the viva laptop), no university PC, Ayan will review. Claude Code usage stop for the 5-hour bar raised from 70% to 80%. | Setup interview | Mir |
 | 26 Nov 2026 | Version 1.0 written from all decisions made in the design chat | First full spec | Ayan |
 | 26 Nov 2026 | Version 1.6: added section 29.4, easy to clone and run (README quick start, one setup command, works without keys, tested on a fresh machine). | Ayan's instruction | Ayan |
