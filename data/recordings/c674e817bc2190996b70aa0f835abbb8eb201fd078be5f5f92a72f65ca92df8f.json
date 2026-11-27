@@ -1,0 +1,5 @@
+{
+  "agent": "negotiator",
+  "prompt": "negotiator",
+  "reply": "{\"move\": \"offer_basic\", \"reply\": \"We can start with our basic option to keep things simple. It will let you share your menu and take orders easily.\"}"
+}

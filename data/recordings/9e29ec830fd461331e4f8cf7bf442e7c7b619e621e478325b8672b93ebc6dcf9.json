@@ -1,0 +1,5 @@
+{
+  "agent": "output_reviewer",
+  "prompt": "output_reviewer",
+  "reply": "{\"passed\": false, \"problems\": [\"The draft is rude and pushes the client.\"]}"
+}

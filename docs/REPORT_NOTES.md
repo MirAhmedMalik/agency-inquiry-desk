@@ -131,3 +131,10 @@
 - The canary marker is written in the prompt files in the repo, so it only catches accidental leaks by the AI.
 - Risk check 2 covers budget and low confidence. It does not judge whether the deadline fits the hours.
 - Change requests, phase plans beyond "start with Basic", and price alerts (10.6) come later.
+
+## Step 8: first real AI check (27 Nov 2026, free Gemini, fake data; INCOMPLETE)
+- Proposal Writer: 2 of 2 drafts passed the code checks. (Wording read by Claude Code only; e.g. "a system to give reward points" is stiff, and "notes to remind people" is vague.)
+- Negotiator: **4 of 4** chose the expected move (cheaper, discount to a human, angry to a human, agrees).
+- Output Reviewer: only **2 of 5** checks ran: "made bigger" and "rude" were both correctly failed by the AI. **Not tested:** "honest draft passes", "invented feature", "text talking to the checker". For those, both reviewer models failed and the draft was blocked (fail safe). That shows the fail-safe works, not that the checker catches them.
+- The last errors were HTTP 429 (too many requests) from both `gemini-3.6-flash` and `gemini-3.8-flash`; probably the free limit, whose size and reset time are not published on the pages we read.
+- **Consequence:** because the checker must use a different model from the writer, the system can block every proposal whenever those two models are unavailable. A second free provider or a verified extra model is needed before the demo.

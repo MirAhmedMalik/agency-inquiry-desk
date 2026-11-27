@@ -1,0 +1,5 @@
+{
+  "agent": "proposal_writer",
+  "prompt": "proposal_writer",
+  "reply": "{\n  \"intro\": \"This offer helps your clinic run smoothly. It connects you with your patients easily.\",\n  \"needs\": [\n    {\n      \"req\": \"R1\",\n      \"plain\": \"Patients can pick a time to visit.\"\n    },\n    {\n      \"req\": \"R2\",\n      \"plain\": \"You can send notes to remind people.\"\n    },\n    {\n      \"req\": \"R3\",\n      \"plain\": \"Patients can talk to a doctor on video.\"\n    }\n  ]\n}"
+}

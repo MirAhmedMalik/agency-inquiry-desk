@@ -103,3 +103,8 @@ Merged into `main` after CI passed.
 **Built:** as planned (see "Step 8 limits"). **Tested:** 261 free tests: prices match the price list; bad prices are blocked.
 
 **Where I stopped:** waiting for Mir's OK to run `scripts/run_money_check.py --yes` (11 planned free calls).
+
+**Real AI check (Mir approved):** writer 2/2, negotiator 4/4, reviewer only 2/5 ran (both correct); 3 blocked by HTTP 429.
+**Done-when for step 8** (prices match the price list; bad prices blocked) is shown by free tests.
+
+**Where I stopped:** step 8 pull request opened. Next: merge after green CI. Later, when the limit has reset: `scripts/run_money_check.py --yes "review honest" "review invented feature" "review talks to the checker"` (ask Mir first). Then step 9 (read spec 3.3, 11, 16). Open: model backup for the reviewer; embedding model question; wiring the steps together.

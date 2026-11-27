@@ -1,0 +1,5 @@
+{
+  "agent": "negotiator",
+  "prompt": "negotiator",
+  "reply": "{\n  \"move\": \"human\",\n  \"reply\": \"I am so sorry for the frustration. Let me connect you with someone right away to help make things right.\"\n}"
+}

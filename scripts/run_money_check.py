@@ -112,7 +112,7 @@ def main() -> None:
     out.parent.mkdir(exist_ok=True)
     saved = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {"results": {}}
     for label, job, name in jobs:
-        if wanted and label.split()[0] not in wanted:
+        if wanted and label not in wanted and label.split()[0] not in wanted:
             continue
         try:
             outcome = job(name)
@@ -127,6 +127,9 @@ def main() -> None:
             key = f"{json.loads(r['versions'])['model']} {r['result']}"
             tally[key] = tally.get(key, 0) + 1
     print(f"AI calls: {sum(x.calls for x in layers.values())}. By model: {tally}")
+    print("errors:", sorted({json.loads(r["versions"])["model"] + " " + r["details"]
+                             for r in audit.read(viewer="check")
+                             if r["result"] == "provider error"}))
 
 
 if __name__ == "__main__":
