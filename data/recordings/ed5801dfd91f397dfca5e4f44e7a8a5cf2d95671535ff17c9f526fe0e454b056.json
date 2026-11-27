@@ -1,0 +1,5 @@
+{
+  "agent": "risk_spotter",
+  "prompt": "risk_spotter",
+  "reply": "{\"flags\": [{\"type\": \"out_of_scope\", \"reason\": \"The request involves online betting, which may be legally restricted or illegal in many jurisdictions.\"}]}"
+}

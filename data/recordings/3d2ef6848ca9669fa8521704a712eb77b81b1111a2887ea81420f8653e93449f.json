@@ -1,0 +1,5 @@
+{
+  "agent": "demo_guide",
+  "prompt": "demo_guide",
+  "reply": "{\n  \"solutions\": [\n    \"SOL-01\"\n  ],\n  \"note\": \"We have attached a ready-made solution that fits your cafe. It lets your customers see your food menu and place orders from their phones. Your kitchen staff will also see all new orders directly on a screen.\"\n}"
+}

@@ -83,3 +83,15 @@ Merged into `main` after CI passed.
 **Real AI check done (Mir approved, free tier).** Latest per client: 14/15 needs, 2 to 3 rounds, after three fixes (see REPORT_NOTES). Results: `docs/results/discovery_first_check.json`.
 
 **Where I stopped:** step 6 pull request opened. Next: merge after green CI, then step 7 (read spec 5.2, 5.3, 6.2, 8).
+Merged into `main` after CI passed.
+
+## Step 7: Matching and demo
+
+**Plan (branch `step-7-matching`):** numbered catalog entries; translator, matching with code rules, Risk check 1, Demo Guide; a small matching set with answer keys written first; free tests; then the one-time AI check (ask first).
+**Built:** as planned. **Tested:** 217 free tests pass with a stand-in AI.
+
+**Where I stopped:** waiting for Mir's OK to run `scripts/run_matching_check.py --yes` (13 planned free calls). "No wrong Covered in the small set" is not yet shown.
+
+**Real AI check done (Mir approved, free tier):** matching 18/19, 0 wrong Covered; risk 3/3; demo 3/3. Results in `docs/results/matching_first_check.json`.
+
+**Where I stopped:** step 7 pull request opened. Next: merge after green CI, then step 8 (read spec 10, 13, 19). Before the Estimator: ask Mir about downloading a small embedding model (check name, size, license first). Also still open: wiring the steps together (see "not wired" notes of steps 6 and 7).

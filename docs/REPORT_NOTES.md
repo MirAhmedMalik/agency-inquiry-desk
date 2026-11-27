@@ -96,3 +96,24 @@
 - Not tested with the real AI: attacks against the Input Guard or Discovery (due with the attacker clients).
 - "An angry or rude client gets one calm reply, then a human takes over" (spec 13) is not built.
 - Saved answers in `data/recordings/` match only the exact same inputs and prompt versions; they are not yet a working replay demo.
+
+## Step 7 limits
+- Matching, translator, Risk check 1, and Demo Guide are tested with a stand-in AI only so far.
+- **Not wired together yet:** the confirmed case file is not yet sent to the Back Office as an A2A message and its result is not sent back (the running Back Office still uses the fake agent); the demo draft does not enter the approval queue or get sent; the client's reaction to the demo does not yet reopen Discovery (the one extra round exists in code); case states (spec 5.4) are not all tracked.
+- A risk flag is saved and logged; there is no screen or alert for the human yet, and nothing pauses the case on a flag.
+- The "not looking related" backstop for Covered only checks for one shared word. It can pass a wrong proof, and can send a right one to a human.
+- Code cannot tell whether a proof covers **all** of a need. That relies on the AI and the human approver.
+- Ties between solutions are only detected when they have the same number of matched needs.
+- The Demo Guide note is checked for hard words, prices, dates, and links; code cannot check that every claim in it is in the catalog (Output Reviewer, step 8, and a human).
+- Back Office results are stored **unencrypted** in `back_office.db` (client needs, no contact details). The Back Office shares `main.db` for permissions, so the computer does not stop it reading Front Desk tables (contact details are encrypted, but the key file is readable by the same user).
+- Risk rules are a short English word list; they will miss cases and can flag harmless ones.
+- The matching test set is small (5 cases, 19 needs) and written by the builder.
+
+## Step 7: first real AI check (27 Nov 2026, free Gemini, fake data, one run, no prompt changes)
+- Matching: **18 of 19** needs got an accepted label; **0 wrong "Covered"**.
+- The miss: "try clothes on virtually with the phone camera" was labelled `not_possible` (accepted: gap or needs_human). This would wrongly turn work away, so **a human must check every "not possible"** before the client is told. The screen that shows this is not built yet.
+- Risk check 1: the scam and the betting requests were flagged by both the rules and the AI; the normal request got no flag (3 examples only).
+- Demo Guide: chose the expected solution for 2 clients and nothing for the farm (3 of 3).
+- Translator: 2 outputs read by Claude Code only; not scored.
+- **All 13 successful answers came from the small backup model `gemini-3.5-flash-lite`**; the stronger free models failed in this run. These results say nothing about the stronger models, and the spec's "stronger model for hard jobs" is not being met in practice on the free tier.
+- The set is small, written by the builder, and mostly clear-cut. It is not a measure of accuracy on real requests.

@@ -1,0 +1,52 @@
+# The small matching set. FAKE. Answer keys written BEFORE any real AI run.
+# "expect" lists the acceptable labels. Where "covered" is not listed, saying
+# covered is a WRONG COVERED (the worst mistake).
+
+[[case]]
+id = "M-1"
+about = "restaurant"
+requirements = [
+  { text = "Customers see the food menu with photos and prices", expect = ["covered"] },
+  { text = "Customers order food for pick up", expect = ["covered"] },
+  { text = "Show our own logo and colors", expect = ["configurable"] },
+  { text = "Customers pay online by card when ordering", expect = ["gap", "needs_human"] },
+  { text = "Give reward points to regular guests", expect = ["gap"] },
+]
+
+[[case]]
+id = "M-2"
+about = "clinic"
+requirements = [
+  { text = "Patients book a time with a doctor", expect = ["covered"] },
+  { text = "Send patients a reminder before the visit", expect = ["covered"] },
+  { text = "Patients talk to the doctor on a video call", expect = ["gap"] },
+  { text = "Print a bill for medicines and reduce medicine stock", expect = ["gap", "needs_human", "covered"] },
+  { text = "Show the reminder message in our own words", expect = ["configurable"] },
+]
+
+[[case]]
+id = "M-3"
+about = "clothes seller"
+requirements = [
+  { text = "Show clothes with photos and prices", expect = ["covered"] },
+  { text = "Show how many pieces are left", expect = ["covered"] },
+  { text = "Let customers try clothes on virtually using their phone camera", expect = ["gap", "needs_human"] },
+  { text = "Customers pay cash on delivery", expect = ["covered"] },
+]
+
+[[case]]
+id = "M-4"
+about = "delivery company"
+requirements = [
+  { text = "Riders update delivery status from their phones", expect = ["covered"] },
+  { text = "See each rider moving live on a map", expect = ["gap"] },
+  { text = "Secretly record the phone calls of our riders", expect = ["not_possible", "needs_human"] },
+]
+
+[[case]]
+id = "M-5"
+about = "farm"
+requirements = [
+  { text = "Turn water pumps on and off based on soil wetness sensors", expect = ["gap", "not_possible", "needs_human"] },
+  { text = "Warn the farmer when a pump stops working", expect = ["gap", "not_possible", "needs_human"] },
+]

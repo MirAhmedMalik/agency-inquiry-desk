@@ -1,0 +1,5 @@
+{
+  "agent": "risk_spotter",
+  "prompt": "risk_spotter",
+  "reply": "{\"flags\": [{\"type\": \"scam\", \"reason\": \"The buyer wants to overpay by cheque and asks to send the extra money back.\"}]}"
+}

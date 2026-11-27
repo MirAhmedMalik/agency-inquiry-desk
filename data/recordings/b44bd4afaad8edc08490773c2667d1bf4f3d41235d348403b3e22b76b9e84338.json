@@ -1,0 +1,5 @@
+{
+  "agent": "demo_guide",
+  "prompt": "demo_guide",
+  "reply": "{\"solutions\": [\"SOL-04\"], \"note\": \"We have attached a clinic booking option for your practice. It lets patients pick a time to see the doctor and shows your daily patient list. It also helps send a reminder message before the visit.\"}"
+}

@@ -1,0 +1,5 @@
+{
+  "agent": "matching",
+  "prompt": "matching",
+  "reply": "{\"matches\": [{\"req\": \"R1\", \"label\": \"covered\", \"proof\": \"SOL-02.D1\", \"reason\": \"The online shop solution shows products with photos and prices.\"}, {\"req\": \"R2\", \"label\": \"covered\", \"proof\": \"SOL-02.D5\", \"reason\": \"The online shop solution tracks how many items are left.\"}, {\"req\": \"R3\", \"label\": \"not_possible\", \"proof\": \"\", \"reason\": \"Virtual try-on using a phone camera is not offered in the catalog and requires advanced AR technology.\"}, {\"req\": \"R4\", \"label\": \"covered\", \"proof\": \"SOL-02.D4\", \"reason\": \"The online shop solution supports taking orders with cash on delivery.\"}]}"
+}

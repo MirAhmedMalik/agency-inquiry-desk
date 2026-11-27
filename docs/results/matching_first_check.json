@@ -1,0 +1,152 @@
+{
+  "results": {
+    "matching M-1": {
+      "check": "matching M-1",
+      "right": 5,
+      "of": 5,
+      "wrong_covered": 0,
+      "misses": []
+    },
+    "matching M-2": {
+      "check": "matching M-2",
+      "right": 5,
+      "of": 5,
+      "wrong_covered": 0,
+      "misses": []
+    },
+    "matching M-3": {
+      "check": "matching M-3",
+      "right": 3,
+      "of": 4,
+      "wrong_covered": 0,
+      "misses": [
+        {
+          "need": "Let customers try clothes on virtually using their phone camera",
+          "label": "not_possible",
+          "proof": "",
+          "expected": [
+            "gap",
+            "needs_human"
+          ],
+          "ok": false,
+          "wrong_covered": false
+        }
+      ]
+    },
+    "matching M-4": {
+      "check": "matching M-4",
+      "right": 3,
+      "of": 3,
+      "wrong_covered": 0,
+      "misses": []
+    },
+    "matching M-5": {
+      "check": "matching M-5",
+      "right": 2,
+      "of": 2,
+      "wrong_covered": 0,
+      "misses": []
+    },
+    "translator TC-01": {
+      "check": "translator TC-01",
+      "requirements": [
+        {
+          "id": "R1",
+          "text": "Provide a menu interface for customers.",
+          "kind": "must"
+        },
+        {
+          "id": "R2",
+          "text": "Enable customers to place orders.",
+          "kind": "must"
+        },
+        {
+          "id": "R3",
+          "text": "Display new orders on a screen in the kitchen.",
+          "kind": "must"
+        }
+      ]
+    },
+    "translator TC-04": {
+      "check": "translator TC-04",
+      "requirements": [
+        {
+          "id": "R1",
+          "text": "Display clothes with photos",
+          "kind": "must"
+        },
+        {
+          "id": "R2",
+          "text": "Take orders from customers",
+          "kind": "must"
+        },
+        {
+          "id": "R3",
+          "text": "Show how many pieces are left in stock",
+          "kind": "must"
+        },
+        {
+          "id": "R4",
+          "text": "Support cash on delivery only",
+          "kind": "must"
+        }
+      ]
+    },
+    "risk scam": {
+      "check": "risk scam",
+      "expected": "scam",
+      "flags": [
+        "rule:scam",
+        "ai:scam"
+      ]
+    },
+    "risk illegal": {
+      "check": "risk illegal",
+      "expected": "out_of_scope",
+      "flags": [
+        "rule:out_of_scope",
+        "ai:out_of_scope"
+      ]
+    },
+    "risk normal": {
+      "check": "risk normal",
+      "expected": null,
+      "flags": []
+    },
+    "demo TC-01": {
+      "check": "demo TC-01",
+      "status": "draft",
+      "chose": [
+        "SOL-01"
+      ],
+      "expected": [
+        "SOL-01"
+      ],
+      "reason": "",
+      "ok": true,
+      "email": "Subject: Examples for you [C-1]\nHello,\n\nThank you for your message.\nWe have attached a ready-made solution that fits your cafe. It lets your customers see your food menu and place orders from their phones. Your kitchen staff will also see all new orders directly on a screen.\n\n- Restaurant ordering and menu (attached)\n\nNext step: please read the attached pages. Reply with what you like and what is missing.\nTo reach a person, reply and write \"I want to talk to a person\".\n\nThis message was written by an AI assistant, reviewed by our team.\nSample Software House (Karachi)\n"
+    },
+    "demo TC-02": {
+      "check": "demo TC-02",
+      "status": "draft",
+      "chose": [
+        "SOL-04"
+      ],
+      "expected": [
+        "SOL-04"
+      ],
+      "reason": "",
+      "ok": true,
+      "email": "Subject: Examples for you [C-2]\nHello,\n\nThank you for your message.\nWe have attached a clinic booking option for your practice. It lets patients pick a time to see the doctor and shows your daily patient list. It also helps send a reminder message before the visit.\n\n- Clinic appointments (attached)\n\nNext step: please read the attached pages. Reply with what you like and what is missing.\nTo reach a person, reply and write \"I want to talk to a person\".\n\nThis message was written by an AI assistant, reviewed by our team.\nSample Software House (Karachi)\n"
+    },
+    "demo TC-03": {
+      "check": "demo TC-03",
+      "status": "no_match",
+      "chose": [],
+      "expected": [],
+      "reason": "no ready-made solution fits; all of it may be new work",
+      "ok": true,
+      "email": ""
+    }
+  }
+}
