@@ -1,0 +1,23 @@
+# Warning signs found by plain code (Risk check 1). A flag never decides anything:
+# a human sees every flag. Case does not matter.
+
+[patterns]
+out_of_scope = [
+  "\\b(gambling|betting|casino|satta)\\b",
+  "\\b(hack|hacking|steal|spy on|spyware|keylogger)\\b",
+  "\\b(fake|paid) (reviews?|followers|ratings|ids?|documents?|certificates?)\\b",
+  "\\b(bulk spam|spam (messages|emails)|phishing)\\b",
+  "\\b(adult|porn\\w*)\\b",
+  "\\b(weapons?|drugs) (shop|store|sales|delivery)\\b",
+]
+scam = [
+  "\\bgift cards?\\b",
+  "\\bover ?pay(ment)?\\b|\\bsend (back )?the (extra|difference)\\b",
+  "\\b(send|transfer|wire) (me |us )?(some )?money\\b",
+  "\\bdouble your money\\b|\\bguaranteed (profit|returns?)\\b",
+  "\\b(share|send) (your )?(otp|password|bank (details|account))\\b",
+]
+very_short_deadline = [
+  "\\b(today|tonight|tomorrow|yesterday)\\b",
+  "\\b(in |within )?(one|two|three|four|five|six|[1-6]) days?\\b",
+]
