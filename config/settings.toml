@@ -1,0 +1,16 @@
+# Shared settings (no secrets here).
+
+[llm.caps_usd]          # checked before every call
+total = 3.00            # hard maximum (spec R12)
+daily = 0.50
+per_case = 0.10
+warn_at = 0.80          # warn at 80% of any cap
+
+[llm.limits]
+max_output_tokens = 2000   # upper limit for any one call
+cooldown_seconds = 300     # a failing provider is not called for this long
+
+[working_hours]         # Pakistan time
+start_hour = 10
+end_hour = 18
+days = [0, 1, 2, 3, 4]  # Monday = 0

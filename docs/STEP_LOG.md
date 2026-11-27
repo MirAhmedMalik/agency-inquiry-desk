@@ -21,3 +21,8 @@
 - `shared/llm/` (one door: cost cap checked before each call, fixed reply form with one retry, cache, fallback, replay).
 - `scripts/init_db.py`, `scripts/check_audit.py`; setup runs the first.
 - Tests: chain break detected; cap blocks a call; replay works with no provider.
+
+**Built:** everything in the plan. Setup now creates the databases.
+**Tested:** 31 free tests pass: chain change, removal and cut-off detected; each cap blocks before the call; replay works and never calls a provider.
+**Fixed:** a setup script typo; one wrong number in a test; audit checkpoint made safe for two writers.
+**Left for later:** see "Step 1 limits" in REPORT_NOTES.
