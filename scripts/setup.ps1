@@ -11,4 +11,6 @@ $env:PIP_CACHE_DIR = Join-Path (Get-Location) ".cache\pip"
 Assert-Ok "Installing libraries"
 if (-not (Test-Path ".env")) { Copy-Item ".env.example" ".env" }
 if (Test-Path ".git") { git config core.hooksPath .githooks; Assert-Ok "Turning on the secret scan hooks" }
+.\.venv\Scripts\python.exe scripts\init_db.py
+Assert-Ok "Creating the databases"
 Write-Host "Setup done."

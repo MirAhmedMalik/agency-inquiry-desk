@@ -1,0 +1,5 @@
+# The fictional agency. All values are fake.
+name = "Sample Software House (Karachi)"
+city = "Karachi"
+currency = "PKR"
+language = "English"

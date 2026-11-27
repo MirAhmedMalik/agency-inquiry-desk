@@ -2,6 +2,7 @@
 
 A secure, governed multi-agent system that takes a software house from a client's first email to the handoff to developers.
 All data is fake. It is being built step by step; the services are **not built yet** (see `docs/STEP_LOG.md`).
+Built so far: databases, tamper-evident audit log, cost-capped LLM layer with replay mode.
 
 ## Quick start (Windows PowerShell)
 
@@ -20,6 +21,12 @@ powershell -ExecutionPolicy Bypass -File scripts\test.ps1
 ```
 
 Tested on Windows 10 only. Mac and Linux are not tested.
+
+To check that the audit log has not been tampered with:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\check_audit.py
+```
 
 ## Troubleshooting
 
