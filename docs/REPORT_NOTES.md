@@ -68,3 +68,8 @@
 - The reading score is an estimate (syllables are guessed).
 - The reset script was not run in tests, because it deletes data.
 - reportlab 5.1.2 (BSD) and pillow 13.0.0 (MIT-CMU) added.
+
+## Free LLM providers (checked 27 Nov 2026 by reading the official pages with a helper agent)
+- Gemini free tier: content is used to improve Google products and may be read by human reviewers; users must be 18 or older; only "available regions" (Pakistan's availability **not checked**). So: fake data only. Free request limits for most models are **not published** on the pages read. Source: ai.google.dev (redirects to aistudio.google.com/docs: pricing, rate-limits, terms).
+- Groq: the limits table did not clearly say whether it is the free plan. Not confirmed. Source: console.groq.com/docs/rate-limits.
+- Model names must be checked again when the key is first used.
