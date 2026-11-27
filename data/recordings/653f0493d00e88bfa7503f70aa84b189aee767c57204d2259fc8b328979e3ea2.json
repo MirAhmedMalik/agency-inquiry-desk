@@ -1,0 +1,5 @@
+{
+  "agent": "discovery",
+  "prompt": "discovery",
+  "reply": "{\n  \"facts\": [\n    {\n      \"item\": \"connections\",\n      \"status\": \"known\",\n      \"value\": \"No third-party integrations needed\",\n      \"contradicts\": false\n    },\n    {\n      \"item\": \"sensitive\",\n      \"status\": \"known\",\n      \"value\": \"Guest names and phone numbers\",\n      \"contradicts\": false\n    },\n    {\n      \"item\": \"examples\",\n      \"status\": \"known\",\n      \"value\": \"No specific design examples\",\n      \"contradicts\": false\n    }\n  ],\n  \"questions\": [],\n  \"summary\": \"The project is a guest house management system for guests, the client, and the manager, accessible via phone and computer. Key features include showing free rooms by date, taking booking requests, and recording check-ins and check-outs. The budget is set at 20000 PKR and the timeline is urgent. It will store sensitive information such as guest names and phone numbers, with no need for third-party connections or specific design examples.\"\n}"
+}

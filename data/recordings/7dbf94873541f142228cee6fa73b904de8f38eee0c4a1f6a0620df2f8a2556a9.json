@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client is inquiring about software development, stating their main goal is to reduce long queues by allowing patients to book appointment times to see a doctor. They are unsure about how reminder messages should be sent, are uncertain about the budget, and need the software ready before summer.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

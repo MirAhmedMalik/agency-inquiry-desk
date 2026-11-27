@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client is inquiring about software development for a small clinic in Karachi with two doctors. They provide answers regarding the application's users (patients and front desk staff), main features (appointment booking and reminder messages), business type, and target audience (local families), while noting they are not yet sure about the target devices.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

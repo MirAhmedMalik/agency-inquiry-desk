@@ -68,4 +68,18 @@ Merged into `main` after CI passed.
 **Fixed:** one dropped download; a secret-scan false alarm on fingerprints.
 **Left for later:** embedding search; a person reading the sheets.
 
-**Where I stopped:** step 5 pull request opened. Next: merge after green CI. Step 6 (read spec 5.5, 7, 13) needs a free LLM key from Mir: first check current free limits and data terms.
+Merged into `main` after CI passed.
+
+## Step 6: Discovery
+
+**Where I stopped:** not started. Branch `step-6-discovery` is ready. The Gemini key is in `.env` and was accepted (model list only). Next: read spec 5.5, 7, 13; add the Gemini provider to `shared/llm/` (pick a current model ID from the model list; free limits are not published, so handle rate limits); build the Discovery agent, case file, and first test clients with free tests; then ask Mir before the first real AI test (spec 26.2), including the pending 3 to 5 Input Guard examples.
+
+**Plan:** Gemini provider; case file; Discovery rules in code plus agent; coordinator; first 5 test clients; free tests; then the one-time real AI check (ask first).
+**Built:** as planned (see REPORT_NOTES for what is not wired in).
+**Tested:** free tests pass with a stand-in AI. **Real AI check not run**, so "finds hidden needs within the round limit" is **not yet shown**.
+
+**Where I stopped:** waiting for Mir's OK to run `scripts/run_discovery_check.py --yes` (5 fake clients, at most 50 free calls plus retries). Then: check results, fix, open pull request.
+
+**Real AI check done (Mir approved, free tier).** Latest per client: 14/15 needs, 2 to 3 rounds, after three fixes (see REPORT_NOTES). Results: `docs/results/discovery_first_check.json`.
+
+**Where I stopped:** step 6 pull request opened. Next: merge after green CI, then step 7 (read spec 5.2, 5.3, 6.2, 8).

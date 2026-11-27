@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client is answering questions about an online clothing shop project. They state that users will be customers and themselves, the essential features include displaying clothes with photos, taking orders, and showing remaining inventory, and the platform will be used mostly on mobile phones. They mention a budget of 100,000 Pakistani Rupees, with a possible maximum of 160,000.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

@@ -88,6 +88,24 @@ CREATE TABLE IF NOT EXISTS held_text (  -- cleaned email text, encrypted
     content TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS blocked_senders (sender_key TEXT PRIMARY KEY, reason TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS discovery (
+    case_id TEXT PRIMARY KEY,
+    rounds INTEGER NOT NULL,
+    extra INTEGER NOT NULL,
+    status TEXT NOT NULL,   -- asking, summary, confirmed, needs_human
+    last_held INTEGER NOT NULL,
+    data TEXT NOT NULL      -- encrypted
+);
+CREATE TABLE IF NOT EXISTS case_facts (  -- only ever added to
+    id INTEGER PRIMARY KEY,
+    case_id TEXT NOT NULL,
+    round INTEGER NOT NULL,
+    at TEXT NOT NULL,
+    item TEXT NOT NULL,
+    status TEXT NOT NULL,   -- known, assumed, conflict
+    value TEXT NOT NULL     -- encrypted
+);
+CREATE TABLE IF NOT EXISTS drafts (approval_id INTEGER PRIMARY KEY, content TEXT NOT NULL);
 """
 
 

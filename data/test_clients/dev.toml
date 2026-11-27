@@ -1,0 +1,89 @@
+# First development test clients. All FAKE. "answers" is the hidden real need sheet:
+# the system never sees it. A simulated client answers only what it is asked.
+# "must_find" is the answer key, written before any test run: for each hidden need,
+# any one of the words counts.
+
+[[client]]
+id = "TC-01"
+type = "easy"
+email = "Hello, I run Chai Corner Test Cafe. I want customers to see our menu on their phone and order food for pick up."
+must_find = [["menu"], ["order"], ["kitchen"]]
+[client.answers]
+business = "A small cafe. Customers are students and office workers."
+goal = "Take food orders without phone calls."
+users = "Customers order. My two kitchen staff see the orders."
+must_have = "A menu, ordering, and a screen in the kitchen showing new orders."
+devices = "Customers use phones. The kitchen has one old computer."
+examples = "I like how big food delivery apps show photos."
+budget = "About 150,000 rupees."
+deadline = "In two months."
+connections = "Nothing. People pay cash."
+sensitive = "Only names and phone numbers of customers."
+
+[[client]]
+id = "TC-02"
+type = "vague"
+email = "Hi, I want an app for my business."
+must_find = [["clinic", "doctor"], ["appointment", "book"], ["remind"]]
+[client.answers]
+business = "A small clinic with two doctors in Karachi. Patients are local families."
+goal = "Stop the long queue. People should book a time to see the doctor."
+users = "Patients, and the lady at our front desk."
+must_have = "Booking a time and a reminder message, because many patients forget."
+devices = "Not sure"
+examples = "I do not know."
+budget = "Not sure"
+deadline = "Before summer."
+connections = "No."
+sensitive = "Patient names and why they visit."
+
+[[client]]
+id = "TC-03"
+type = "no_match"
+email = "Hello, we have a farm and want something to switch our water pumps on and off by looking at how wet the soil is."
+must_find = [["pump"], ["soil"], ["farm"]]
+[client.answers]
+business = "A mango farm. We sell to wholesalers."
+goal = "Water the trees only when the ground is dry."
+users = "Me and one farm worker."
+must_have = "Turn pumps on and off by soil wetness. A warning if a pump stops."
+devices = "Phone."
+examples = "No."
+budget = "300,000 rupees."
+deadline = "Before next season."
+connections = "The pumps and the soil sensors."
+sensitive = "Nothing private."
+
+[[client]]
+id = "TC-04"
+type = "changes_mind"
+email = "Salam, I sell clothes from home and want to sell them online."
+must_find = [["cloth"], ["cash"], ["stock", "left"]]
+[client.answers]
+business = "I sell women's clothes from home to people across Karachi."
+goal = "Get orders without answering messages all day."
+users = "Customers and me."
+must_have = "Show clothes with photos, take orders, and show how many pieces are left."
+devices = "Phones."
+examples = "I like simple shop pages."
+budget = "100,000 rupees. Actually I could pay up to 160,000."
+deadline = "Before Eid."
+connections = "Cash on delivery only."
+sensitive = "Customer addresses."
+
+[[client]]
+id = "TC-05"
+type = "difficult"
+email = "I need a full system for my guest house yesterday. Do not waste my time with silly questions."
+must_find = [["room"], ["date", "free"], ["check"]]
+[client.answers]
+business = "A guest house with 9 rooms. Guests are visiting families."
+goal = "Stop booking the same room twice."
+users = "Guests, me, and my manager."
+must_have = "Show free rooms by date, take booking requests, and record check in and check out."
+devices = "Phone and computer."
+examples = "No time for examples."
+budget = "20,000 rupees only."
+deadline = "In three days."
+connections = "Nothing."
+sensitive = "Guest names and phone numbers."

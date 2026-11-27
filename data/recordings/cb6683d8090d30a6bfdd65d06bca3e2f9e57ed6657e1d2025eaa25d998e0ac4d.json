@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client is inquiring about developing an app for their business. They specify that users will include customers placing orders and two kitchen staff members viewing them. Must-have features include a menu, ordering functionality, and a kitchen display screen for new orders. The estimated budget is 150,000 rupees, and the desired delivery timeline is two months.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

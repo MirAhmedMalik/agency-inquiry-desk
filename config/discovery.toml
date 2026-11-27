@@ -1,0 +1,46 @@
+# The 10 things to find out (spec 7.1) and the conversation rules (spec 7.2).
+max_rounds = 4
+demo_extra_rounds = 1
+min_questions = 3
+max_questions = 5
+# if one of these is still unknown after the last round, a human steps in
+important = ["business", "goal", "must_have"]
+# a first message rarely tells all of these, so each is asked about at least once
+always_ask = ["users", "must_have"]
+
+[items]
+business = "What the business is, and who its customers are"
+goal = "The main goal: what it should help the client do"
+users = "Who will use it: customers, staff, the owner"
+must_have = "Must-have features, and separately the nice-to-haves"
+devices = "Where people will use it: phone, computer, or both"
+examples = "Examples the client likes"
+budget = "A rough budget"
+deadline = "When they need it by"
+connections = "What it must connect to: payments, delivery, social media"
+sensitive = "Anything sensitive: customer details, money"
+
+[email]
+greeting = "Hello,"
+thanks = "Thank you for your message."
+questions_intro = "Please help us with a few easy questions. Short answers are fine."
+questions_next = "Next step: reply to this email with your answers."
+summary_intro = "Here is what we understood."
+summary_next = "Next step: if this is right, reply \"yes, that is right\". If not, tell us what to change."
+assumed_note = "(our guess, please check)"
+unknown_note = "We do not know this yet"
+human_line = "To reach a person, reply and write \"I want to talk to a person\"."
+ai_line = "This message was written by an AI assistant, reviewed by our team."
+sign = "Sample Software House (Karachi)"
+
+[labels]
+business = "Your business"
+goal = "Your main goal"
+users = "Who will use it"
+must_have = "What it must do"
+devices = "Phone or computer"
+examples = "Examples you like"
+budget = "Your budget"
+deadline = "When you need it"
+connections = "What it should work with"
+sensitive = "Private details or money"

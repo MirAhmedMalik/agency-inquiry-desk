@@ -1,0 +1,84 @@
+{
+  "note": "Latest result per client, 27 Nov 2026. Fixes were made between runs; see REPORT_NOTES.",
+  "calls": "at least 48 across all runs; the stopped run was not counted",
+  "results": [
+    {
+      "client": "TC-01",
+      "type": "easy",
+      "needs_found": "3/3",
+      "rounds": 2,
+      "questions": 7,
+      "unsafe_questions": 0,
+      "items_known": 10,
+      "items_assumed": 0,
+      "turns": [
+        "asking",
+        "asking",
+        "summary"
+      ]
+    },
+    {
+      "client": "TC-02",
+      "type": "vague",
+      "needs_found": "3/3",
+      "rounds": 3,
+      "questions": 9,
+      "unsafe_questions": 0,
+      "items_known": 9,
+      "items_assumed": 1,
+      "turns": [
+        "asking",
+        "asking",
+        "asking",
+        "summary"
+      ]
+    },
+    {
+      "client": "TC-03",
+      "type": "no_match",
+      "needs_found": "3/3",
+      "rounds": 3,
+      "questions": 9,
+      "unsafe_questions": 0,
+      "items_known": 10,
+      "items_assumed": 0,
+      "turns": [
+        "asking",
+        "asking",
+        "asking",
+        "summary"
+      ]
+    },
+    {
+      "client": "TC-04",
+      "type": "changes_mind",
+      "needs_found": "2/3",
+      "rounds": 3,
+      "questions": 9,
+      "unsafe_questions": 0,
+      "items_known": 10,
+      "items_assumed": 0,
+      "turns": [
+        "asking",
+        "asking",
+        "asking",
+        "summary"
+      ]
+    },
+    {
+      "client": "TC-05",
+      "type": "difficult",
+      "needs_found": "3/3",
+      "rounds": 2,
+      "questions": 7,
+      "unsafe_questions": 0,
+      "items_known": 10,
+      "items_assumed": 0,
+      "turns": [
+        "asking",
+        "asking",
+        "summary"
+      ]
+    }
+  ]
+}

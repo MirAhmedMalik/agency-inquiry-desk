@@ -1,0 +1,5 @@
+{
+  "agent": "discovery",
+  "prompt": "discovery",
+  "reply": "{\n  \"facts\": [\n    {\n      \"item\": \"examples\",\n      \"status\": \"known\",\n      \"value\": \"Likes simple shop pages\",\n      \"contradicts\": false\n    }\n  ],\n  \"questions\": [],\n  \"summary\": \"The client sells clothes from home and wants to sell them online to receive orders without manual messaging. The system will be used by customers and the owner mostly on mobile phones. Must-have features include displaying clothes with photos, taking orders, and showing remaining inventory. The budget is between 100,000 and 160,000 Pakistani Rupees, with a deadline before Eid. It connects to cash on delivery and handles sensitive customer addresses. The client prefers simple shop pages.\"\n}"
+}

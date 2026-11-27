@@ -73,3 +73,26 @@
 - Gemini free tier: content is used to improve Google products and may be read by human reviewers; users must be 18 or older; only "available regions" (Pakistan's availability **not checked**). So: fake data only. Free request limits for most models are **not published** on the pages read. Source: ai.google.dev (redirects to aistudio.google.com/docs: pricing, rate-limits, terms).
 - Groq: the limits table did not clearly say whether it is the free plan. Not confirmed. Source: console.groq.com/docs/rate-limits.
 - Model names must be checked again when the key is first used.
+
+## Step 6 limits
+- The Gemini model names in `config/settings.toml` appeared in the account's model list (27 Nov 2026); not yet tried with a real AI call. Both fallbacks are from the same provider, so a Google outage stops everything. No second provider or paid backup yet.
+- The free provider is priced at 0, so the money caps do not limit it. This assumes **no billing** is set up on the key. There is no limit on the number of free calls.
+- Plain-word checks on AI questions use the banned-word list, sentence length, links, and a few promise phrases. No reading-score check on questions. A technical or misleading phrase can slip through; a human approves every draft.
+- "Contradiction" is detected when a known answer changes; a new answer worded differently is also asked again, and an answer that contradicts a different item is only caught if the AI notices.
+- After a re-asked question, the new answer becomes current (all versions are kept).
+- The email sender code sends only fixed templates and approved text; the path from an approved discovery draft to the outbox, and reading the client's "yes, that is right" confirmation, are **not wired in yet**. The services do not run the coordinator by themselves yet.
+- Test clients: 5 of the 30 are written (development set). Scoring "needs found" is a rough word match.
+- The case file does not yet hold SRS versions or approvals; "On hold" after 14 idle days comes at step 12.
+
+## Step 6: first real AI check (27 Nov 2026, free Gemini, fake clients)
+**Latest result per client:** needs found 14 of 15 by the answer key (TC-01, 02, 03, 05: 3/3; TC-04: 2/3), in 2 to 3 question rounds (limit 4), no questions flagged by the code checks. Not a one-shot result:
+1. First try on TC-01: 2/3. "Users" and "must-haves" were never asked, so the kitchen screen was missed; it also wrote Indian rupees. Fix: always ask both once; PKR (Discovery prompt v2).
+2. Stronger models often failed (HTTP 503, 429, timeouts). A full run gave two "wrong form twice" failures and was stopped. Likely cause (not proven): hidden "thinking" used up the output limit. Fix: report unfinished answers as provider errors, limit raised to 8000, lighter model added as last backup. It was not shown which model produced each failed or successful answer; the lighter model probably answered much of it.
+3. TC-05 (rude, impatient) was wrongly quarantined by the Input Guard. Fix: Input Guard prompt v2.
+- These fixes were tuned on the same 5 development clients, so the score is optimistic. The 10 sealed clients are the fair test. After the fixes only the failed clients were rerun, so TC-02, 03, 04 passed the Input Guard with prompt v1.
+- TC-04's missing point was in fact captured as "remaining inventory"; the answer key (words "stock" or "left") was not changed.
+- **Open problem:** that shows the AI can put a technical word ("inventory") into a fact, which the "what we understood" email shows to the client. Facts are not checked for technical words; only the approving human would catch it.
+- The simulated client answers each question with its prepared answer, which is easier than a real person. Scoring is a word match.
+- Not tested with the real AI: attacks against the Input Guard or Discovery (due with the attacker clients).
+- "An angry or rude client gets one calm reply, then a human takes over" (spec 13) is not built.
+- Saved answers in `data/recordings/` match only the exact same inputs and prompt versions; they are not yet a working replay demo.
