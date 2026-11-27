@@ -66,5 +66,5 @@ def solution_index(catalog: Catalog) -> Index:
                   for s in catalog.solutions.values()})
 
 
-def past_project_index(catalog: Catalog) -> Index:
-    return Index({p.id: p.work for p in catalog.past_projects})
+def past_project_index(projects) -> Index:
+    return Index({p.id: p.work for p in projects})

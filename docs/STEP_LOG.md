@@ -95,3 +95,11 @@ Merged into `main` after CI passed.
 **Real AI check done (Mir approved, free tier):** matching 18/19, 0 wrong Covered; risk 3/3; demo 3/3. Results in `docs/results/matching_first_check.json`.
 
 **Where I stopped:** step 7 pull request opened. Next: merge after green CI, then step 8 (read spec 10, 13, 19). Before the Estimator: ask Mir about downloading a small embedding model (check name, size, license first). Also still open: wiring the steps together (see "not wired" notes of steps 6 and 7).
+Merged into `main` after CI passed.
+
+## Step 8: Money and proposal
+
+**Plan (branch `step-8-money`):** one price engine with verification; Estimator; price checks; Risk check 2; Proposal Writer and PDF; Output Reviewer on a different model; Negotiator.
+**Built:** as planned (see "Step 8 limits"). **Tested:** 261 free tests: prices match the price list; bad prices are blocked.
+
+**Where I stopped:** waiting for Mir's OK to run `scripts/run_money_check.py --yes` (11 planned free calls).
