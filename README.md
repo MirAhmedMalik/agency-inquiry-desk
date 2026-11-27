@@ -30,6 +30,14 @@ To check that the audit log has not been tampered with:
 .\.venv\Scripts\python.exe scripts\check_audit.py
 ```
 
+The setup also checks the sample catalog and builds the solution sheet PDFs in `var\dev\sheets`.
+
+To delete the local dev data and start fresh (it asks you to confirm):
+
+```powershell
+.\.venv\Scripts\python.exe scripts\reset.py
+```
+
 ## Troubleshooting
 
 - **`python` is not recognized:** install Python and tick "Add Python to PATH", then open a new terminal.

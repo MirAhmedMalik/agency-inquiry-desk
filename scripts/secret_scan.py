@@ -5,6 +5,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+# Only names with versions, and fingerprints of sheet words. A test checks the second.
+SKIP = ("requirements.lock", "data/catalog/sheets.lock.json")
 
 
 def git_files() -> list[str]:
@@ -13,8 +15,7 @@ def git_files() -> list[str]:
         ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
         cwd=ROOT, check=True, capture_output=True,
     ).stdout.decode("utf-8")
-    # requirements.lock holds only names and versions
-    return [f for f in out.split("\0") if f and f != "requirements.lock" and (ROOT / f).is_file()]
+    return [f for f in out.split("\0") if f and f not in SKIP and (ROOT / f).is_file()]
 
 
 def scan(files: list[str], cwd: Path = ROOT) -> int:

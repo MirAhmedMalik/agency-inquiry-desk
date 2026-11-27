@@ -1,0 +1,6 @@
+# The fixed template of a solution sheet. The AI and the client cannot change it.
+support = ["We set it up for you.", "We show your team how to use it.", "We fix problems for three months after we hand it over."]
+next_steps = ["Tell us what you like and what is missing.", "Our team will then send you a written offer."]
+price_note = "This is a rough price, not an offer. Extra new work costs more. The final price comes in our written offer."
+screen_note = "These pictures are simple examples. Your own screens may look different."
+footer = "All names and prices here are sample data."

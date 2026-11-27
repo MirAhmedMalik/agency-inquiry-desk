@@ -1,0 +1,4 @@
+# Words a normal client should never see, and limits for plain writing (spec 8.2, 13).
+banned = ["api", "backend", "frontend", "database", "server", "cloud", "ui", "ux", "dashboard", "module", "integration", "integrate", "deploy", "deployment", "hosting", "framework", "authentication", "sync", "repository", "scalable", "workflow", "interface", "srs", "scope", "requirement", "requirements", "stakeholder", "crud", "gateway", "platform", "configure", "configuration", "inventory", "analytics", "sprint", "milestone", "mvp", "cms", "crm", "erp", "pos"]
+max_words_per_sentence = 20
+min_reading_ease = 60     # Flesch reading ease: 60 or more is plain English

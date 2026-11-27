@@ -13,4 +13,6 @@ if (-not (Test-Path ".env")) { Copy-Item ".env.example" ".env" }
 if (Test-Path ".git") { git config core.hooksPath .githooks; Assert-Ok "Turning on the secret scan hooks" }
 .\.venv\Scripts\python.exe scripts\init_db.py
 Assert-Ok "Creating the databases"
+.\.venv\Scripts\python.exe scripts\seed.py
+Assert-Ok "Building the sample data"
 Write-Host "Setup done."
