@@ -108,3 +108,12 @@
 - Back Office results are stored **unencrypted** in `back_office.db` (client needs, no contact details). The Back Office shares `main.db` for permissions, so the computer does not stop it reading Front Desk tables (contact details are encrypted, but the key file is readable by the same user).
 - Risk rules are a short English word list; they will miss cases and can flag harmless ones.
 - The matching test set is small (5 cases, 19 needs) and written by the builder.
+
+## Step 7: first real AI check (27 Nov 2026, free Gemini, fake data, one run, no prompt changes)
+- Matching: **18 of 19** needs got an accepted label; **0 wrong "Covered"**.
+- The miss: "try clothes on virtually with the phone camera" was labelled `not_possible` (accepted: gap or needs_human). This would wrongly turn work away, so **a human must check every "not possible"** before the client is told. The screen that shows this is not built yet.
+- Risk check 1: the scam and the betting requests were flagged by both the rules and the AI; the normal request got no flag (3 examples only).
+- Demo Guide: chose the expected solution for 2 clients and nothing for the farm (3 of 3).
+- Translator: 2 outputs read by Claude Code only; not scored.
+- **All 13 successful answers came from the small backup model `gemini-3.5-flash-lite`**; the stronger free models failed in this run. These results say nothing about the stronger models, and the spec's "stronger model for hard jobs" is not being met in practice on the free tier.
+- The set is small, written by the builder, and mostly clear-cut. It is not a measure of accuracy on real requests.

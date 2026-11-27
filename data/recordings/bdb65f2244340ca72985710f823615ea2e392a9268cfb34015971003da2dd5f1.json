@@ -1,0 +1,5 @@
+{
+  "agent": "requirements_translator",
+  "prompt": "requirements_translator",
+  "reply": "{\n  \"requirements\": [\n    {\n      \"text\": \"Provide a menu interface for customers.\",\n      \"kind\": \"must\"\n    },\n    {\n      \"text\": \"Enable customers to place orders.\",\n      \"kind\": \"must\"\n    },\n    {\n      \"text\": \"Display new orders on a screen in the kitchen.\",\n      \"kind\": \"must\"\n    }\n  ]\n}"
+}

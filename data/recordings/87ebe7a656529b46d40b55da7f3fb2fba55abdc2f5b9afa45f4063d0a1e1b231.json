@@ -1,0 +1,5 @@
+{
+  "agent": "matching",
+  "prompt": "matching",
+  "reply": "{\n  \"matches\": [\n    {\n      \"req\": \"R1\",\n      \"label\": \"covered\",\n      \"proof\": \"SOL-04.D1\",\n      \"reason\": \"The solution already lets patients book a time with a doctor.\"\n    },\n    {\n      \"req\": \"R2\",\n      \"label\": \"covered\",\n      \"proof\": \"SOL-04.D3\",\n      \"reason\": \"The solution already sends a reminder before the visit.\"\n    },\n    {\n      \"req\": \"R3\",\n      \"label\": \"gap\",\n      \"proof\": \"SOL-04.N1\",\n      \"reason\": \"Video visits with a doctor require new development as per the catalog.\"\n    },\n    {\n      \"req\": \"R4\",\n      \"label\": \"covered\",\n      \"proof\": \"SOL-07.D1\",\n      \"reason\": \"Shop stock and billing solution prints customer bills and updates stock levels.\"\n    },\n    {\n      \"req\": \"R5\",\n      \"label\": \"configurable\",\n      \"proof\": \"SOL-04.C3\",\n      \"reason\": \"The reminder message can be changed through settings.\"\n    }\n  ]\n}"
+}

@@ -1,0 +1,5 @@
+{
+  "agent": "matching",
+  "prompt": "matching",
+  "reply": "{\n  \"matches\": [\n    {\n      \"req\": \"R1\",\n      \"label\": \"not_possible\",\n      \"proof\": \"\",\n      \"reason\": \"This is outside the scope of any existing software solutions in the catalog.\"\n    },\n    {\n      \"req\": \"R2\",\n      \"label\": \"not_possible\",\n      \"proof\": \"\",\n      \"reason\": \"This hardware-related monitoring is outside the scope of the software catalog.\"\n    }\n  ]\n}"
+}

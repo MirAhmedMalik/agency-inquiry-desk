@@ -91,3 +91,7 @@ Merged into `main` after CI passed.
 **Built:** as planned. **Tested:** 217 free tests pass with a stand-in AI.
 
 **Where I stopped:** waiting for Mir's OK to run `scripts/run_matching_check.py --yes` (13 planned free calls). "No wrong Covered in the small set" is not yet shown.
+
+**Real AI check done (Mir approved, free tier):** matching 18/19, 0 wrong Covered; risk 3/3; demo 3/3. Results in `docs/results/matching_first_check.json`.
+
+**Where I stopped:** step 7 pull request opened. Next: merge after green CI, then step 8 (read spec 10, 13, 19). Before the Estimator: ask Mir about downloading a small embedding model (check name, size, license first). Also still open: wiring the steps together (see "not wired" notes of steps 6 and 7).

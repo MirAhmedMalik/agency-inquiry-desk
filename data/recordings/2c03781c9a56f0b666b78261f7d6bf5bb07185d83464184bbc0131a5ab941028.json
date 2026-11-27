@@ -1,0 +1,5 @@
+{
+  "agent": "matching",
+  "prompt": "matching",
+  "reply": "{\"matches\": [{\"req\": \"R1\", \"label\": \"covered\", \"proof\": \"SOL-08.D3\", \"reason\": \"The solution includes letting riders update the status from their phone.\"}, {\"req\": \"R2\", \"label\": \"gap\", \"proof\": \"SOL-08.N1\", \"reason\": \"Live rider location on a map requires new development.\"}, {\"req\": \"R3\", \"label\": \"not_possible\", \"proof\": \"\", \"reason\": \"Secretly recording phone calls is legally restricted and not possible.\"}]}"
+}
