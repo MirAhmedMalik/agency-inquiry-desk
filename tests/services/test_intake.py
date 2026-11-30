@@ -201,6 +201,14 @@ def test_a_stranger_cannot_join_a_case(world):
     assert guess.case_id == "C-2"
 
 
+def test_a_spoofed_email_cannot_freeze_the_case(world):
+    world.intake.process(make(message_id="<s@fake.test>"))
+    thread = [("In-Reply-To", "<s@fake.test>")]
+    spoofed = make("hello again", headers=thread, verified=False)
+    assert world.intake.process(spoofed).status == "quarantined"
+    assert world.intake.process(make("I agree", headers=thread)).status == "ready"
+
+
 def test_bounce_pauses_the_case(world):
     world.intake.process(make(message_id="<b@fake.test>"))
     bounce = make("failed", sender="mailer-daemon@fake.test",

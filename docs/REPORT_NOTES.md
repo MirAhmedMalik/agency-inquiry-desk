@@ -138,3 +138,16 @@
 - Output Reviewer: only **2 of 5** checks ran: "made bigger" and "rude" were both correctly failed by the AI. **Not tested:** "honest draft passes", "invented feature", "text talking to the checker". For those, both reviewer models failed and the draft was blocked (fail safe). That shows the fail-safe works, not that the checker catches them.
 - The last errors were HTTP 429 (too many requests) from both `gemini-3.6-flash` and `gemini-3.8-flash`; probably the free limit, whose size and reset time are not published on the pages we read.
 - **Consequence:** because the checker must use a different model from the writer, the system can block every proposal whenever those two models are unavailable. A second free provider or a verified extra model is needed before the demo.
+
+## Step 9 limits
+- No screens: approvers use code only. The approval screen comes with the control panel (step 13).
+- **Emergency override (spec 11) is NOT built.** The spec does not say what it may skip. Waiting for Mir's decision.
+- Reminders and escalation create log notices only (no email or screen alert) and run only when `check_timeouts` is called; nothing calls it on a timer yet. "Working hours" ignores public holidays.
+- Reviewing speed is measured from first opening to decision; it does not show the approver really read it. Spot checks are only listed; recording their outcome is not built.
+- Sending an offer uses up the price token first; if the second approval then fails, the price must be approved again (safe, but extra work).
+- The client code is sent in a second, fixed-template email after the approved offer. The fake outbox holds it unencrypted.
+- A client code proves control of the case's mailbox only, not who the person is. 15 minutes is short for email replies; at most 3 codes per offer, then a human.
+- A failure while writing the file after the token is used loses that send (no automatic retry); the offer must be approved again.
+- Still not wired by one coordinator: reading the client's code or "yes, that is right" from new emails is done by calling the functions; matching and pricing do not feed the offer queue by themselves; the running services do not watch the mailbox.
+- Spec 5.2 assumption (SRS summary and price approved together in one approval): the code approves one document version, so it supports this; **to be confirmed by Mir** before step 10 is finished.
+- Fixed a bug found by the new tests: a spoofed email (failed sender check) on a case thread could put the real case into quarantine. Now only that email is quarantined.

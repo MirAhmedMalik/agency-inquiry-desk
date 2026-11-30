@@ -31,5 +31,6 @@ stop = ["\\bstop (contacting|emailing|messaging) me\\b", "^\\s*stop\\s*[.!]?\\s*
 human = ["\\b(talk|speak) (to|with) (a |an )?(real )?(person|human|someone)\\b", "\\bcall me\\b", "\\bphone call\\b"]
 under_18 = ["\\bi(['’]m| am) (1[0-7]|[5-9]) ?(years? old|yrs? old|yo\\b)", "\\bi(['’]m| am) under 18\\b"]
 auto_reply_subject = ["^(auto(matic)? ?reply|out of (the )?office|autoreply)", "^undeliverable", "delivery status notification"]
+confirm_summary = ['''^\s*yes[,.! ]+that(\s+is|'s) (right|correct)\b''']
 consent = ["^\\s*(yes[,.! ]+)?i agree\\b"]
 shortener_hosts = ["bit.ly", "tinyurl.com", "t.co", "goo.gl", "is.gd", "ow.ly"]

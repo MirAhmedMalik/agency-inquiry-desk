@@ -106,6 +106,28 @@ CREATE TABLE IF NOT EXISTS case_facts (  -- only ever added to
     value TEXT NOT NULL     -- encrypted
 );
 CREATE TABLE IF NOT EXISTS drafts (approval_id INTEGER PRIMARY KEY, content TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS approval_info (
+    approval_id INTEGER PRIMARY KEY,
+    created TEXT NOT NULL,
+    reasons TEXT NOT NULL,
+    viewed TEXT,
+    seconds REAL,           -- from first view to decision
+    spot_check INTEGER NOT NULL DEFAULT 0,
+    reminded TEXT,
+    escalated TEXT
+);
+CREATE TABLE IF NOT EXISTS client_codes (
+    id INTEGER PRIMARY KEY,
+    case_id TEXT NOT NULL,
+    item TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    content_hash TEXT NOT NULL,
+    fingerprint TEXT NOT NULL,  -- never the code itself
+    expires TEXT NOT NULL,
+    wrong INTEGER NOT NULL,
+    status TEXT NOT NULL,       -- open, confirmed, replaced, locked
+    confirmed_at TEXT
+);
 """
 
 

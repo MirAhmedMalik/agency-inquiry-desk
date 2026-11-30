@@ -17,3 +17,6 @@ Fake data only. All data is local, in `var/<environment>/` (not in Git). Retenti
 | Cleaned email text and subject | Work on the case | `main.db`, `held_text`, encrypted | Front Desk | Case data rule |
 | Original email, only if a person must review it and it held no card, password, or ID number | Human review | mailbox `processed/`, encrypted | Staff | 30 days (cleanup not built) |
 | Keyed fingerprints of addresses, message IDs, and text; case status | Match cases, stop loops, act once | `main.db` | Intake code | Case data rule |
+| Drafts waiting for approval (may hold case content), review times, reasons | Human approval | `main.db` (draft text encrypted) | Approvers | Case data rule |
+| Client approval code fingerprints, expiry, wrong tries | One-time client approval | `main.db` | Sender code | Case data rule |
+| Sent emails and offer PDFs (fake outbox) | Delivery | `outbox/` **not encrypted**; the code message contains the live code for 15 minutes | This computer's user | Cleanup not built |

@@ -108,3 +108,13 @@ Merged into `main` after CI passed.
 **Done-when for step 8** (prices match the price list; bad prices blocked) is shown by free tests.
 
 **Where I stopped:** step 8 pull request opened. Next: merge after green CI. Later, when the limit has reset: `scripts/run_money_check.py --yes "review honest" "review invented feature" "review talks to the checker"` (ask Mir first). Then step 9 (read spec 3.3, 11, 16). Open: model backup for the reviewer; embedding model question; wiring the steps together.
+Merged into `main` after CI passed.
+
+## Step 9: Approvals
+
+**Plan (branch `step-9-approvals`):** approval queue with reasons and differences, timeouts, review timing; approved sending of drafts and offers (price and message approval); client one-time code; consent and summary-confirm flow.
+**Built:** as planned. **Tested:** 278 free tests: a changed document voids approval; codes work once. No AI calls in this step.
+**Fixed:** spoofed email could freeze a real case.
+**Weekly limit:** Mir allowed up to 80% on 30 Nov.
+
+**Where I stopped:** step 9 pull request opened. Open for Mir: what the emergency override may skip. Next: merge after green CI, then step 10 (read spec 5.5, 6.2, 9).

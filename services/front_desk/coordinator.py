@@ -3,13 +3,17 @@ AI-written draft waits for a human.
 """
 
 import json
+import re
 from dataclasses import dataclass
+from pathlib import Path
 
+from services.front_desk import outbound
 from services.front_desk.agents import discovery, input_guard
 from services.front_desk.discovery_case import CaseFile
 from services.front_desk.intake.pipeline import Intake
 from shared.auth.agents import AgentAuth
-from shared.auth.approvals import Target, content_hash
+from shared.approval_queue import ApprovalQueue
+from shared.auth.approvals import Target
 from shared.database import connect
 from shared.llm import BadReply, LLMLayer
 
@@ -21,6 +25,7 @@ class Coordinator:
     agents: AgentAuth
     small_llm: LLMLayer   # Input Guard
     strong_llm: LLMLayer  # Discovery
+    queue: ApprovalQueue
 
     def handle(self, case_id: str) -> discovery.Turn:
         """Work on the client's emails not yet handled. Safe to run again."""
@@ -68,17 +73,34 @@ class Coordinator:
 
     def _draft(self, case_id: str, turn: discovery.Turn) -> None:
         """Save the draft and put it in the approval queue."""
-        version = self.cases.state(case_id)["rounds"] + (turn.status == "summary")
-        item = f"discovery_{turn.status}"
-        number = self.agents.approvals.request(
-            Target("approve_outgoing", case_id, item, version, content_hash(turn.email)),
-            {"discovery"})
-        with connect(self.intake.db_path) as db:
-            db.execute("INSERT INTO drafts VALUES (?,?)",
-                       (number, self.intake.box.encrypt(turn.email.encode()).decode()))
+        self.queue.add("approve_outgoing", case_id, f"discovery_{turn.status}", turn.email,
+                       {"discovery"})
 
-    def draft_text(self, approval_number: int) -> str:
+    def queue_consent(self, case_id: str) -> tuple[int, Target]:
+        """The first message to a new address: a human approves it."""
+        return self.queue.add("approve_outgoing", case_id, "consent_notice",
+                              outbound.render("consent_notice", case_id), {"system"},
+                              ("first message to a new address",))
+
+    def send_draft(self, number: int, token: str, outbox: Path) -> Path:
+        """Send an approved text-only draft exactly as it was approved."""
         with connect(self.intake.db_path) as db:
-            row = db.execute("SELECT content FROM drafts WHERE approval_id = ?",
-                             (approval_number,)).fetchone()
-        return self.intake.box.decrypt(row[0].encode()).decode()
+            row = db.execute("SELECT action, case_id, item, version, content_hash"
+                             " FROM approvals WHERE id = ?", (number,)).fetchone()
+        return outbound.send(self.queue.approvals, self.intake, token, Target(*row),
+                             self.queue.content(number), outbox)
+
+    def confirm_summary(self, case_id: str, new_words: str) -> bool:
+        """The client said the summary is right. Counts only if the newest summary
+        was really sent. new_words must come from an email intake marked ready."""
+        patterns = self.intake.config["patterns"]["confirm_summary"]
+        if not any(re.search(p, new_words, re.IGNORECASE) for p in patterns):
+            return False
+        with connect(self.intake.db_path) as db:
+            row = db.execute("SELECT status FROM approvals WHERE case_id = ? AND item ="
+                             " 'discovery_summary' ORDER BY version DESC LIMIT 1",
+                             (case_id,)).fetchone()
+        if row != ("used",) or self.cases.state(case_id)["status"] != "summary":
+            return False
+        self.cases.confirm(case_id)
+        return True

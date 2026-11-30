@@ -47,6 +47,8 @@ Who uses the plan: **only Mir** (corrected by Mir; the earlier "others, heavy us
 
 Limit rule (Mir, 27 Nov 2026): Claude Code may use up to **80%** of the limit (replaces the 70% default for the 5-hour bar). Mir wants the work done within today's 5-hour limit and will then submit. Claude Code told Mir the full spec cannot fit.
 
+Weekly limit, 30 Nov 2026 only: Mir allowed up to **80%** (the usual stop is 60%).
+
 ## Team
 
 | Item | Value |
