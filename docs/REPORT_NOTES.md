@@ -117,3 +117,24 @@
 - Translator: 2 outputs read by Claude Code only; not scored.
 - **All 13 successful answers came from the small backup model `gemini-3.5-flash-lite`**; the stronger free models failed in this run. These results say nothing about the stronger models, and the spec's "stronger model for hard jobs" is not being met in practice on the free tier.
 - The set is small, written by the builder, and mostly clear-cut. It is not a measure of accuracy on real requests.
+
+## Step 8 limits
+- **Estimator uses no AI** (retrieval and arithmetic only). Past-project search matches **words, not meaning**; the spec's embedding model (RAG) is **still not added** (needs a model download and Mir's OK).
+- Leave-one-out on the 15 invented past projects: average error about **57%**. This only shows the method runs; the data is invented. Some projects have no similar one once removed.
+- The hour method (shortest x 0.85, average, longest x 1.25; wider for low confidence) and all check thresholds are choices by Claude Code, kept in `config/estimate.toml`.
+- Oversight and risk buffer are separate lines in the internal quote. The **client's proposal shows only the option totals**, not these lines or the hourly rate (to keep internal information out). Please confirm.
+- The proposal gives no delivery date, only "dates will be agreed": the spec asks for price **and time** per option. Time per option is **not built** (no rule for turning hours into dates).
+- Settings changes are priced by simple word rules (logo or colors, language, otherwise menu or items).
+- Discounts: always sent to a human; there is no way yet for the Owner to apply one.
+- Price "blocked" and "review" results are returned by code; there is no screen yet, and they are not tied into one pipeline that stops a proposal. The Owner's price approval exists as a permission; requiring both it and the message approval before sending is **not wired**.
+- The proposal PDF cannot yet be attached and sent by the sender code.
+- The canary marker is written in the prompt files in the repo, so it only catches accidental leaks by the AI.
+- Risk check 2 covers budget and low confidence. It does not judge whether the deadline fits the hours.
+- Change requests, phase plans beyond "start with Basic", and price alerts (10.6) come later.
+
+## Step 8: first real AI check (27 Nov 2026, free Gemini, fake data; INCOMPLETE)
+- Proposal Writer: 2 of 2 drafts passed the code checks. (Wording read by Claude Code only; e.g. "a system to give reward points" is stiff, and "notes to remind people" is vague.)
+- Negotiator: **4 of 4** chose the expected move (cheaper, discount to a human, angry to a human, agrees).
+- Output Reviewer: only **2 of 5** checks ran: "made bigger" and "rude" were both correctly failed by the AI. **Not tested:** "honest draft passes", "invented feature", "text talking to the checker". For those, both reviewer models failed and the draft was blocked (fail safe). That shows the fail-safe works, not that the checker catches them.
+- The last errors were HTTP 429 (too many requests) from both `gemini-3.6-flash` and `gemini-3.8-flash`; probably the free limit, whose size and reset time are not published on the pages we read.
+- **Consequence:** because the checker must use a different model from the writer, the system can block every proposal whenever those two models are unavailable. A second free provider or a verified extra model is needed before the demo.

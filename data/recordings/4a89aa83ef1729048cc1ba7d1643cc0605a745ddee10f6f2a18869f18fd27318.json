@@ -1,0 +1,5 @@
+{
+  "agent": "negotiator",
+  "prompt": "negotiator",
+  "reply": "{\n  \"move\": \"accept\",\n  \"reply\": \"That is wonderful news! We are so glad to help you get started.\"\n}"
+}

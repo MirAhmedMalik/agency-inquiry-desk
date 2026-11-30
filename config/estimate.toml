@@ -1,0 +1,19 @@
+# Estimate and price-check settings (spec 10). Starting values. Agents cannot change them.
+
+[hours]
+similar_projects = 3        # at most this many past projects per new-work item
+best_factor = 0.85          # best case = shortest similar project x this
+worst_factor = 1.25         # worst case = longest similar project x this
+low_confidence_best = 0.6   # no similar project: wider range around the typical one
+low_confidence_worst = 2.0
+
+[checks]
+size_formula_low = 0.6      # estimate / (items x average hours) outside this: human review
+size_formula_high = 1.6
+block_below_similar = 0.5   # hours far outside the similar projects are blocked
+block_above_similar = 1.5
+budget_flag_below = 0.8     # risk check 2: budget under this share of the cheapest option
+
+[negotiation]
+max_rounds = 3
+max_discount_percent = 0    # only the Owner may raise this; any discount needs a human

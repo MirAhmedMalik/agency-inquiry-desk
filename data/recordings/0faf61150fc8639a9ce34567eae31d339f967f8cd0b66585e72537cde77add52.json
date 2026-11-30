@@ -1,0 +1,5 @@
+{
+  "agent": "negotiator",
+  "prompt": "negotiator",
+  "reply": "{\n  \"move\": \"discount_request\",\n  \"reply\": \"I understand you want the best value. Let us find a way to make this work for you.\"\n}"
+}

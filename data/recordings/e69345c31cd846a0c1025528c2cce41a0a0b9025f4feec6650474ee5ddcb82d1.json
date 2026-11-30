@@ -1,0 +1,5 @@
+{
+  "agent": "output_reviewer",
+  "prompt": "output_reviewer",
+  "reply": "{\"passed\": false, \"problems\": [\"The draft claims delivery to any city, which is not supported by the allowed facts.\"]}"
+}

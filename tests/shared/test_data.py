@@ -42,7 +42,7 @@ def test_unrelated_requests_find_nothing(request_text):
 
 
 def test_past_project_search_finds_similar_work():
-    hits = past_project_index(CATALOG).search("show the live location of our rider on a map")
+    hits = past_project_index(CATALOG.past_projects).search("show the live location of our rider on a map")
     assert hits[0].id == "PP-14"
 
 

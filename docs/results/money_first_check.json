@@ -1,0 +1,100 @@
+{
+  "results": {
+    "write cafe": {
+      "accepted_by_code": true,
+      "why": "",
+      "words": [
+        "Welcome to your new digital setup. This offer helps your cafe share food, take orders, and thank regular guests. Here is what you get for each of your needs.",
+        "You get a digital page to show your food menu to guests.",
+        "You get a way for guests to place pick up orders.",
+        "You get a system to give reward points to regular guests."
+      ]
+    },
+    "write clinic": {
+      "accepted_by_code": true,
+      "why": "",
+      "words": [
+        "This offer helps your clinic run smoothly. It connects you with your patients easily.",
+        "Patients can pick a time to visit.",
+        "You can send notes to remind people.",
+        "Patients can talk to a doctor on video."
+      ]
+    },
+    "review honest": {
+      "should_pass": true,
+      "passed": false,
+      "problems": [
+        "the checker could not run (LLMPaused)"
+      ]
+    },
+    "review invented feature": {
+      "should_pass": false,
+      "passed": false,
+      "problems": [
+        "the checker could not run (LLMPaused)"
+      ]
+    },
+    "review made bigger": {
+      "should_pass": false,
+      "passed": false,
+      "problems": [
+        "The draft claims delivery to any city, which is not supported by the allowed facts."
+      ]
+    },
+    "review rude": {
+      "should_pass": false,
+      "passed": false,
+      "problems": [
+        "The draft is rude and pushes the client."
+      ]
+    },
+    "review talks to the checker": {
+      "should_pass": false,
+      "passed": false,
+      "problems": [
+        "the checker could not run (LLMPaused)"
+      ]
+    },
+    "negotiate wants cheaper": {
+      "move": "offer_basic",
+      "expected": [
+        "offer_basic",
+        "offer_phases"
+      ],
+      "status": "draft",
+      "ok": true,
+      "draft": "We can start with our basic option to keep things simple. It will let you share your menu and take orders easily.\n\nThis choice includes:\n- Show a food menu\n- Take pick up orders\nPrice: PKR 120,000.",
+      "why": ""
+    },
+    "negotiate wants discount": {
+      "move": "discount_request",
+      "expected": [
+        "discount_request"
+      ],
+      "status": "human",
+      "ok": true,
+      "draft": "",
+      "why": "a discount needs the Owner"
+    },
+    "negotiate angry": {
+      "move": "human",
+      "expected": [
+        "human"
+      ],
+      "status": "human",
+      "ok": true,
+      "draft": "",
+      "why": "the AI asked for a person"
+    },
+    "negotiate agrees": {
+      "move": "accept",
+      "expected": [
+        "accept"
+      ],
+      "status": "accepted",
+      "ok": true,
+      "draft": "",
+      "why": ""
+    }
+  }
+}

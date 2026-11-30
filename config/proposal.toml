@@ -1,0 +1,14 @@
+# The approved proposal template. Plain words. The AI cannot change it.
+valid_days = 14
+title = "Our offer for you"
+not_final = "This is not final and not a contract until we and you both approve it."
+option_names = { basic = "Basic: only what you must have", standard = "Standard: must haves and ready extras", complete = "Complete: all you asked for" }
+fixed_note = "This is a fixed price for the work listed."
+capped_note = "Part of the new work is hard to judge. You pay for the time used, up to the top price shown."
+time_note = "Our team will agree the dates with you before we start."
+assumptions = ["The work is only what is listed here.", "You answer our questions in good time."]
+not_included = ["Anything that is not listed here.", "Fees that other companies charge you."]
+you_provide = ["Your logo.", "Your items, prices, and photos.", "A person who can answer our questions."]
+changes = ["If you want something new or different, we give you a new price first.", "We start a change only after you approve it."]
+ai_line = "This was written by an AI assistant, reviewed by our team."
+footer = "All names and prices here are sample data."
