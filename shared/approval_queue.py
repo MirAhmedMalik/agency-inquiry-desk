@@ -104,7 +104,7 @@ class ApprovalQueue:
                 "reasons": json.loads(reasons[0]) if reasons else []}
 
     def decide(self, session: str, number: int, seen_hash: str, approve: bool,
-               reason: str = "") -> str | None:
+               reason: str = "", override: bool = False) -> str | None:
         with connect(self.db_path) as db:
             row = db.execute("SELECT viewed FROM approval_info WHERE approval_id = ?",
                              (number,)).fetchone()
@@ -112,7 +112,7 @@ class ApprovalQueue:
             raise Denied("open the request and read it first")
         if not approve and not reason.strip():
             raise Denied("a rejection needs a reason")
-        token = self.approvals.decide(session, number, seen_hash, approve, reason)
+        token = self.approvals.decide(session, number, seen_hash, approve, reason, override)
         seconds = (self.clock.now() - datetime.fromisoformat(row[0])).total_seconds()
         with connect(self.db_path) as db:
             done = db.execute("SELECT COUNT(*) FROM approval_info WHERE seconds IS NOT NULL"

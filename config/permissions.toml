@@ -22,6 +22,9 @@ read_audit            = { roles = ["owner", "viewer"] }
 review_srs            = { roles = ["cse"] }
 approve_outgoing      = { roles = ["owner", "approver"], four_eyes = true }
 approve_price         = { roles = ["owner"], four_eyes = true }
+emergency_override    = { roles = ["owner"], reauth = true }
+review_override       = { roles = ["owner"] }
+owner_decide         = { roles = ["owner"] }
 approve_srs           = { roles = ["approver"], four_eyes = true }
 qa_signoff            = { roles = ["qa_lead"] }
 ops_signoff           = { roles = ["ops_lead"] }

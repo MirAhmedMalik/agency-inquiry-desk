@@ -1,0 +1,128 @@
+{
+  "results": {
+    "writer": {
+      "accepted_by_code": true,
+      "why": "",
+      "words": {
+        "gaps": {
+          "R3": {
+            "why": "The client needs to give reward points to regular guests so that loyal customers are recognized and encouraged to return.",
+            "test": "A staff member adds a purchase for a registered regular guest and verifies that the account balance increases by the correct number of points.",
+            "plain": "You can give reward points to your regular guests when they make a purchase."
+          },
+          "R4": {
+            "why": "The client needs customers to book a table for a later date so that seating can be organized in advance.",
+            "test": "A customer submits a reservation form for a future date and time, and the booking appears in the staff calendar with all submitted details.",
+            "plain": "Your customers can reserve a table for a future date and time."
+          }
+        },
+        "assumptions": [
+          "Regular guests already have accounts or profiles in the system.",
+          "Table booking requires a date, time, and guest count."
+        ],
+        "open_questions": [
+          "How many reward points are earned per dollar spent?",
+          "What is the maximum capacity for table bookings per time slot?"
+        ]
+      }
+    },
+    "qa clean": {
+      "planted": "clean",
+      "ai_problems": [
+        {
+          "req": "R2",
+          "kind": "gap",
+          "text": "R2 mentions home delivery, but the overall project goal in Section 1 only specifies getting orders by phone and pick up.",
+          "source": "ai"
+        },
+        {
+          "req": "R3",
+          "kind": "conflict",
+          "text": "R3 test states that one reward point is added after five orders, whereas the requirement states giving reward points to regular guests without specifying the exact accrual rate.",
+          "source": "ai"
+        }
+      ],
+      "code_problems": [],
+      "caught": false
+    },
+    "qa contradiction": {
+      "planted": "contradiction",
+      "ai_problems": [
+        {
+          "req": "R4",
+          "kind": "conflict",
+          "text": "Requirement R4 states guests can book a table for a later date, but its test specifies bookings are only allowed for the same day.",
+          "source": "ai"
+        },
+        {
+          "req": "R2",
+          "kind": "conflict",
+          "text": "Section 1 goal states orders are by phone, but R2 solution says take orders for pick up or home delivery without mentioning the phone channel.",
+          "source": "ai"
+        }
+      ],
+      "code_problems": [],
+      "caught": true
+    },
+    "qa missing_dependency": {
+      "planted": "missing_dependency",
+      "ai_problems": [
+        {
+          "req": "R4",
+          "kind": "untestable",
+          "text": "The test for table booking relies on a bank card payment approval, but there is no requirement specifying that table bookings require payment.",
+          "source": "ai"
+        },
+        {
+          "req": "R2",
+          "kind": "conflict",
+          "text": "SOL-01 R2 states that orders are for pick up or home delivery, but section 1 states the goal is only to get orders by phone for pick up.",
+          "source": "ai"
+        }
+      ],
+      "code_problems": [],
+      "caught": true
+    },
+    "qa cannot_fail": {
+      "planted": "cannot_fail",
+      "ai_problems": [
+        {
+          "req": "R2",
+          "kind": "conflict",
+          "text": "Goal states orders are by phone, but R2 solution introduces home delivery which conflicts with the goal of pick up only.",
+          "source": "ai"
+        },
+        {
+          "req": "R3",
+          "kind": "untestable",
+          "text": "The test requires a reward points screen for every single guest, which is vague and difficult to verify objectively.",
+          "source": "ai"
+        }
+      ],
+      "code_problems": [],
+      "caught": true
+    },
+    "ops": {
+      "questions": [
+        {
+          "req": "R3",
+          "to": "client",
+          "text": "How should a customer identify themselves to accumulate reward points when ordering by phone?",
+          "affects_client": true
+        },
+        {
+          "req": "R4",
+          "to": "client",
+          "text": "Should table bookings made by phone require manual staff entry into the system, or will customers have access to a web interface to book themselves?",
+          "affects_client": true
+        },
+        {
+          "req": "R1",
+          "to": "client",
+          "text": "What is the expected delivery mechanism for showing the food menu to customers during a phone call (e.g., SMS link, website)?",
+          "affects_client": true
+        }
+      ]
+    }
+  }
+}

@@ -65,9 +65,14 @@ class Approvals:
         return number
 
     def decide(self, session: str, number: int, seen_hash: str, approve: bool,
-               reason: str = "") -> str | None:
+               reason: str = "", override: bool = False) -> str | None:
         """Approve (returns the one-use token) or reject. seen_hash is the
-        fingerprint of the content the approver was actually shown."""
+        fingerprint of the content the approver was actually shown.
+
+        override=True is the Owner's emergency override (spec 11). It skips ONLY the
+        four-eyes rule for the person who worked on the item. It needs the
+        "emergency_override" permission, a reason, and is logged for review. It
+        never skips the content check, the role check, or the client's code."""
         with connect(self.db_path) as db:
             row = db.execute("SELECT action, case_id FROM approvals WHERE id = ?",
                              (number,)).fetchone()
@@ -76,18 +81,27 @@ class Approvals:
         action, case_id = row
         who = self.auth.require(session, action, case_id)
         name = f"staff:{who.name}"
-        token, expires, problem = None, None, None
+        if override:
+            if not approve or not reason.strip():
+                raise Denied("an override must approve, and needs a reason")
+            self.auth.require(session, "emergency_override", case_id)
+        token, expires, problem, overridden = None, None, None, False
         with connect(self.db_path) as db:
             status, current_hash, contributors = db.execute(
                 "SELECT status, content_hash, contributors FROM approvals WHERE id = ?",
                 (number,)).fetchone()
             if status != "waiting":
                 problem = "this request is no longer waiting"
-            elif name in json.loads(contributors):
+            elif name in json.loads(contributors) and not override:
                 problem = "four-eyes: you worked on this, so someone else must approve"
             elif seen_hash != current_hash:
                 problem = "the content shown is not the content waiting for approval"
             else:
+                overridden = override and name in json.loads(contributors)
+                if overridden:
+                    db.execute("INSERT INTO overrides (approval_id, by, reason, at) VALUES"
+                               " (?,?,?,?)", (number, name, reason.strip()[:300],
+                                              self.clock.now().isoformat()))
                 if approve:
                     token = secrets.token_urlsafe(32)
                     minutes = self.auth.rules["approvals"]["token_minutes"]
@@ -98,7 +112,8 @@ class Approvals:
                             fingerprint(token) if token else None, expires, name, number))
         result = "denied" if problem else ("approved" if approve else "rejected")
         self.audit.append(name, "approval.decide", result, case_id=case_id,
-                          details={"request": number, "reason": problem or reason})
+                          details={"request": number, "reason": problem or reason,
+                                   **({"EMERGENCY_OVERRIDE": True} if overridden else {})})
         if problem:
             raise Denied(problem)
         return token
@@ -128,3 +143,25 @@ class Approvals:
                                    **({"reason": problem} if problem else {})})
         if problem:
             raise Denied(problem)
+
+    def overrides_to_review(self) -> list[tuple[int, str, str]]:
+        """(request, who, reason) of overrides no one else has reviewed yet."""
+        with connect(self.db_path) as db:
+            return db.execute("SELECT approval_id, by, reason FROM overrides"
+                              " WHERE reviewed_by IS NULL ORDER BY approval_id").fetchall()
+
+    def review_override(self, session: str, number: int, ok: bool, note: str) -> None:
+        """A DIFFERENT Owner reviews it afterwards. A bad one is raised in the log."""
+        who = self.auth.require(session, "review_override")
+        name = f"staff:{who.name}"
+        with connect(self.db_path) as db:
+            row = db.execute("SELECT by FROM overrides WHERE approval_id = ? AND"
+                             " reviewed_by IS NULL", (number,)).fetchone()
+            if row is None:
+                raise Denied("no override waiting for review")
+            if row[0] == name:
+                raise Denied("someone else must review your override")
+            db.execute("UPDATE overrides SET reviewed_by = ?, verdict = ?, note = ? WHERE"
+                       " approval_id = ?", (name, "ok" if ok else "PROBLEM", note[:300], number))
+        self.audit.append(name, "approval.override_review", "ok" if ok else "PROBLEM",
+                          details={"request": number})
