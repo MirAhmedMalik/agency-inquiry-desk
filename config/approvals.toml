@@ -1,0 +1,14 @@
+# Approval queue and client codes (spec 11). Nothing is ever approved by itself.
+
+[queue]
+remind_after_hours = 24     # then the approver is reminded (working hours only)
+escalate_after_hours = 48   # then it goes to the Owner
+max_waiting = 50            # above this the queue warns
+fast_seconds = 20           # decided faster than this: a human spot-checks it
+spot_check_every = 10       # and every tenth approval
+urgent = ["approve_handoff", "approve_price", "approve_outgoing"]
+
+[client_code]
+minutes = 15
+max_wrong_tries = 5
+max_codes_per_document = 3

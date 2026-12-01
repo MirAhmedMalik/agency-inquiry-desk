@@ -14,6 +14,7 @@ from services.front_desk.discovery_case import CaseFile
 from services.front_desk.intake import intake_config
 from services.front_desk.intake.pipeline import Intake
 from shared import plain_words
+from shared.approval_queue import ApprovalQueue
 from shared.audit import AuditLog
 from shared.auth.agents import AgentAuth
 from shared.auth.approvals import Approvals
@@ -181,8 +182,10 @@ def test_coordinator_runs_only_after_consent_and_drafts_wait_for_a_human(world):
     guard = FakeLLM({"summary": "A cafe wants orders.", "is_inquiry": True, "is_english": True,
                      "suspicious": False, "reason": "none"})
     strong = FakeLLM(reply([fact("business")], ITEMS[1:4]))
-    coordinator = Coordinator(intake, world.cases, AgentAuth(Approvals(auth), world.audit),
-                              guard, strong)
+    approvals = Approvals(auth)
+    queue = ApprovalQueue(approvals, intake.box)
+    coordinator = Coordinator(intake, world.cases, AgentAuth(approvals, world.audit),
+                              guard, strong, queue)
     intake.process(make(message_id="<start@fake.test>"))
     assert coordinator.handle("C-1").reason == "nothing new" and not guard.requests
     intake.process(make("I agree", headers=[("In-Reply-To", "<start@fake.test>")]))
@@ -190,7 +193,7 @@ def test_coordinator_runs_only_after_consent_and_drafts_wait_for_a_human(world):
     assert turn.status == "asking"
     with connect(world.cases.db_path) as db:
         number, status = db.execute("SELECT id, status FROM approvals").fetchone()
-    assert status == "waiting" and coordinator.draft_text(number) == turn.email
+    assert status == "waiting" and queue.content(number) == turn.email
     assert coordinator.handle("C-1").reason == "nothing new"  # never done twice
 
 

@@ -100,7 +100,8 @@ class Intake:
         if loop:
             return result("ignored", case_id, loop)
         if flags & QUARANTINE:
-            if case_id:
+            # an email that only pretends to be the client must not freeze the real case
+            if case_id and "sender_not_verified" not in flags:
                 self._set_status(db, case_id, "quarantined")
             return result("quarantined", case_id, ", ".join(sorted(flags & QUARANTINE)))
 

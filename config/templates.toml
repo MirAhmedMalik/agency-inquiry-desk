@@ -21,3 +21,24 @@ To reach a person, reply and write "I want to talk to a person".
 This message was written by an AI assistant, reviewed by our team.
 Sample Software House (Karachi)
 """
+
+[approval_code]
+subject = "Your code to approve our offer"
+body = """
+Hello,
+
+Thank you. We sent you our offer in a separate email.
+
+If you want to accept that offer, reply to this email with this code:
+
+{code}
+
+The code works one time. It stops working after {minutes} minutes.
+If you do not want to accept, do not send the code.
+
+Next step: read the offer, then reply with the code or with your questions.
+To reach a person, reply and write "I want to talk to a person".
+
+This message was written by an AI assistant, reviewed by our team.
+Sample Software House (Karachi)
+"""
