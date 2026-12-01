@@ -1,0 +1,15 @@
+# SRS rules (spec 9 and 5.5). Settings; agents cannot change them.
+
+[loops]                    # a loop can never run forever
+internal_rejections = 3    # Approver rejects: back to the SRS Writer, then the Owner decides
+client_rounds = 3          # client wants changes: new version, then a human takes over
+qa_rounds = 3              # QA finds problems: back to the writer, then the Owner decides
+ops_rounds = 3             # Ops questions: then the Owner decides
+
+[qa]
+# tests that cannot be checked: words that promise nothing measurable
+vague_words = ["user friendly", "user-friendly", "easy to use", "works well", "good", "nice", "fast", "quickly", "appropriate", "as needed", "etc", "and so on", "properly", "correctly", "intuitive", "seamless", "robust", "efficient", "flexible", "should be ok"]
+min_test_words = 6
+
+[template]
+not_included = ["Anything not listed in this document.", "Running costs of other companies' services.", "Work after the three months of help we give after delivery."]

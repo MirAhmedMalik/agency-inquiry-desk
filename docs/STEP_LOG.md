@@ -118,3 +118,11 @@ Merged into `main` after CI passed.
 **Weekly limit:** Mir allowed up to 80% on 30 Nov.
 
 **Where I stopped:** step 9 pull request opened. Open for Mir: what the emergency override may skip. Next: merge after green CI, then step 10 (read spec 5.5, 6.2, 9).
+Merged into `main` after CI passed.
+
+## Step 10: SRS path
+
+**Plan (branch `step-10-srs`):** emergency override (narrow); SRS data and two versions from one source; SRS Writer, QA Reviewer (code checks plus AI), Ops Review agent; the path state machine with loop limits and sign-offs.
+**Built:** as planned. **Tested:** free tests for planted errors and every loop limit.
+
+**Where I stopped:** waiting for Mir's OK to run `scripts/run_srs_check.py --yes` (6 planned free calls). Then step 11 (read spec 12, 14.2, 19, 20): GitHub and Calendar tool servers, real test accounts, real Gmail. Step 11 needs Mir (accounts, logins).

@@ -105,6 +105,15 @@ CREATE TABLE IF NOT EXISTS case_facts (  -- only ever added to
     status TEXT NOT NULL,   -- known, assumed, conflict
     value TEXT NOT NULL     -- encrypted
 );
+CREATE TABLE IF NOT EXISTS overrides (   -- emergency overrides of four-eyes (spec 11)
+    approval_id INTEGER PRIMARY KEY,
+    by TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    at TEXT NOT NULL,
+    reviewed_by TEXT,
+    verdict TEXT,
+    note TEXT
+);
 CREATE TABLE IF NOT EXISTS drafts (approval_id INTEGER PRIMARY KEY, content TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS approval_info (
     approval_id INTEGER PRIMARY KEY,

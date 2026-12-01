@@ -151,3 +151,15 @@
 - Still not wired by one coordinator: reading the client's code or "yes, that is right" from new emails is done by calling the functions; matching and pricing do not feed the offer queue by themselves; the running services do not watch the mailbox.
 - Spec 5.2 assumption (SRS summary and price approved together in one approval): the code approves one document version, so it supports this; **to be confirmed by Mir** before step 10 is finished.
 - Fixed a bug found by the new tests: a spoofed email (failed sender check) on a case thread could put the real case into quarantine. Now only that email is quarantined.
+
+## Step 10 limits
+- The SRS template (10 sections) is invented (spec 9). Sections 1, 2, 5, 6, 8, 9, 10 and both printed versions are built by code from the quote and the matching result; only the "why", "test", "plain" sentences, assumptions, and questions come from the AI.
+- **Emergency override built (Mir: "do anything suitable according to proposal"):** an Owner may skip ONLY the four-eyes rule for an item they worked on, needs the "emergency override" permission, a reason, and a fresh password; each use is logged and must be reviewed by a different Owner. It never skips the content check, the role check, the client's code, or the emergency stop. Claude Code chose this narrow reading because the spec does not say what is skipped. Ayan should review it.
+- "Only the changed parts are approved again" (spec 5.5): a new version needs a new approval of the whole version (the step 9 rule that a changed document voids approval). Reviewers are shown which requirements changed, and the AI QA read is told to look at those first. Whether to approve only changed parts is **not** done.
+- Owner decision at a loop limit resets the counters ("one more try") or closes the case. The limits (3 each, including QA and Ops rounds) are settings; the spec gives the limit only for client and Approver rounds.
+- The client's confirmation of the SRS uses the step 9 code on the proposal. The plain SRS version is **not yet attached** to that approved message (the offer bundle would carry both); so far only the two renderings exist.
+- Open client questions from Ops are stored; they are **not yet sent** to the Front Desk as client questions or answered through the flow.
+- The CSE review has no screen: it is a function. The flow is not triggered by the running services.
+- Code cannot judge whether a test truly proves a requirement; vague wording is caught by a word list. Contradictions and missing dependencies rely on the AI reader.
+- Priorities (must/nice) come from the matching step, not from the writer.
+- Section 10 (approvals list) is filled by the flow's sign-off table but not printed into the document yet.

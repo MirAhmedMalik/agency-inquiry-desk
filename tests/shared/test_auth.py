@@ -249,3 +249,36 @@ def test_secrets_are_not_stored_readably(world):
     raw = world.auth.db_path.read_bytes()
     for secret in (PASSWORD, session, world.secrets["cse"]):
         assert secret.encode() not in raw
+
+
+def test_emergency_override_skips_only_four_eyes_and_is_reviewed(world):
+    owner_a = world.login("owner_a")
+    number = world.approvals.request(target(), {"staff:owner_a"})
+    shown = target().content_hash
+    with pytest.raises(Denied, match="four-eyes"):
+        world.approvals.decide(owner_a, number, shown, True)
+    with pytest.raises(Denied, match="reason"):                 # needs a reason
+        world.approvals.decide(owner_a, number, shown, True, "", override=True)
+    with pytest.raises(Denied, match="content shown"):          # content check stays
+        world.approvals.decide(owner_a, number, content_hash("x"), True, "urgent", override=True)
+    world.clock.advance(minutes=6)
+    with pytest.raises(Denied, match="again"):                  # password again
+        world.approvals.decide(owner_a, number, shown, True, "urgent", override=True)
+    world.auth.reenter_password(owner_a, PASSWORD)
+    token = world.approvals.decide(owner_a, number, shown, True, "client waiting", override=True)
+    world.approvals.consume(token, target(), "sender")
+    assert [r[0] for r in world.approvals.overrides_to_review()] == [number]
+    with pytest.raises(Denied, match="someone else"):
+        world.approvals.review_override(world.login("owner_a"), number, True, "fine")
+    with pytest.raises(Denied):                                 # other roles cannot
+        world.approvals.review_override(world.login("approver"), number, True, "fine")
+    world.approvals.review_override(world.login("owner_b"), number, False, "not urgent")
+    assert world.approvals.overrides_to_review() == []
+    log = world.audit.read(viewer="test")
+    assert any("EMERGENCY_OVERRIDE" in r["details"] for r in log)
+    assert any(r["action"] == "approval.override_review" and r["result"] == "PROBLEM" for r in log)
+    # an Owner cannot override into an item that only an Approver may approve
+    other = world.approvals.request(target("approve_srs", text="srs", case_id="C-2"), {"staff:owner_a"})
+    with pytest.raises(Denied):
+        world.approvals.decide(world.login("owner_a"), other, content_hash("srs"), True,
+                               "urgent", override=True)
