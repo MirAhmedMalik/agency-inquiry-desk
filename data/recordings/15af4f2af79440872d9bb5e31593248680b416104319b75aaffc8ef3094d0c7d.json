@@ -1,0 +1,5 @@
+{
+  "agent": "qa_reviewer",
+  "prompt": "qa_reviewer",
+  "reply": "{\n  \"problems\": [\n    {\n      \"req\": \"R2\",\n      \"kind\": \"conflict\",\n      \"text\": \"Goal states orders are by phone, but R2 solution introduces home delivery which conflicts with the goal of pick up only.\"\n    },\n    {\n      \"req\": \"R3\",\n      \"kind\": \"untestable\",\n      \"text\": \"The test requires a reward points screen for every single guest, which is vague and difficult to verify objectively.\"\n    }\n  ]\n}"
+}

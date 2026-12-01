@@ -163,3 +163,10 @@
 - Code cannot judge whether a test truly proves a requirement; vague wording is caught by a word list. Contradictions and missing dependencies rely on the AI reader.
 - Priorities (must/nice) come from the matching step, not from the writer.
 - Section 10 (approvals list) is filled by the flow's sign-off table but not printed into the document yet.
+
+## Step 10: first real AI check (2 Dec 2026, free Gemini, fake data, one run, no prompt changes)
+- QA Reviewer on planted errors that the code checks cannot see: **3 of 3 caught** (a contradiction, a hidden dependency on a card payment, a test that cannot fail). **But it also raised 2 problems on the clean SRS** (false alarms: one real-looking mismatch between my test goal "orders by phone" and "home delivery", and a weak "conflict" about a reward rate). So QA will sometimes send good work back, which costs a round. The set is 4 documents written by the builder.
+- In every review the AI also repeated the same "phone vs delivery" point, which comes from my test goal wording, not from a real client.
+- SRS Writer: accepted by the code checks (2 gaps). One open question says "per **dollar** spent": the currency of AI-written questions and assumptions is **not checked** (PKR is the rule). A human must read section 7.
+- Ops Review: 3 questions, all marked as for the client; reasonable but tied to the test's phone wording. Not scored.
+- All 6 successful answers came from `gemini-3.5-flash-lite`; the stronger models timed out. The "different model for the checker" rule is not met on the free tier for QA (the QA call used the strong list, which fell back to the small model).

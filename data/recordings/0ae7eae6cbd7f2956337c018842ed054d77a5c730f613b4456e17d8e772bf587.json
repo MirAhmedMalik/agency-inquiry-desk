@@ -1,0 +1,5 @@
+{
+  "agent": "qa_reviewer",
+  "prompt": "qa_reviewer",
+  "reply": "{\n  \"problems\": [\n    {\n      \"req\": \"R4\",\n      \"kind\": \"untestable\",\n      \"text\": \"The test for table booking relies on a bank card payment approval, but there is no requirement specifying that table bookings require payment.\"\n    },\n    {\n      \"req\": \"R2\",\n      \"kind\": \"conflict\",\n      \"text\": \"SOL-01 R2 states that orders are for pick up or home delivery, but section 1 states the goal is only to get orders by phone for pick up.\"\n    }\n  ]\n}"
+}

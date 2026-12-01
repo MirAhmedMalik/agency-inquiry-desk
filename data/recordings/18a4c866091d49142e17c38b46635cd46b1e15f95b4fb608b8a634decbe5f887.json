@@ -1,0 +1,5 @@
+{
+  "agent": "qa_reviewer",
+  "prompt": "qa_reviewer",
+  "reply": "{\n  \"problems\": [\n    {\n      \"req\": \"R4\",\n      \"kind\": \"conflict\",\n      \"text\": \"Requirement R4 states guests can book a table for a later date, but its test specifies bookings are only allowed for the same day.\"\n    },\n    {\n      \"req\": \"R2\",\n      \"kind\": \"conflict\",\n      \"text\": \"Section 1 goal states orders are by phone, but R2 solution says take orders for pick up or home delivery without mentioning the phone channel.\"\n    }\n  ]\n}"
+}
