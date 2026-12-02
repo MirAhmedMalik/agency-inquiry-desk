@@ -129,3 +129,13 @@ Merged into `main` after CI passed.
 
 **Real AI check done (Mir approved):** QA caught 3/3 planted errors with 2 false alarms on the clean document; writer and ops questions usable; see REPORT_NOTES.
 **Where I stopped:** step 10 pull request open. Next: merge after green CI, then step 11 (read spec 12, 14.2, 19, 20). Step 11 needs Mir: new GitHub test account decision (check GitHub's one-free-account rule), Google Calendar and Gmail OAuth, real logins. Also open: the second AI provider for the reviewer; embedding model question; wiring the steps together.
+Merged into `main` after CI passed.
+
+## Step 11: Handoff (part 1 of 2)
+
+**Plan (branch `step-11-handoff`):** our own tool server for GitHub and Calendar; the Handoff agent's code (plan, approval, run); fakes for tests; real REST clients written but untested live; then the real accounts and real Gmail with Mir.
+**Built:** the first part. **Tested:** 15 free tests: no duplicates, everything private, crash resume, no deleting, locked package.
+
+**Decision (2 Dec 2026, Mir: "choose whatever is best and safest"):** the real accounts and real Gmail are done LAST, after steps 12 to 14 are built on fakes, so test logins do not expire in between and no work is redone. Then Mir is guided through them in one sitting.
+
+**Where I stopped:** part 1 done and a pull request opened. **Part 2 needs Mir:** (1) a free GitHub **machine account** (one allowed; Mir sets it up and accepts the terms) with a fine-grained token limited to one test repo place; (2) Google Calendar and Gmail for the project Gmail (OAuth; Mir logs in); (3) real Gmail reading and sending (not built). Then a real end-to-end run with fake client data, and fill `allowed_owner` and `calendar_id` in `config/handoff.toml`.

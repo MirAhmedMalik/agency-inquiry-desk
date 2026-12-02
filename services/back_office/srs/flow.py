@@ -237,6 +237,12 @@ class SrsFlow:
         self._move(case_id, "closed", f"Owner {who.name}: {note}")
         return "closed"
 
+    def mark_handed_off(self, case_id: str) -> None:
+        """The package is locked: later changes are change requests, not new versions."""
+        if not self.can_hand_off(case_id):
+            raise Denied("the SRS is not ready for handoff")
+        self._move(case_id, "handed_off", "package locked")
+
     def can_hand_off(self, case_id: str) -> bool:
         """True only when the newest version has every sign-off."""
         return (self.status(case_id)["state"] == "ready"

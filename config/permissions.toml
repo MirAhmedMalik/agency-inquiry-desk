@@ -60,8 +60,9 @@ risk_spotter            = ["llm"]
 srs_writer              = ["llm"]
 qa_reviewer             = ["llm"]
 ops_review              = ["llm"]
-handoff                 = ["llm", "create_repo", "create_event"]
+handoff                 = ["start_handoff", "create_repo", "put_file", "create_issue", "create_event"]
 
-# These agent actions also need an unused approval token.
+# The handoff run needs one unused approval token; the tool server then ties every later
+# action to that run.
 [agent_rules]
-needs_token = ["create_repo", "create_event"]
+needs_token = ["start_handoff"]
