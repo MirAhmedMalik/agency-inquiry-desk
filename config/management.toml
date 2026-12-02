@@ -1,0 +1,20 @@
+# Control panel and Watchdog settings (spec 23). All limits are settings, not code.
+
+# Which agents belong to which team. A team pause stops every agent in it.
+[teams]
+front_desk  = ["input_guard", "discovery", "follow_up", "scope_watcher"]
+back_office = ["requirements_translator", "matching", "demo_guide", "estimator", "risk_spotter",
+               "proposal_writer", "output_reviewer", "negotiator"]
+
+# The Watchdog pauses the whole system into safe mode when a limit is passed.
+# It never resumes by itself: only a person can (resume_system).
+[watchdog]
+window_minutes = 60          # how far back it looks
+cost_spike_usd = 0.30        # spent in the window
+error_limit = 10             # errors in the window
+attack_limit = 5             # blocked or quarantined items in the window
+stuck_hours = 24             # an open case with no activity this long is "stuck"
+silent_hours = 24            # an agent that did nothing this long while others did
+
+[reports]
+feedback_file = "tests/feedback_cases.jsonl"   # staff feedback is saved here for the test set

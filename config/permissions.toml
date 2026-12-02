@@ -42,6 +42,12 @@ block_sender          = { roles = ["owner", "approver"] }
 enter_project_hours   = { roles = ["owner", "cse"] }
 approve_data_deletion = { roles = ["owner"], four_eyes = true, reauth = true }
 delete_client_data    = { roles = ["owner"], reauth = true }
+set_mode              = { roles = ["owner"] }
+pause_agent           = { roles = ["owner", "approver"] }
+restart_case          = { roles = ["owner", "approver"] }
+send_feedback         = { roles = ["owner", "cse", "approver", "qa_lead", "ops_lead"] }
+view_reports          = { roles = ["owner", "cse", "approver", "qa_lead", "ops_lead", "viewer"] }
+ack_alert             = { roles = ["owner", "approver"] }
 
 # Agents: least access (spec 6.1, 14.2, 20). An agent not listed can do nothing.
 # No agent may approve, send, or change rules.

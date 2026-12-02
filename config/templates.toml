@@ -87,3 +87,15 @@ To reach a person, reply and write "I want to talk to a person".
 This message was written by an AI assistant, reviewed by our team.
 Sample Software House (Karachi)
 """
+
+[maintenance_notice]
+subject = "We received your message"
+body = """
+Hello,
+
+Our system is being maintained for a short time. Your message is safe and we will answer
+as soon as we are back. You do not need to send it again.
+
+This message was written by an AI assistant, reviewed by our team.
+Sample Software House (Karachi)
+"""

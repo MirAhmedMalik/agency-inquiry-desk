@@ -190,3 +190,31 @@ def test_at_100_percent_work_stops_until_the_owner_decides(desk):
     desk.deal.decide_overrun(w.login("owner_a"), "C-1", "change_request", "client wants more")
     assert not desk.deal.work_blocked("C-1")
     assert any(r["action"] == "overrun.decide" for r in w.audit.read(viewer="t"))
+
+
+def set_mode(world, mode):
+    with connect(world.queue.db_path) as db:
+        db.execute("INSERT OR REPLACE INTO controls VALUES ('mode', ?)", (mode,))
+
+
+def test_safe_mode_stops_reminders_until_a_person_turns_it_off(desk):
+    w = desk.world
+    w.send_offer()
+    w.clock.advance(days=3)
+    set_mode(w, "safe")
+    assert desk.follow.run() == []                      # nothing leaves without a person
+    assert not any("reminder" in n for n in sent(w))
+    set_mode(w, "normal")
+    assert desk.follow.run() == [("C-1", "reminder_day3")]   # sent once, not twice
+    assert len([n for n in sent(w) if "reminder_day3" in n]) == 1
+
+
+def test_maintenance_mode_keeps_new_mail_safe_in_the_inbox(world):  # noqa: F811
+    inbox = world.path / "mail" / "inbox"
+    inbox.mkdir(parents=True)
+    (inbox / "1.eml").write_bytes(make())
+    set_mode(world, "maintenance")
+    assert world.intake.process_folder(inbox) == []
+    assert len(list(inbox.glob("*.eml"))) == 1          # still there, nothing lost
+    set_mode(world, "normal")
+    assert [o.status for o in world.intake.process_folder(inbox)] == ["needs_consent"]

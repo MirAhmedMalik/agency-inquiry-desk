@@ -137,6 +137,27 @@ CREATE TABLE IF NOT EXISTS client_codes (
     status TEXT NOT NULL,       -- open, confirmed, replaced, locked
     confirmed_at TEXT
 );
+CREATE TABLE IF NOT EXISTS controls (key TEXT PRIMARY KEY, value TEXT NOT NULL);  -- 'mode'
+CREATE TABLE IF NOT EXISTS pauses (
+    scope TEXT PRIMARY KEY,     -- 'agent:<name>' or 'team:<name>'
+    reason TEXT NOT NULL,
+    by TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS feedback (   -- "this answer was wrong"; feeds the test set
+    id INTEGER PRIMARY KEY,
+    at TEXT NOT NULL,
+    case_id TEXT,
+    agent TEXT NOT NULL,
+    note TEXT NOT NULL,
+    by TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS alerts (
+    id INTEGER PRIMARY KEY,
+    at TEXT NOT NULL,
+    kind TEXT NOT NULL,         -- cost, errors, attacks, stuck, silent
+    detail TEXT NOT NULL,
+    seen_by TEXT                -- set when a human acknowledges it
+);
 """
 
 

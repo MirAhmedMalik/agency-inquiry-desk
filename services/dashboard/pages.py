@@ -1,0 +1,87 @@
+"""Plain HTML for the control panel. Everything shown is escaped."""
+
+from html import escape as e
+
+STYLE = """body{font-family:system-ui,sans-serif;max-width:1000px;margin:1rem auto;padding:0 1rem;color:#222}
+table{border-collapse:collapse;width:100%;margin:.4rem 0}td,th{border:1px solid #ccc;padding:.3rem .5rem;text-align:left}
+.ok{background:#d4f4dd;padding:.6rem}.bad{background:#fbd5d5;padding:.6rem}.warn{background:#fff3c4;padding:.4rem}
+button{padding:.3rem .8rem}.stop{background:#c00;color:#fff;font-weight:bold}form.inline{display:inline}
+pre{background:#f4f4f4;padding:.5rem;white-space:pre-wrap}h2{margin-top:1.6rem}"""
+
+
+def page(title: str, body: str, message: str = "") -> str:
+    note = f'<p class="warn">{e(message)}</p>' if message else ""
+    return (f"<!doctype html><html><head><meta charset=utf-8><title>{e(title)}</title>"
+            f"<style>{STYLE}</style></head><body><h1>{e(title)}</h1>{note}{body}</body></html>")
+
+
+def login_page(message: str = "") -> str:
+    return page("Staff login", """<form method=post action=/login>
+<p>Name <input name=username autocomplete=username></p>
+<p>Password <input name=password type=password autocomplete=current-password></p>
+<p>Code from your phone <input name=code inputmode=numeric autocomplete=one-time-code></p>
+<button>Log in</button></form>""", message)
+
+
+def form(action: str, csrf: str, fields: str, label: str, css: str = "") -> str:
+    return (f'<form class=inline method=post action="{e(action)}"><input type=hidden name=csrf value="{e(csrf)}">'
+            f'{fields}<button class="{css}">{e(label)}</button></form>')
+
+
+def table(headers: list[str], rows: list[list[str]]) -> str:
+    """Cells are HTML already (escaped by the caller)."""
+    head = "".join(f"<th>{e(h)}</th>" for h in headers)
+    body = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
+    return f"<table><tr>{head}</tr>{body}</table>" if rows else "<p>Nothing here.</p>"
+
+
+def home(data: dict, csrf: str, who: str, can: set[str], message: str = "") -> str:
+    h = data["health"]
+    status = (f'<div class=ok>All green. Mode: {e(h["mode"])}. {h["queue_size"]} waiting for approval.</div>'
+              if h["ok"] else
+              f'<div class=bad>RED: {e("; ".join(h["problems"]))}. Mode: {e(h["mode"])}.</div>')
+    out = [status, f"<p>Logged in as {e(who)}. "
+           + form("/logout", csrf, "", "Log out") + ' <a href="/report">Daily report</a> '
+           + ('<a href="/audit">Audit timeline</a>' if "read_audit" in can else "") + "</p>"]
+    if "emergency_stop" in can:
+        out.append(form("/stop", csrf, '<input name=reason placeholder="reason" required>',
+                        "EMERGENCY STOP", "stop"))
+    if "resume_system" in can:
+        out.append(form("/resume", csrf, "", "Resume after stop") + form(
+            "/reauth", csrf, '<input name=password type=password placeholder="password again">',
+            "Confirm password"))
+    if "set_mode" in can:
+        out.append("<h2>Mode</h2>" + "".join(form("/mode", csrf, f'<input type=hidden name=mode value={m}>'
+                                                  '<input name=reason placeholder="reason" required>', m)
+                                              for m in ("normal", "safe", "maintenance")))
+    out.append("<h2>Alerts</h2>" + table(["When", "Kind", "Detail", "Seen by", ""], [
+        [e(a["at"][:16]), e(a["kind"]), e(a["detail"]), e(a["seen_by"] or ""),
+         "" if a["seen_by"] or "ack_alert" not in can else form("/ack", csrf, f"<input type=hidden name=id value={a['id']}>", "Seen")]
+        for a in data["alerts"]]))
+    out.append("<h2>Approval queue</h2>" + table(["#", "What", "Case", "Waiting (h)", "Reasons", ""], [
+        [str(q["id"]), e(f'{q["item"]} v{q["version"]}'), e(q["case_id"] or ""), f'{q["age_hours"]:.1f}',
+         e("; ".join(map(str, q["reasons"]))), f'<a href="/approval/{q["id"]}">Open</a>'] for q in data["queue"]]))
+    out.append("<h2>Cases</h2>" + table(["Case", "Stage", "Opened", ""], [
+        [e(c["case_id"]), e(c["status"]), e(c["opened"][:10]),
+         (form("/takeover", csrf, f'<input type=hidden name=case value="{e(c["case_id"])}"><input name=reason placeholder="reason" required>', "Take over")
+          if "takeover_case" in can else "")
+         + (form("/restart", csrf, f'<input type=hidden name=case value="{e(c["case_id"])}">', "Restart")
+            if "restart_case" in can else "")] for c in data["cases"]]))
+    out.append("<h2>Agents</h2>" + table(["Agent", "Team", "State", "Errors 24h", ""], [
+        [e(a["agent"]), e(a["team"]), e(a["state"] + (f' ({a["reason"]})' if a["reason"] else "")), str(a["errors_24h"]),
+         (form("/pause", csrf, f'<input type=hidden name=kind value=agent><input type=hidden name=name value="{e(a["agent"])}"><input name=reason placeholder="reason" required>', "Pause")
+          + form("/unpause", csrf, f'<input type=hidden name=kind value=agent><input type=hidden name=name value="{e(a["agent"])}">', "Unpause")
+          if "pause_agent" in can else "")] for a in data["agents"]]))
+    c = data["cost"]
+    out.append(f'<h2>Cost (USD)</h2><p class="{"warn" if c["warning"] else ""}">Today {c["daily"]:.3f} of {c["caps"]["daily"]}; '
+               f'total {c["total"]:.3f} of {c["caps"]["total"]}; per-case cap {c["caps"]["per_case"]}.</p>'
+               + table(["Case", "Spent"], [[e(k), f"{v:.3f}"] for k, v in c["per_case"].items()]))
+    s = data["security"]
+    out.append(f'<h2>Security (last 24 h)</h2><p>Refused actions: {s["refused_24h"]}. Quarantined emails: '
+               f'{s["quarantined_emails_24h"]}. Blocked senders: {s["blocked_senders"]}. Quarantined cases: '
+               f'{e(", ".join(s["quarantined_cases"]) or "none")}.</p>')
+    if "send_feedback" in can:
+        out.append("<h2>Feedback: this answer was wrong</h2>" + form(
+            "/feedback", csrf, '<input name=agent placeholder="agent name" required><input name=case placeholder="case (optional)">'
+            '<input name=note placeholder="what was wrong" size=40 required>', "Send"))
+    return page("Control panel", "".join(out), message)

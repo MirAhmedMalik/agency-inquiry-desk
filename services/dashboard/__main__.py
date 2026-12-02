@@ -1,0 +1,27 @@
+"""Starts the control panel on this computer only: http://127.0.0.1:8703/"""
+
+from types import SimpleNamespace
+
+import uvicorn
+from cryptography.fernet import Fernet
+
+from services.dashboard.app import build_app
+from shared.approval_queue import ApprovalQueue
+from shared.audit import AuditLog
+from shared.auth.approvals import Approvals
+from shared.auth.staff import StaffAuth
+from shared.database import data_dir
+from shared.management.overview import Overview
+from shared.management.panel import Panel
+from shared.settings import load_settings
+
+PORT = 8703
+
+if __name__ == "__main__":
+    folder = data_dir(load_settings().app_env)
+    audit = AuditLog(folder / "audit.db", folder / "audit.key")
+    auth = StaffAuth(folder / "main.db", folder / "field.key", audit)
+    queue = ApprovalQueue(Approvals(auth), Fernet((folder / "field.key").read_bytes()))
+    ctx = SimpleNamespace(auth=auth, panel=Panel(auth), overview=Overview(folder / "main.db", audit),
+                          queue=queue, audit=audit)
+    uvicorn.run(build_app(ctx), host="127.0.0.1", port=PORT, log_level="warning")

@@ -3,7 +3,7 @@
 A secure, governed multi-agent system that takes a software house from a client's first email to the handoff to developers.
 All data is fake. It is being built step by step; the agents are **not built yet** (see `docs/STEP_LOG.md`).
 Built so far: databases, tamper-evident audit log, cost-capped LLM layer with replay mode, two services exchanging signed A2A messages,
-staff logins and roles, approval tokens, and the emergency stop (no screens yet).
+staff logins and roles, approval tokens, and the emergency stop and a local control panel (see below).
 The run command starts both services on this computer (ports 8701 and 8702), sends fake messages, and stops them.
 
 ## Quick start (Windows PowerShell)
@@ -24,7 +24,16 @@ powershell -ExecutionPolicy Bypass -File scripts\test.ps1
 
 Tested on Windows 10 only. Mac and Linux are not tested.
 
-Optional live mode (free Google Gemini key, **fake data only**): put the key after `GEMINI_API_KEY=` in `.env`. `scriptsun_discovery_check.py` shows the size of the AI check; add `--yes` to run it.
+Optional live mode (free Google Gemini key, **fake data only**): put the key after `GEMINI_API_KEY=` in `.env`. `scripts
+un_discovery_check.py` shows the size of the AI check; add `--yes` to run it.
+
+To open the control panel (this computer only; needs a staff account made in the seed step):
+
+```powershell
+.\.venv\Scripts\python.exe -m services.dashboard
+```
+
+Then open http://127.0.0.1:8703/ in a browser.
 
 To check that the audit log has not been tampered with:
 

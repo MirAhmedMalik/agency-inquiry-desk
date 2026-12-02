@@ -155,6 +155,15 @@ class StaffAuth:
 
     # ---- permissions ----
 
+    def allowed_actions(self, token: str) -> tuple[Staff, set[str]] | None:
+        """Who this session is and what their roles may do, for showing the right
+        buttons. Only a display aid: every action is still checked by require()."""
+        with connect(self.db_path) as db:
+            found = self._session(db, token, self.clock.now())
+        if found is None:
+            return None
+        return found[0], {a for a, r in self.rules["actions"].items() if found[0].roles & set(r["roles"])}
+
     def require(self, token: str, action: str, case_id: str | None = None) -> Staff:
         """The one permission check for people. Every decision is logged."""
         now = self.clock.now()
