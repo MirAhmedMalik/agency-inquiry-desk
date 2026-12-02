@@ -1,0 +1,20 @@
+# After the deal (spec 5.5, 6.1, 10.6). Starting values: all are settings.
+
+[followup]
+reminder_days = [3, 7]      # fixed-template reminders after our last message
+on_hold_day = 14            # then the case is On hold and a human is told
+templates = ["reminder_day3", "reminder_day7"]   # the only messages sent without a human
+
+[overrun]                   # per cent of the cost budget
+used_amber = 75
+used_red = 90
+used_stop = 100
+burn_gap_amber = 10         # points: budget used minus work done
+burn_gap_red = 20
+unpriced_amber = 3          # per cent of the cost budget
+unpriced_red = 5
+
+[learning]
+min_projects = 5            # fewer than this: no conclusion
+same_direction_share = 0.8  # this many errors in the same direction...
+min_average_error = 15      # ...and an average error of at least this per cent: tell the Owner
