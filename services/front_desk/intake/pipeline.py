@@ -17,6 +17,7 @@ from cryptography.fernet import Fernet
 from services.front_desk.intake.checks import QUARANTINE, Email, check_email
 from shared.audit import AuditLog
 from shared.clock import Clock
+from shared.control import Control
 from shared.database import connect
 
 
@@ -212,6 +213,8 @@ class Intake:
 
     def process_folder(self, inbox: Path) -> list[Outcome]:
         """The local fake mailbox: .eml files. A file is moved only after it is saved."""
+        if Control(self.db_path).mode() == "maintenance":
+            return []  # new mail waits safely in the inbox until maintenance ends
         done = inbox.parent / "processed"
         done.mkdir(parents=True, exist_ok=True)
         outcomes = []

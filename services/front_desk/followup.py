@@ -12,7 +12,7 @@ from services.front_desk.intake.pipeline import Intake
 from services.front_desk.sent_log import SCHEMA, note_sent
 from shared.clock import in_working_hours
 from shared.config import _load, app_config
-from shared.control import is_stopped
+from shared.control import Control, is_stopped
 from shared.database import connect
 
 class FollowUp:
@@ -74,6 +74,8 @@ class FollowUp:
                                   (case_id,)).fetchone()
         if not first_ok or template not in self.rules["templates"]:
             return False  # the first message to an address always needs a human
+        if not Control(self.db_path).sends_alone():
+            return False  # safe or maintenance mode: nothing leaves without a person
         outbound.deliver(self.intake, case_id, outbound.render(template, case_id), self.outbox,
                          f"{case_id}-{template}-{anchor}")
         note_sent(self.db_path, case_id, template, self.clock.now().isoformat(), anchor)

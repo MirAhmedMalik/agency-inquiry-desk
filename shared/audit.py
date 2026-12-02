@@ -164,3 +164,11 @@ class AuditLog:
             rows = db.execute(query + " ORDER BY seq", args).fetchall()
         names = FIELDS.split(", ")
         return [dict(zip(names, row)) for row in rows]
+
+    def recent(self, since: str) -> list[dict]:
+        """Records since a time, for the Watchdog and reports. Not recorded itself
+        (the Watchdog runs often), and it returns no details."""
+        with connect(self.db_path) as db:
+            rows = db.execute("SELECT seq, at, case_id, actor, action, result FROM audit"
+                              " WHERE at >= ? ORDER BY seq", (since,)).fetchall()
+        return [dict(zip(("seq", "at", "case_id", "actor", "action", "result"), r)) for r in rows]

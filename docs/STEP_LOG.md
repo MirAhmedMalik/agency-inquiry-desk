@@ -146,3 +146,10 @@ Merged into `main` after CI passed.
 **Built:** as planned (see "Step 12 limits"). **Tested:** free tests on the fake clock: reminders work; alerts fire at the set levels.
 
 **Where I stopped:** step 12 done locally; pull request next. Then step 13 (control panel: read spec 16.3, 22, 23). Real accounts stay last (see Step 11 decision).
+
+## Step 13: Control panel
+
+**Plan (branch `step-13-control-panel`):** modes, pauses, takeover/restart, feedback, Watchdog, overview numbers, reports, client rights; a local web dashboard on top; tests.
+**Built:** as planned (see "Step 13 limits" in REPORT_NOTES for what is left out). **Tested:** free tests: a paused agent cannot act; the emergency stop halts all agents; the Watchdog trips on a fake cost spike; safe and maintenance modes hold mail; the dashboard refuses other computers and unchecked changes; deletion needs a second Owner and keeps the audit chain intact.
+
+**Where I stopped:** step 13 built locally; pull request next (after step 12 merges). Then step 14 (final testing: read spec 25, 26, 29, 30), which needs Mir (cost, accounts). Real accounts and real Gmail are still last (see Step 11 decision).
