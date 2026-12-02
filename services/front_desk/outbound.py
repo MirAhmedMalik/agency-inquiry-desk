@@ -12,6 +12,7 @@ from pathlib import Path
 from services.front_desk.intake.pipeline import Intake
 from shared.approval_queue import bundle
 from shared.auth.approvals import Approvals, Target, content_hash
+from services.front_desk.sent_log import note_sent
 from shared.config import _load
 
 
@@ -57,6 +58,7 @@ def send(approvals: Approvals, intake: Intake, token: str, target: Target, text:
     approvals.consume(token, target, "sender")
     path = deliver(intake, target.case_id, text, outbox,
                    f"{target.case_id}-{target.item}-v{target.version}", attachments)
+    note_sent(approvals.db_path, target.case_id, target.item, approvals.clock.now().isoformat())
     approvals.audit.append("sender", "email.sent", "fake outbox", case_id=target.case_id,
                            details={"item": target.item, "version": target.version})
     return path

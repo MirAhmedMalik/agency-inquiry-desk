@@ -14,14 +14,14 @@ from services.front_desk.intake import intake_config
 from services.front_desk.intake.pipeline import Intake, Outcome
 from shared.approval_queue import ApprovalQueue, bundle
 from shared.audit import AuditLog
-from shared.auth import Denied
+from shared.auth import Denied, rules
 from shared.auth.agents import AgentAuth
 from shared.auth.approvals import Approvals, Target, content_hash
 from shared.auth.secrets_tools import totp_code
 from shared.auth.staff import StaffAuth, create_encryption_key
 from shared.clock import FakeClock
 from shared.control import Control
-from shared.database import create_database
+from shared.database import connect, create_database
 from tests.services.test_discovery import ITEMS, FakeLLM, fact, reply
 from tests.services.test_intake import make
 
@@ -38,6 +38,9 @@ def world(tmp_path):
     audit = AuditLog.create(tmp_path / "audit.db", tmp_path / "audit.key", clock)
     auth = StaffAuth(tmp_path / "main.db", tmp_path / "field.key", audit, clock)
     secrets = {n: auth.bootstrap_owner(n, PASSWORD) for n in ("owner_a", "owner_b")}
+    with connect(auth.db_path) as db:       # one account for every other role
+        for role in rules()["roles"][1:]:
+            secrets[role] = auth._insert(db, role, PASSWORD, [role])
     intake = Intake(tmp_path / "main.db", tmp_path / "field.key", audit, intake_config(), clock)
     queue = ApprovalQueue(Approvals(auth), intake.box)
     client = ClientApprovals(queue, intake, tmp_path / "outbox")

@@ -139,3 +139,10 @@ Merged into `main` after CI passed.
 **Decision (2 Dec 2026, Mir: "choose whatever is best and safest"):** the real accounts and real Gmail are done LAST, after steps 12 to 14 are built on fakes, so test logins do not expire in between and no work is redone. Then Mir is guided through them in one sitting.
 
 **Where I stopped:** part 1 done and a pull request opened. **Part 2 needs Mir:** (1) a free GitHub **machine account** (one allowed; Mir sets it up and accepts the terms) with a fine-grained token limited to one test repo place; (2) Google Calendar and Gmail for the project Gmail (OAuth; Mir logs in); (3) real Gmail reading and sending (not built). Then a real end-to-end run with fake client data, and fill `allowed_owner` and `calendar_id` in `config/handoff.toml`.
+
+## Step 12: After the deal
+
+**Plan (branch `step-12-after-deal`):** follow-up reminders and On hold; Scope Watcher with human decisions; change requests gated by client approval; learning step; overrun alerts.
+**Built:** as planned (see "Step 12 limits"). **Tested:** free tests on the fake clock: reminders work; alerts fire at the set levels.
+
+**Where I stopped:** step 12 done locally; pull request next. Then step 13 (control panel: read spec 16.3, 22, 23). Real accounts stay last (see Step 11 decision).

@@ -59,3 +59,31 @@ To reach a person, reply and write "I want to talk to a person".
 This message was written by an AI assistant, reviewed by our team.
 Sample Software House (Karachi)
 """
+
+[reminder_day3]
+subject = "A friendly reminder"
+body = """
+Hello,
+
+We wrote to you a few days ago and have not heard back. That is fine, we know you are busy.
+
+Next step: when you have a moment, please reply to our last email.
+To reach a person, reply and write "I want to talk to a person".
+
+This message was written by an AI assistant, reviewed by our team.
+Sample Software House (Karachi)
+"""
+
+[reminder_day7]
+subject = "Are you still interested?"
+body = """
+Hello,
+
+It has been about a week since we wrote to you. We would still like to help.
+
+Next step: please reply to our last email, or tell us if you would like to stop for now.
+To reach a person, reply and write "I want to talk to a person".
+
+This message was written by an AI assistant, reviewed by our team.
+Sample Software House (Karachi)
+"""
