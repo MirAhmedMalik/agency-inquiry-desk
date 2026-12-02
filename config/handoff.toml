@@ -1,0 +1,7 @@
+# Handoff settings (spec 12). The real accounts are named here only by role, no secrets.
+repo_prefix = "case"            # repo name: case-c-12-srs
+allowed_owner = "TEST-ACCOUNT"  # the only account a repo may be created under (set at step 11 with Mir)
+calendar_id = "primary"         # the one project calendar (set with Mir's test account)
+kickoff_after_working_days = 3
+hours_per_working_day = 6
+milestones = 3                  # the work is split into this many equal parts

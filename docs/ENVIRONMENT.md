@@ -49,6 +49,8 @@ Limit rule (Mir, 27 Nov 2026): Claude Code may use up to **80%** of the limit (r
 
 Weekly limit, 30 Nov 2026 only: Mir allowed up to **80%** (the usual stop is 60%).
 
+GitHub (checked 2 Dec 2026): a second free personal account is not allowed; use one free machine account for the test repo (human sets it up). Calendar and Gmail: a new project Gmail already exists (27 Nov 2026).
+
 ## Team
 
 | Item | Value |

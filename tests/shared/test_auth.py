@@ -211,11 +211,11 @@ def test_handoff_agent_needs_a_token_each_time(world):
     key = world.agents.issue("handoff", "C-1")
     wanted = target("approve_handoff")
     with pytest.raises(Denied, match="token"):
-        world.agents.require("handoff", key, "C-1", "create_repo")
+        world.agents.require("handoff", key, "C-1", "start_handoff")
     token = approved(world, wanted)
-    world.agents.require("handoff", key, "C-1", "create_repo", token, wanted)
+    world.agents.require("handoff", key, "C-1", "start_handoff", token, wanted)
     with pytest.raises(Denied, match="used"):
-        world.agents.require("handoff", key, "C-1", "create_repo", token, wanted)
+        world.agents.require("handoff", key, "C-1", "start_handoff", token, wanted)
 
 
 def test_emergency_stop_halts_everything_at_once(world):

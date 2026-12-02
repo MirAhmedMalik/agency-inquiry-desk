@@ -42,3 +42,20 @@ To reach a person, reply and write "I want to talk to a person".
 This message was written by an AI assistant, reviewed by our team.
 Sample Software House (Karachi)
 """
+
+[welcome]
+subject = "Welcome: we are starting your project"
+body = """
+Hello,
+
+Thank you for choosing us. Our team has everything it needs to start your project.
+
+You do not need to do anything now. We will write to you when we have news or a question.
+If you want something new or different, tell us, and we will give you a new price first.
+
+Next step: our team will contact you to agree on the first meeting.
+To reach a person, reply and write "I want to talk to a person".
+
+This message was written by an AI assistant, reviewed by our team.
+Sample Software House (Karachi)
+"""
