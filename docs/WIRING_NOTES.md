@@ -98,3 +98,15 @@ Piece 1. Needed from code: services/dashboard/app.py decide() (lines ~95-140) an
 - NEXT: piece 4, Front Desk handler for matching_result: rebuild quote (build_quote + verify),
   Demo Guide + solution sheet, Proposal Writer + PDF, Output Reviewer, queue price + offer approvals,
   act_on_ready sends offer via send_offer when BOTH are approved.
+## PowerShell helpers (paste at the start of every new PowerShell window)
+Patch replaces exact text in a file, keeping its line endings. W writes a whole file.
+function Patch($f, $old, $new) {
+  $p = (Resolve-Path $f).Path; $t = [IO.File]::ReadAllText($p)
+  $nl = if ($t.Contains("`r`n")) { "`r`n" } else { "`n" }
+  $o = $old -replace "`r?`n", $nl; $n = $new -replace "`r?`n", $nl
+  if (-not $t.Contains($o)) { Write-Host "NOT FOUND in $f" -ForegroundColor Red; return }
+  [IO.File]::WriteAllText($p, $t.Replace($o, $n), (New-Object Text.UTF8Encoding $false)); Write-Host "Patched $f" -ForegroundColor Green
+}
+function W($f, $s) { [IO.File]::WriteAllText((Join-Path (Get-Location) $f), ($s -replace "`r?`n", "`r`n"), (New-Object Text.UTF8Encoding $false)); Write-Host "Wrote $f" -ForegroundColor Green }
+Usage: Patch file @'<old text>'@ @'<new text>'@   and   W file @'<content>'@  (here-strings).
+Test one file: .\.venv\Scripts\python.exe -m pytest -q --tb=short <file>. Full: scripts\test.ps1 (391 tests now).
