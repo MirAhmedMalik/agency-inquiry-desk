@@ -80,3 +80,12 @@ Last updated: 5 Dec 2026, by Ayan with Claude (free chat, no Claude Code).
 
 ## Next action
 Piece 1. Needed from code: services/dashboard/app.py decide() (lines ~95-140) and dashboard __main__.py.
+## Progress (5 Dec 2026, night)
+- DONE piece 1: queue.decide() parks the token encrypted in ready_actions; queue.ready()/clear();
+  services/front_desk/actions.py act_on_ready() sends approved text drafts once (offers/price stay parked).
+- DONE piece 2 (Front Desk side): services/front_desk/loop.py FrontDesk.tick(): read mail, queue consent,
+  client code / "yes" / Discovery (failed rounds retried), act_on_ready, send new_case_brief once
+  (briefs table). Outcome.new_words added (ready only). Mail: var/<env>/mail/inbox, outbox, processed.
+  services/common.py serve(..., background=) runs the loop next to uvicorn. config/front_desk.toml [loop] seconds.
+  Tests: tests/services/test_ready_actions.py, test_front_desk_loop.py (stand-in coordinator).
+- NEXT: piece 3, the real Back Office handler (replace fake_agent).

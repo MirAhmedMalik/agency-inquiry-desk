@@ -38,6 +38,7 @@ class Outcome:
     case_id: str | None = None
     reason: str = ""
     flags: frozenset[str] = frozenset()
+    new_words: str = ""  # only for "ready": the client's new words, kept in memory only
 
 
 class Intake:
@@ -138,7 +139,7 @@ class Intake:
             db.execute("UPDATE cases SET status = 'open', consent_at = ? WHERE case_id = ?",
                        (self.clock.now().isoformat(), case_id))
         self._hold(db, case_id, email)
-        return result("ready", case_id)
+        return Outcome("ready", case_id, "", flags, email.new_words)
 
     def _find_case(self, db, email: Email) -> tuple[str | None, str | None]:
         """By thread, or by the case number in the subject together with the sender."""
