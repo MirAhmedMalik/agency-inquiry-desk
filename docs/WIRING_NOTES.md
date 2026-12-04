@@ -88,4 +88,13 @@ Piece 1. Needed from code: services/dashboard/app.py decide() (lines ~95-140) an
   (briefs table). Outcome.new_words added (ready only). Mail: var/<env>/mail/inbox, outbox, processed.
   services/common.py serve(..., background=) runs the loop next to uvicorn. config/front_desk.toml [loop] seconds.
   Tests: tests/services/test_ready_actions.py, test_front_desk_loop.py (stand-in coordinator).
-- NEXT: piece 3, the real Back Office handler (replace fake_agent).
+- NEXT: piece 3, the real Back Office handler (replace fake_agent).- DONE piece 3: matching_result tightened (shared/a2a/messages.py ITEM/FLAG/REVIEW patterns, TextList pattern;
+  Change Log 5 Dec). shared/a2a/results.py encode/decode items and rows. services/back_office/work.py
+  answer_brief() = risk1 + translate/match + estimator + price review + risk2 (budget), saved as results
+  "risk2", "estimate", "reply"; repeated brief answered from saved reply. Back Office __main__ uses it.
+  Tests: test_a2a_results.py, test_back_office_work.py.
+- TODO from piece 3: a Back Office loop that retries inbox messages left "new" after a failure
+  (transport keeps them, nothing re-runs them yet). Real handler not yet run with both services live.
+- NEXT: piece 4, Front Desk handler for matching_result: rebuild quote (build_quote + verify),
+  Demo Guide + solution sheet, Proposal Writer + PDF, Output Reviewer, queue price + offer approvals,
+  act_on_ready sends offer via send_offer when BOTH are approved.

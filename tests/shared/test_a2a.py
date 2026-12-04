@@ -20,7 +20,8 @@ from shared.database import create_database
 BRIEF = {"summary": "fake cafe", "needs": ["online orders"]}
 SAMPLES = {
     "new_case_brief": BRIEF,
-    "matching_result": {"matches": ["m"], "proposal_data": ["p"]},
+    "matching_result": {"solution": "none", "items": ["R1|must|gap||0.0,0.0,0.0|||m"],
+                        "flags": ["none"], "reviews": ["none"]},
     "srs_ready": {"document_id": "srs-1", "srs_version": 1},
     "client_question": {"question_id": "q1", "question": "How many tables?"},
     "client_answer": {"question_id": "q1", "answer": "Ten"},

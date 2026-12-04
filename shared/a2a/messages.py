@@ -30,9 +30,10 @@ class Text:
 class TextList:
     max_items: int
     max_length: int
+    pattern: str | None = None  # every item must match it
 
     def check(self, value) -> bool:
-        item = Text(self.max_length)
+        item = Text(self.max_length, self.pattern)
         return (isinstance(value, list) and 0 < len(value) <= self.max_items
                 and all(item.check(v) for v in value))
 
@@ -61,11 +62,18 @@ def _type(sender, *recipients, **fields):
     return MessageType(sender, recipients, fields)
 
 
-# The fields of results will be tightened when the agents are built.
+# Back Office results, one checked line each (shared/a2a/results.py). Prices are never
+# sent: the Front Desk rebuilds them with the same price engine (Change Log 5 Dec 2026).
+ITEM = (r"R[0-9]{1,2}\|(must|nice)\|(covered|configurable|gap|not_possible)\|[A-Za-z0-9._-]{0,40}"
+        r"\|[0-9]+(\.[0-9]+)?,[0-9]+(\.[0-9]+)?,[0-9]+(\.[0-9]+)?\|(high|medium|low)?"
+        r"\|[^|\n]{0,300}\|[^|\n]{1,200}")
+FLAG = r"[^|\n]{1,40}\|[^|\n]{0,250}\|[^|\n]{0,40}|none"
+REVIEW = r"(block|review)\|[^|\n]{0,280}|none"
 TYPES = {
     "new_case_brief": _type(FRONT, BACK, summary=Text(2000), needs=TextList(20, 300)),
-    "matching_result": _type(BACK, FRONT, matches=TextList(40, 500),
-                             proposal_data=TextList(40, 500)),
+    "matching_result": _type(BACK, FRONT, solution=Text(6, r"SOL-[0-9]{2}|none"),
+                             items=TextList(40, 600, ITEM), flags=TextList(20, 340, FLAG),
+                             reviews=TextList(10, 300, REVIEW)),
     "srs_ready": _type(BACK, FRONT, document_id=Text(64, SHORT_ID), srs_version=Number(1, 999)),
     "client_question": _type(BACK, FRONT, question_id=Text(64, SHORT_ID), question=Text(500)),
     "client_answer": _type(FRONT, BACK, question_id=Text(64, SHORT_ID), answer=Text(2000)),

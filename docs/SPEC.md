@@ -1012,6 +1012,7 @@ Anyone must be able to get the project running on their own PC by **cloning the 
 
 | Date | Change | Reason | Agreed by |
 |------|--------|--------|-----------|
+| 5 Dec 2026 | Section 14.1: "matching_result" now has fixed, pattern-checked fields (solution, items, flags, reviews) instead of free text lists. Prices are not sent; the Front Desk rebuilds and verifies them with the same price engine. | Tightening promised when the agents were built; stops changed or invented numbers in transit | Ayan |
 | 4 Dec 2026 | Section 11: an approval token made in the dashboard is stored encrypted in a "ready actions" table; the Front Desk picks it up, uses it once, and deletes it. Tokens still expire and work once. | The dashboard cannot sign messages or email clients; only the Front Desk may | Ayan |
 | 4 Dec 2026 | Section 3.1: Mir handed the project to Ayan after step 13. Ayan builds the rest by hand. | Mir left the project | Ayan |
 | 27 Nov 2026 | Sections 27 and 28: branch protection replaced by a working rule (merge into `main` only after CI passes). Weaker, because GitHub does not enforce it. | GitHub refused protection for a free private repo (HTTP 403) | Mir (left the choice to Claude Code, which had recommended this: "do as u think that will be right"). For Ayan to review. |

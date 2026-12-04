@@ -11,8 +11,9 @@ def make_handler(private_key, front_url: str, send=deliver, clock=None):
             return
         reply = seal(private_key, message_type="matching_result", sender=BACK, recipient=FRONT,
                      case_id=content["case_id"], clock=clock,
-                     body={"matches": ["FAKE match (no real agent yet)"],
-                           "proposal_data": ["FAKE proposal data"]})
+                     body={"solution": "none",
+                           "items": ["R1|must|gap||0.0,0.0,0.0|||FAKE requirement (test only)"],
+                           "flags": ["none"], "reviews": ["none"]})
         if await send(front_url, reply) != "accepted":
             raise RuntimeError("Front Desk did not accept the reply")
 
