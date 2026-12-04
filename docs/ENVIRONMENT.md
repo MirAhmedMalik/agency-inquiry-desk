@@ -58,3 +58,7 @@ GitHub (checked 2 Dec 2026): a second free personal account is not allowed; use 
 | Builder | Mir, with Claude Code |
 | Reviewer | Ayan will review (Mir). Assumption: security and governance parts and the final report. Building does not wait for a review unless a rule requires Ayan to be asked. |
 | Report writer | Assumption: Mir, with Claude Code's help |
+
+## Ayan's laptop (from 4 Dec 2026)
+- Project at D:\agency-inquiry-desk. Python 3.13.5 (Mir used 3.14.9). Setup and 370 free tests pass. No Claude Code: built by hand with Claude chat (free tier).
+

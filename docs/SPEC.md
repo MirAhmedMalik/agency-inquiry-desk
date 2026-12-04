@@ -1012,6 +1012,7 @@ Anyone must be able to get the project running on their own PC by **cloning the 
 
 | Date | Change | Reason | Agreed by |
 |------|--------|--------|-----------|
+| 4 Dec 2026 | Section 3.1: Mir handed the project to Ayan after step 13. Ayan builds the rest by hand. | Mir left the project | Ayan |
 | 27 Nov 2026 | Sections 27 and 28: branch protection replaced by a working rule (merge into `main` only after CI passes). Weaker, because GitHub does not enforce it. | GitHub refused protection for a free private repo (HTTP 403) | Mir (left the choice to Claude Code, which had recommended this: "do as u think that will be right"). For Ayan to review. |
 | 27 Nov 2026 | Sections 4 and 29.4: recorded Mir's laptop (also the viva laptop), no university PC, Ayan will review. Claude Code usage stop for the 5-hour bar raised from 70% to 80%. | Setup interview | Mir |
 | 26 Nov 2026 | Version 1.0 written from all decisions made in the design chat | First full spec | Ayan |
