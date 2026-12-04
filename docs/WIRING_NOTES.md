@@ -1,0 +1,82 @@
+# Wiring notes (for continuing in a new Claude chat)
+
+Read this file first. It replaces pasting the code again.
+Last updated: 5 Dec 2026, by Ayan with Claude (free chat, no Claude Code).
+
+## Working rules for the chat
+- Ayan works by hand in PowerShell on D:\agency-inquiry-desk, branch step-14-final-testing.
+- Give ready-to-paste PowerShell commands for EVERY file change (no manual Notepad edits).
+- Ask only for the exact lines needed (Select-String -Context), never whole files.
+- Short answers. Nothing is cut or set as a limit without Ayan's OK. We build everything.
+- Use few tools; the free plan limit is small.
+
+## Status
+- Steps 0-13 done (see docs/PROGRESS_HANDOFF.md). Step 14 started.
+- Ayan's laptop: Python 3.13.5, setup.ps1 OK, 370 tests pass (test.ps1, about 2.5 min).
+- Venv: .\.venv\Scripts\python.exe. Files use CRLF: write with [IO.File]::WriteAllText + UTF8 no BOM.
+
+## Biggest gap: nothing runs the stages by itself
+- services/common.py serve(): each service = A2A web server only (uvicorn), no background loop.
+- front_desk/__main__.py: handler is None (receives, does nothing).
+- back_office/__main__.py: uses fake_agent.py (replies "FAKE match").
+- shared/a2a/messages.py TYPES: 8 types; matching_result fields are loose
+  (matches, proposal_data as TextList). Tightening = security change, needs Ayan's OK.
+- transport.py: Receiver calls on_accepted(content); inbox.done(id) after success.
+  deliver(url, wire) sends. envelope.seal(private_key, message_type, sender, recipient, case_id, body).
+
+## Front Desk pieces that exist (called only by tests today)
+- intake/pipeline.py Intake.process_folder(inbox) -> list[Outcome]
+  Outcome.status: ignored, quarantined, needs_human, stopped, paused,
+  needs_consent, waiting_consent, ready. Mail folder = .eml files.
+- coordinator.py Coordinator(intake, cases, agents, small_llm, strong_llm, queue):
+  handle(case_id) runs Input Guard + Discovery, puts draft in approval queue;
+  queue_consent(case_id); send_draft(number, token, outbox);
+  confirm_summary(case_id, new_words) -> bool.
+- discovery_case.py CaseFile: state, facts, save, confirm, reopen_after_demo,
+  questions_email, summary_email. discovery table status: asking, summary, confirmed, needs_human.
+- outbound.py: send(approvals, intake, token, target, text, outbox, attachments) needs token;
+  deliver() writes .eml to fake outbox (never overwrites); render(template, case_id).
+- client_approval.py ClientApprovals(queue, intake, outbox):
+  send_offer(price_token, price_target, message_token, target, text, attachments) needs BOTH;
+  send_code(target); confirm(outcome, new_words) -> None/"approved"/reason; is_approved(case, item).
+
+## Back Office pieces that exist
+- pipeline.py BackOffice(results, catalog, agents, audit, small_llm, strong_llm):
+  risk_check(case, summary, needs), match(case, summary, needs). Results table (versioned).
+  NOT joined yet: estimator, pricing, risk check 2, proposal writer, output reviewer.
+- srs/flow.py SrsFlow(db, auth, queue): submit, cse_review, request_internal,
+  record_internal, record_client, record_qa, qa_signoff, record_ops, ops_signoff,
+  owner_decide, can_hand_off, mark_handed_off.
+- handoff.py Handoff(flow, queue): build_plan, request_approval, async run(...), welcome_draft.
+
+## Approvals (shared/approval_queue.py, shared/auth/approvals.py)
+- queue.add(action, case, item, content, contributors, reasons) -> (number, Target).
+- queue.view(session, n) must happen before queue.decide(session, n, seen_hash, approve, reason).
+- decide() returns a one-use token. FOUND: the dashboard drops this token, so nothing gets sent.
+- No scripted test approver exists yet (spec 26.2 wants one, test mode only).
+
+## LLM / replay
+- shared/llm/layer.py: replay mode needs a saved file in data/recordings/<key>.json;
+  key = prompt + exact client text. New emails -> MissingRecording.
+- 77 recordings exist (Mir's checks only). Full no-key flow needs a one-time "record"
+  run with a free Gemini key (Ayan will create one; ask before any run).
+
+## Decisions made by Ayan
+1. Do everything; no cuts.
+2. Tokens: dashboard parks the token ENCRYPTED in a new "ready_actions" table; the Front Desk
+   loop picks it up, uses it once, deletes it (spec Change Log, 4 Dec 2026).
+
+## Plan (pieces, in order)
+1. ready_actions table + queue.park/ready/clear + dashboard calls park + Front Desk loop acts
+   (drafts via outbound.send, offers via send_offer, Back Office items via approval_result A2A). Tests.
+2. Background loops in both services (asyncio.gather next to uvicorn): Front Desk reads mailbox,
+   runs coordinator, reads client "yes" and codes; Back Office runs real handler.
+3. Real Back Office handler replacing fake_agent: translator, risk1, match, estimator, price,
+   risk2, proposal data -> matching_result. Tighten message fields (needs Ayan's OK).
+4. Front Desk handler: matching_result -> proposal writer + output reviewer + queue; srs_ready; client_question.
+5. SRS path + handoff over A2A. Case states (spec 5.4). Demo reopens Discovery.
+6. Scripted test approver (test mode only). Watchdog + reminders on a timer.
+7. Then: 30 test clients, attack/break tests, control panel gaps, docs, record run, real accounts.
+
+## Next action
+Piece 1. Needed from code: services/dashboard/app.py decide() (lines ~95-140) and dashboard __main__.py.
