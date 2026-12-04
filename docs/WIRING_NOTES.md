@@ -8,7 +8,13 @@ Last updated: 5 Dec 2026, by Ayan with Claude (free chat, no Claude Code).
 - Give ready-to-paste PowerShell commands for EVERY file change (no manual Notepad edits).
 - Ask only for the exact lines needed (Select-String -Context), never whole files.
 - Short answers. Nothing is cut or set as a limit without Ayan's OK. We build everything.
-- Use few tools; the free plan limit is small.
+- Ayan is on the FREE Claude plan: the 5-hour limit runs out fast. So:
+  - No subagents, no web searches, no extra tool calls unless truly needed.
+  - Ask for the smallest code excerpts (Select-String -Context, Select-Object -Index), never whole files.
+  - Combine work into one paste-able block per piece; avoid back-and-forth.
+  - Short answers, no repeated explanations.
+  - When the chat gets long, say so and suggest a new chat (this notes file is the handoff;
+    append progress to it before stopping).
 
 ## Status
 - Steps 0-13 done (see docs/PROGRESS_HANDOFF.md). Step 14 started.
