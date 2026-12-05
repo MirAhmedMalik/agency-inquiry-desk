@@ -46,7 +46,7 @@ Open http://127.0.0.1:8703. Enter name, password and the code from the phone. Th
 
 ## 7. Emergency
 - Stop everything: EMERGENCY STOP on the home page, give a reason.
-- Resume: Resume after stop, then confirm with your password.
+- Resume: Resume after stop. The password must have been entered in the last 5 minutes (a fresh login counts; otherwise use Confirm password first). Resume does not issue new agent keys: after a stop they stay cancelled until re-created (see the key output in the notes).
 - Mode (closed section): normal, safe or maintenance, with a reason.
 - A case that needs a human is shown in Alerts. Use Take over, then decide.
 

@@ -87,6 +87,8 @@ tests\services\test_kill_recovery.py: a message whose handling crashed stays "ne
 - looks_english needs 25 or more words before it checks the ratio; very short or telegraphic text can pass.
 - A case on hold is released by any client email. A client reply answers one question at a time, oldest first.
 - Budgets in test clients are words, not amounts.
+- Emergency stop cancels every agent key. Resume lifts the stop but does not issue new keys; there is no dashboard button for that yet, so after a real stop the keys must be re-created by a setup step.
+- Resume needs a password entered in the last 5 minutes (a fresh login counts).
 - English only. Roman Urdu and Urdu are future work.
 - The risk register (docs\RISK_REGISTER.md) lists 48 risks; 13 have no proving test and are marked "not tested". Two more (R-03, R-28) have a test for only part of the risk.
 - Branch protection is not available on this GitHub plan; the rule is to merge only after CI passes, but GitHub does not enforce it.
