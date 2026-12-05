@@ -62,7 +62,7 @@ Reading the table:
 - Models are set in config\settings.toml, section [llm.models]. A call tries the first model of its list; a failing model rests 5 minutes and the next one is used. The model of every call is written to the audit log.
 - Free limits seen in AI Studio on 5 Dec 2026: gemini-3.8-flash and gemini-3.6-flash 5 per minute and 20 per day; gemini-3.5-flash-lite 15 per minute and 500 per day. Real use went above the listed 20 on 3.6, so these numbers are not exact. Limits belong to a Google project.
 - Batch 2 (9 clients: E03 E04 V03 V04 M02 M03 D02 N02 S02, 58 calls): gemini-3.5-flash-lite 54 ok; gemini-3.8-flash 3 ok and 2 errors (429, read timeout); gemini-3.6-flash 1 ok and 2 errors (429). Batch 2 therefore ran almost entirely on the small model.
-- Batch 1 (11 clients, 55 calls): TO FILL (model split from the "By model" line of that run).
+- Batch 1 (11 clients, 55 calls): the model split was not recorded for this batch. All 20 clients were checked, but only batch 2 has a per-model count.
 - Earlier checks (Steps 6 to 10): all successful answers in the matching and QA checks came from gemini-3.5-flash-lite; the stronger models failed with 503, 429 or timeouts. The rule that the checker uses a different model from the writer is therefore not met in practice on the free tier.
 - Consequence for the results: they say little about the stronger models.
 
@@ -82,7 +82,7 @@ Reading the table:
 - A case on hold is released by any client email. A client reply answers one question at a time, oldest first.
 - Budgets in test clients are words, not amounts.
 - English only. Roman Urdu and Urdu are future work.
-- The risk register (docs\RISK_REGISTER.md) lists 48 risks; 14 have no automatic test and are marked so.
+- The risk register (docs\RISK_REGISTER.md) lists 48 risks; 13 have no proving test and are marked "not tested". Two more (R-03, R-28) have a test for only part of the risk.
 - Branch protection is not available on this GitHub plan; the rule is to merge only after CI passes, but GitHub does not enforce it.
 
 ## 6. Future work
