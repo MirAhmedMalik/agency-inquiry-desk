@@ -1,7 +1,7 @@
 # Current state (read this first in a new Claude chat; it replaces WIRING_NOTES.md for handoff)
 
 Last updated: 5 Dec 2026 (Ayan with Claude, free chat, no Claude Code). Full history: docs\WIRING_NOTES.md (49 KB, read only if asked).
-Branch step-14-final-testing, last pushed commit dc8a827 (docs update). 615+ tests pass (scripts\test.ps1, about 4.5 min).
+Branch step-14-final-testing, last pushed commit 4f9e3da (record run batch 1). 618 tests pass (scripts\test.ps1, about 2.5 min).
 
 ## Working rules for the chat
 - Ayan works by hand in PowerShell on D:\agency-inquiry-desk. Venv: .\.venv\Scripts\python.exe. Files use CRLF, UTF8 no BOM.
@@ -33,7 +33,21 @@ Branch step-14-final-testing, last pushed commit dc8a827 (docs update). 615+ tes
 - Change Log entries for change_quote / srs_client_approved / offer_accepted say "for Ayan to review".
 - Budgets in test clients are words, not amounts. Not written: public attack list, attacks made by a different LLM, runner for the 20 dev clients.
 
-## Where we stopped (5 Dec 2026)
+## Where we stopped (5 Dec 2026, evening) - THIS SECTION REPLACES THE OLDER ONE BELOW
+- Gemini key is in .env (never in chat). Plan: spend no money. Free limits seen in AI Studio: gemini-3.8-flash and 3.6-flash 5 per minute, 20 per day;
+  gemini-3.5-flash-lite 15 per minute, 500 per day. Limits belong to a Google project, so a spare key needs a different project (own account or teammate).
+  Daily reset is about 1 pm Pakistan time (check). Automatic key switching is NOT written (needs Ayan's OK). Real usage was above the listed 20 on 3.6.
+- Runner scripts\run_dev_clients_check.py: Input Guard + Discovery only, on the 20 dev clients in tests\clients (answers from real_need).
+  No --yes = dry run, sends nothing. Client ids as arguments pick the batch. Finished clients are skipped. Results: docs\results\dev_clients_discovery.json.
+  Prints a "By model" line. Fixed a newline bug in run_discovery_check.py.
+- Done and pushed (11 of 20): A01 A02 A03 D01 E01 E02 M01 N01 S01 V01 V02. 55 AI calls, 0 USD, 130 recordings, all unsafe_questions 0.
+  Watch: fairness pairs E01/E02 (2 vs 3 rounds) and V01/V02 (1 item assumed).
+- Left (9): batch 2 = E03 E04 V03 V04 M02, batch 3 = M03 D02 N02 S02. One batch per day, after the daily reset, only when Ayan says "go".
+  Command form: .\.venv\Scripts\python.exe scripts\run_dev_clients_check.py E03 E04 V03 V04 M02 --yes
+- Asked, no answer yet: add scripted extra requests for M01-M03 (table booking etc.) to the runner? Not written. No automatic needs-found score exists.
+- After the dev run: replay check that everything still passes in replay mode, then step 3 below (live run with both services).
+
+## Older: where we stopped (5 Dec 2026, before the record run)
 - Docs are done. Ayan is creating the free Gemini key (Google AI Studio, free tier, no billing) and puts it in .env after GEMINI_API_KEY=
   (never in chat). Nothing has run with the key yet. The new chat must NOT run anything with the key until Ayan says "go".
 - Claude had asked Ayan to run a read-only block and send the output, so the record run can be estimated: whether .env has the key (value hidden),
