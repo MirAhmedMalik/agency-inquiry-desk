@@ -170,6 +170,7 @@ def build_app(ctx) -> Starlette:
         "/stop": lambda t, f: a.emergency_stop(t, f["reason"]) or "Everything is stopped.",
         "/resume": lambda t, f: a.resume(t) or "Stop lifted. Agent keys must be issued again.",
         "/reauth": lambda t, f: a.reenter_password(t, f["password"]) or "Password confirmed.",
+        "/resume_now": lambda t, f: (a.reenter_password(t, f["password"]), a.resume(t)) and "Stop lifted. Agent keys must be issued again.",
         "/mode": lambda t, f: p.set_mode(t, f["mode"], f["reason"]) or f"Mode is now {f['mode']}.",
         "/pause": lambda t, f: p.pause(t, f["kind"], f["name"], f["reason"]),
         "/unpause": lambda t, f: p.unpause(t, f["kind"], f["name"]),

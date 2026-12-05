@@ -107,6 +107,13 @@ def badge(state) -> str:
     return f'<span class="b {css}">{e(text)}</span>'
 
 
+def resume_box(csrf: str) -> str:
+    """Shown only while the emergency stop is on. The password field appears after one click."""
+    ask = form("/resume_now", csrf, '<input name=password type=password placeholder="your password, to allow resume" size=28 required>',
+               "Resume now", "go")
+    return f"<details class=m><summary>Resume after stop</summary>{ask}</details>"
+
+
 def fold(title: str, inner: str) -> str:
     """A closed section that opens on one click."""
     return f"<details><summary>{e(title)}</summary>{inner}</details>"
@@ -135,15 +142,13 @@ def home(data: dict, csrf: str, who: str, can: set[str], message: str = "") -> s
     right = ('<a href="/audit">Audit timeline</a> ' if "read_audit" in can else "") + right
     out = []
     if "emergency_stop" in can:
-        out.append(form("/stop", csrf, '<input name=reason placeholder="reason" required>',
+        out.append(form("/stop", csrf, '<input name=reason placeholder="why stop everything" size=28 required>',
                         "EMERGENCY STOP", "stop"))
-    if "resume_system" in can:
-        out.append(form("/resume", csrf, "", "Resume after stop") + form(
-            "/reauth", csrf, '<input name=password type=password placeholder="password again">',
-            "Confirm password"))
+    if "resume_system" in can and any("emergency stop" in str(p) for p in h["problems"]):
+        out.append(resume_box(csrf))
     if "set_mode" in can:
         out.append("<details><summary>Mode</summary>" + "".join(form("/mode", csrf, f'<input type=hidden name=mode value={m}>'
-                                                  '<input name=reason placeholder="reason" required>', m)
+                                                  f'<input name=reason placeholder="why switch to {m} mode" size=24 required>', m)
                                               for m in ("normal", "safe", "maintenance")) + "</details>")
     if data["alerts"]: out.append("<h2>Alerts</h2>" + table(["When", "Kind", "Detail", "Seen by", ""], [
         [short_time(a["at"]), e(a["kind"]), e(a["detail"]), e(a["seen_by"] or ""),
@@ -154,13 +159,13 @@ def home(data: dict, csrf: str, who: str, can: set[str], message: str = "") -> s
          e("; ".join(map(str, q["reasons"]))), f'<a href="/approval/{q["id"]}">Open</a>'] for q in data["queue"]]))
     out.append("<h2>Cases</h2>" + table(["Case", "Stage", "Opened", ""], [
         [e(c["case_id"]), badge(c["status"]), short_time(c["opened"]),
-         manage((form("/takeover", csrf, f'<input type=hidden name=case value="{e(c["case_id"])}"><input name=reason placeholder="reason" required>', "Take over")
+         manage((form("/takeover", csrf, f'<input type=hidden name=case value="{e(c["case_id"])}"><input name=reason placeholder="why take over this case" size=24 required>', "Take over")
           if "takeover_case" in can else "")
          + (form("/restart", csrf, f'<input type=hidden name=case value="{e(c["case_id"])}">', "Restart")
             if "restart_case" in can else ""))] for c in data["cases"]]))
     out.append(fold("Agents", table(["Agent", "Team", "State", "Errors 24h", ""], [
         [e(a["agent"]), e(a["team"]), badge(a["state"]) + (e(f' ({a["reason"]})') if a["reason"] else ""), str(a["errors_24h"]),
-         (manage(form("/pause", csrf, f'<input type=hidden name=kind value=agent><input type=hidden name=name value="{e(a["agent"])}"><input name=reason placeholder="reason" required>', "Pause")
+         (manage(form("/pause", csrf, f'<input type=hidden name=kind value=agent><input type=hidden name=name value="{e(a["agent"])}"><input name=reason placeholder="why pause this agent" size=24 required>', "Pause")
           + form("/unpause", csrf, f'<input type=hidden name=kind value=agent><input type=hidden name=name value="{e(a["agent"])}">', "Unpause"))
           if "pause_agent" in can else "")] for a in data["agents"]])))
     c = data["cost"]
