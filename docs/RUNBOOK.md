@@ -1,0 +1,63 @@
+# Runbook: Agency Inquiry Desk
+
+Short guide for the person on duty. All client data is fake. English only.
+
+## 1. Setup (once, safe to repeat)
+    .\scripts\setup.ps1
+Creates the virtual environment, installs libraries, copies .env.example to .env if there is no .env, turns on the secret scan hooks, creates the databases and the sample data.
+
+## 2. Settings
+Settings come from environment variables first, then the .env file.
+- APP_ENV: dev, test or demo (default dev). The scripted approver only works with APP_ENV=test.
+- LLM_MODE: replay, live or record (default replay).
+  - replay: no key, no AI call, answers come from data\recordings.
+  - record: calls the AI and saves the answers.
+  - live: calls the AI.
+- GEMINI_API_KEY lives in .env only. It is never pasted into chat, documents or commits (the secret scan blocks it).
+
+## 3. Cost rules (config\settings.toml, checked before every AI call)
+- Total cap 3.00 USD, daily cap 0.50, per case 0.10. Warning at 80 percent of any cap.
+- The project must cost 0 USD: free Gemini tier only, never billing.
+- Free limits belong to a Google project. A spare key must come from a different project.
+
+## 4. Start and stop
+Each service is a Python module run from D:\agency-inquiry-desk with the virtual environment:
+    .\.venv\Scripts\python.exe -m services.front_desk
+    .\.venv\Scripts\python.exe -m services.back_office
+    .\.venv\Scripts\python.exe -m services.dashboard
+- The dashboard listens on http://127.0.0.1:8703 (this computer only).
+- Stop a service with Ctrl+C in its window.
+- Stop every old dashboard (port 8703 stays taken otherwise):
+    Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object { $_.CommandLine -match 'services\.dashboard|demo_dashboard\.py start' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+- TO CHECK: what scripts\run.ps1 (it runs scripts\run_demo.py) starts, and the ports of the Front Desk and Back Office.
+
+## 5. Staff login
+Open http://127.0.0.1:8703. Enter name, password and the code from the phone. The code is valid for about 15 seconds.
+
+## 6. Daily work on the dashboard
+- Home: status pill (green = all fine, red = problems listed), Alerts (shown only when there is one), Approval queue, Cases.
+- Approval: Approval queue, Open. Read exactly what will be approved. Approve, or Reject with a reason. Approve is bound to the content hash you saw: if the content changed, it is refused.
+- SRS cases (/srs): state, rounds used, sign-offs (closed section), questions and answers. Sign-off buttons depend on the state and on your permission.
+- Scope requests (/scope): choose included, goodwill, change_order or declined. Goodwill and declined need a reason.
+- Daily report (/report) and Audit timeline (/audit, needs read_audit; looking is itself logged).
+- Cases, Manage: Take over (reason needed) or Restart a case.
+- Agents (closed section), Manage: Pause or Unpause one agent (reason needed to pause).
+
+## 7. Emergency
+- Stop everything: EMERGENCY STOP on the home page, give a reason.
+- Resume: Resume after stop, then confirm with your password.
+- Mode (closed section): normal, safe or maintenance, with a reason.
+- A case that needs a human is shown in Alerts. Use Take over, then decide.
+
+## 8. Change the AI key
+Run the hidden Read-Host block that rewrites the GEMINI_API_KEY line in .env. Never type the key into chat. Models and their fallback order are in config\settings.toml, section [llm.models]. A failing model rests 5 minutes.
+
+## 9. Checks
+- All tests (about 3 minutes, includes the secret scan): .\scripts\test.ps1
+- Replay check of the 20 dev clients (no key, no AI call): .\.venv\Scripts\python.exe scripts\run_dev_clients_replay.py
+- Demo page (no key): .\.venv\Scripts\python.exe scripts\build_demo.py --tests 621
+- Demo dashboard: scripts\demo_dashboard.py with build, start or code <user>. Close the dashboard window before a rebuild.
+
+## 10. Known limits (see the report)
+- The Back Office currently uses FakeGitHub and FakeCalendar: a finished handoff creates nothing real.
+- Clients use email only. English only.
