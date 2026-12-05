@@ -433,4 +433,8 @@ Test one file: .\.venv\Scripts\python.exe -m pytest -q --tb=short <file>. Full: 
   (work.py ~114: text "needs human..."). Need work.py lines ~105-140 for indentation. office.results.db_path is main.db.- DONE alerts part 2d (5 Dec 2026): work.py handler raises an alert when build_srs returns "needs human..." (flow.db_path) and when
   answer_brief returns None for a brief (office.results.db_path). Both skip the alert if a test stand-in has no db_path (getattr guard).
   All known "needs human" places now alert. No test of those two calls themselves yet.
-- NEXT: full suite (.\scripts\test.ps1), then control panel gaps, docs, live run (Gemini key: ask Ayan), real accounts (RealGitHub / RealCalendar).
+- NEXT: full suite (.\scripts\test.ps1), then control panel gaps, docs, live run (Gemini key: ask Ayan), real accounts (RealGitHub / RealCalendar).- DONE alerts part 2e (5 Dec 2026): tests/services/test_back_office_alerts.py checks the two Back Office alert calls (build_srs needs human,
+  brief with no reply) against a real alerts table. The needs-human alert work is FINISHED (Back Office, Front Desk workers, intake outcomes).
+- Full suite after the alert work: green (see the pytest line in the chat).
+- NEXT (Ayan to choose): (1) free Gemini key + record run of the 20 dev clients (ask before any run); (2) docs and control panel gaps;
+  then live run with both services, real accounts (RealGitHub / RealCalendar). Still not written: public attack list, other-LLM attacks.
