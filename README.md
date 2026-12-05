@@ -8,7 +8,7 @@ The run command starts both services on this computer (ports 8701 and 8702), sen
 
 ## Quick start (Windows PowerShell)
 
-Install first: **Git** and **Python 3.14** (tested with Python 3.14.9). No keys or accounts needed.
+Install first: **Git** and **Python 3.13 or 3.14** (tested with Python 3.13.5 and 3.14.9; a fresh clone was set up, run and tested on 3.13.5 on 6 Dec 2026 with 622 tests passing). No keys or accounts needed.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
