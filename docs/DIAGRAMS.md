@@ -63,3 +63,27 @@ flowchart TB
     D2 --> AU
 ```
 Layers 5 to 8 of spec section 18.2 do not depend on the AI behaving well, so they matter most. Honest limit: no defense is perfect.
+## 3. Process (spec 5.2 and 5.3)
+```mermaid
+flowchart TD
+    S1["1 Intake: email, code checks, Input Guard, case, consent notice"] --> S2["2 Discovery: plain questions, client confirms summary"]
+    S2 -->|"new_case_brief"| S3["3 Risk check 1: scams, out of scope"]
+    S3 --> S4["4 Demo: solution sheet PDF"]
+    S4 --> S5["5 Matching: covered, configurable, gap, not possible"]
+    S5 -->|"matching_result"| S6["6 Estimate and risk check 2"]
+    S6 --> Q{"Any gaps?"}
+    Q -->|"No: Path A"| PA["Proposal, Output Reviewer, human Approver, client approval"]
+    Q -->|"Yes: Path B"| S7["7 SRS writing"]
+    S7 --> S8["8 CSE review"]
+    S8 --> S9["9 Approval: internal Approver, then client (one approval, one version)"]
+    S9 -->|"srs_plain, srs_client_approved"| S10["10 QA assessment"]
+    S10 --> S11["11 Ops review: questions raised, answered, signed off"]
+    S11 --> S12["12 Handoff to development"]
+    PA -->|"offer_accepted"| S12
+    S12 --> S13["13 After the deal: follow-ups, scope watcher, change requests"]
+    S13 -->|"change_request, change_quote"| S6
+    S9 -. "client rejects: new version, up to 3 rounds, then a human" .-> S7
+    S10 -. "QA finds problems: back to SRS Writer, only changed parts approved again" .-> S7
+```
+Steps 3, 6 and 13 were added by us; steps 1, 2 and 4 to 12 follow the real process (spec 5.1).
+Messages that cross between the two services use the 12 fixed types in shared\a2a\messages.py.
