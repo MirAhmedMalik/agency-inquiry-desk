@@ -23,6 +23,7 @@ from services.front_desk.offers import OfferStore, act_on_offers
 from services.front_desk.plain_srs import act_on_plain
 from services.front_desk import scope_intake
 from services.front_desk.questions import Questions
+from shared.alerts import raise_alert
 from shared.approval_queue import ApprovalQueue
 from shared.auth.agents import AgentAuth
 from shared.auth.approvals import Approvals
@@ -88,9 +89,19 @@ class FrontDesk:
         done += [(str(n), r) for n, r in act_on_changes(self.client, self.queue, change_store)]
         return done
 
+    def alert_outcome(self, outcome) -> None:
+        """A mail that needs a person (attack, not English, stop request, bounce) shows on the dashboard."""
+        kinds = {"quarantined": "attacks", "needs_human": "needs_human",
+                 "stopped": "needs_human", "paused": "needs_human"}
+        kind = kinds.get(outcome.status)
+        if kind:
+            raise_alert(self.intake.db_path, kind,
+                        f"{outcome.case_id}: email {outcome.status}: {getattr(outcome, 'reason', '')}")
+
     def read_mail(self) -> list[tuple[str, str]]:
         done = []
         for outcome in self.intake.process_folder(self.inbox):
+            self.alert_outcome(outcome)
             if outcome.status == "needs_consent":
                 self.coordinator.queue_consent(outcome.case_id)
                 done.append((outcome.case_id, "consent queued"))

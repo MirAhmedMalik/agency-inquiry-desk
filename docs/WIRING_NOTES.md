@@ -427,4 +427,7 @@ Test one file: .\.venv\Scripts\python.exe -m pytest -q --tb=short <file>. Full: 
   send_changes (alert for a refused change_request). All Front Desk "needs human" places seen so far now raise alerts.
 - STILL NOT ALERTING: work.py "matching labels" (no db path in that function), srs_build.py (returns text; its caller work.py handler for
   offer_accepted was not checked), the loop's own "needs human" cases from intake (needs_human status) are not alerted either.
-- NEXT: look at those three places (excerpts needed), then control panel gaps, docs, live run (Gemini key: ask Ayan), real accounts.
+- NEXT: look at those three places (excerpts needed), then control panel gaps, docs, live run (Gemini key: ask Ayan), real accounts.- DONE alerts part 2c (5 Dec 2026): loop.py FrontDesk.alert_outcome() runs on every intake outcome in read_mail: quarantined = alert kind
+  "attacks"; needs_human / stopped / paused = kind "needs_human" (detail "<case>: email <status>: <reason>"). Test: test_intake_alerts.py.
+- STILL NOT ALERTING (Back Office): work.py answer_brief "matching labels" (None result, handler at work.py ~132) and build_srs result
+  (work.py ~114: text "needs human..."). Need work.py lines ~105-140 for indentation. office.results.db_path is main.db.
