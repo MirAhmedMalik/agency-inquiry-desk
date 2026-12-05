@@ -3,6 +3,7 @@ checked inside SrsFlow (auth.require); this file only shows pages and calls the 
 """
 
 import json
+import sqlite3
 from html import escape
 
 from starlette.responses import HTMLResponse
@@ -76,6 +77,52 @@ BUTTONS = {
 }
 
 
+def _rows(db, sql: str, args: tuple = ()) -> list:
+    try:
+        return db.execute(sql, args).fetchall()
+    except sqlite3.OperationalError:  # a table that does not exist yet = nothing to show
+        return []
+
+
+def _table(headers: list[str], rows: list) -> str:
+    if not rows:
+        return ""
+    head = "".join(f"<th>{escape(h)}</th>" for h in headers)
+    body = "".join("<tr>" + "".join(f"<td>{escape('' if c is None else str(c))}</td>" for c in r)
+                   + "</tr>" for r in rows)
+    return f"<table><tr>{head}</tr>{body}</table>"
+
+
+def extras(flow, case: str) -> str:
+    """Read-only facts for staff: rounds used, latest note, sign-offs, questions and answers."""
+    status = flow.status(case)
+    rounds = ", ".join(f"{k} {status.get(k, 0)}" for k in ("internal", "client", "qa", "ops"))
+    out = [f"<p>Rounds used: {escape(rounds)}</p>"]
+    if status.get("note"):
+        out.append(f"<p>Latest note: {escape(status['note'])}</p>")
+    with connect(flow.db_path) as db:
+        signs = _rows(db, 'SELECT version, kind, "by", at FROM srs_signoffs'
+                          " WHERE case_id = ? ORDER BY at", (case,))
+        questions = _rows(db, "SELECT q.version, q.to_who, q.text, q.status, a.answer"
+                              " FROM srs_questions q LEFT JOIN srs_answers a ON a.question_id = q.id"
+                              " WHERE q.case_id = ? ORDER BY q.id", (case,))
+        if not questions:
+            questions = [tuple(r) + ("",) for r in _rows(
+                db, "SELECT version, to_who, text, status FROM srs_questions"
+                    " WHERE case_id = ? ORDER BY id", (case,))]
+        rejected = _rows(db, "SELECT id FROM approvals WHERE action = 'approve_handoff'"
+                             " AND case_id = ? AND status = 'rejected'", (case,))
+    if signs:
+        out.append("<h3>Sign-offs</h3>" + _table(["Version", "Kind", "By", "At"], signs))
+    if questions:
+        out.append("<h3>Questions</h3>" + _table(["Version", "To", "Question", "Status", "Answer"],
+                                                  questions))
+    if rejected:
+        out.append("<p><b>The handoff was rejected by the Approver. It will not be requested"
+                   " again: a human must decide what to do.</b></p>")
+    return "".join(out)
+
+
 def routes(dash, flow) -> list[Route]:
     from services.dashboard import pages
     from services.dashboard.app import csrf_for
@@ -110,7 +157,7 @@ def routes(dash, flow) -> list[Route]:
         forms = "".join(pages.form(f"/srs/{case}/{name}", csrf, fields, label)
                         for name, label, fields in BUTTONS.get(state, []))
         return HTMLResponse(pages.page(f"SRS {case}", f"<p>State: {escape(state)}</p>"
-                                       f"<pre>{escape(text)}</pre>{forms}"
+                                       f"{extras(flow, case)}<pre>{escape(text)}</pre>{forms}"
                                        '<p><a href="/srs">Back</a></p>'))
 
     def act(name):

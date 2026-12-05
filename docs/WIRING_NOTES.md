@@ -437,4 +437,12 @@ Test one file: .\.venv\Scripts\python.exe -m pytest -q --tb=short <file>. Full: 
   brief with no reply) against a real alerts table. The needs-human alert work is FINISHED (Back Office, Front Desk workers, intake outcomes).
 - Full suite after the alert work: green (see the pytest line in the chat).
 - NEXT (Ayan to choose): (1) free Gemini key + record run of the 20 dev clients (ask before any run); (2) docs and control panel gaps;
-  then live run with both services, real accounts (RealGitHub / RealCalendar). Still not written: public attack list, other-LLM attacks.
+  then live run with both services, real accounts (RealGitHub / RealCalendar). Still not written: public attack list, other-LLM attacks.- DECISION (Ayan, 5 Dec 2026): do option 2 first = docs and control panel gaps (free). The Gemini key and the record run come after.
+- HANDOFF (confirmed with Ayan): a new chat needs ONLY docs\WIRING_NOTES.md + the opening prompt; Ayan pastes the Patch / W helpers in PowerShell.
+- NOW: control panel gaps (QA problem text, client answers (srs_answers), "needs human" rebuilds, rejected handoff not shown on any screen) and docs.- DONE control panel gaps (5 Dec 2026): dashboard /srs/<case> now shows (srs_screens.extras) rounds used, latest note (still cut at 300 chars
+  in the flow), sign-offs, questions with the client's stored answers (srs_answers), and a line for a rejected handoff. Everything escaped.
+  handoff_run.request_handoffs raises ONE needs_human alert per rejected handoff approval (table handoff_rejected). ASSUMPTION: the handoff
+  approval's action name is "approve_handoff" (from these notes; not seen in code). Tests: test_srs_extras.py, test_handoff_rejected.py.
+  "needs human" SRS rebuilds already show in the Alerts table. Not tried in a browser.
+- NEXT: docs (README / HANDOFF / STEP_LOG / PROGRESS_HANDOFF vs these notes; WIRING_NOTES is 49 KB: suggest a shorter version, only with Ayan's OK),
+  then Gemini key + record run (ask first), live run, real accounts.

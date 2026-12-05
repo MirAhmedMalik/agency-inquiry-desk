@@ -36,6 +36,18 @@ def request_handoffs(handoff, stopped=lambda case: False) -> list[tuple[str, str
         with connect(flow.db_path) as db:
             db.execute("INSERT OR IGNORE INTO handoff_requests VALUES (?, ?)", (case, version))
         done.append((case, f"handoff approval requested as {number}"))
+    fresh = []
+    with connect(flow.db_path) as db:
+        db.execute("CREATE TABLE IF NOT EXISTS handoff_rejected (approval_id INTEGER PRIMARY KEY)")
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name = 'approvals'").fetchone():
+            for approval_id, case in db.execute(
+                    "SELECT id, case_id FROM approvals WHERE action = 'approve_handoff'"
+                    " AND status = 'rejected'").fetchall():
+                if db.execute("INSERT OR IGNORE INTO handoff_rejected VALUES (?)",
+                              (approval_id,)).rowcount == 1:
+                    fresh.append(case)
+    for case in fresh:  # one alert per rejection, never repeated
+        raise_alert(flow.db_path, "needs_human", f"{case}: the Approver rejected the handoff")
     return done
 
 
