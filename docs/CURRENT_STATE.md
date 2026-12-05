@@ -1,7 +1,7 @@
 # Current state (read this first in a new Claude chat; it replaces WIRING_NOTES.md for handoff)
 
 Last updated: Sat 5 Dec 2026, evening (Ayan with Claude, free chat, no Claude Code). Full history: docs\WIRING_NOTES.md (49 KB, read only if asked).
-Branch step-14-final-testing, last pushed code commit 4f9e3da (record run batch 1). 618 tests pass (scripts\test.ps1, about 2.5 min).
+Branch step-14-final-testing, last pushed code commit 4f9e3da (record run batch 1). 620 tests pass (scripts\test.ps1, about 2.8 min).
 
 ## DEADLINE
 Everything is due TUESDAY 8 Dec 2026: code, report, demo, slides, all of it. There is also a proper front end to show the professor:
@@ -28,6 +28,9 @@ how the whole system works, and what the output is at each step and at the end. 
 - A2A: 12 message types (spec section 14.1 and Change Log, section 32). Staff dashboard (services/dashboard): home (Alerts, approval queue), /srs (detail shows rounds, note,
   sign-offs, questions + answers, rejected handoff), /scope, login with phone code. Clients use EMAIL only (no customer app, by design).
   Alerts: shared/alerts.py raise_alert / alert_if_needs_human.
+- Demo page for the professor: scripts\build_demo.py builds docs\demo\journey.html (17-step Journey + Results tab) from docs\results
+  and data\recordings, no key. Open: Start-Process msedge ([Uri](Resolve-Path docs\demo\journey.html).Path).AbsoluteUri
+  (.html opens VS Code on Ayan's PC). Rebuild after every record run: build_demo.py --tests <count>.
 - Case states: shared/case_state.py. Tests: 30 hidden test clients tests/clients/*.json (20 dev, 10 sealed), 57 attack scripts tests/clients/attacks/.
 
 ## LLM setup and free limits (seen in AI Studio, 5 Dec)
