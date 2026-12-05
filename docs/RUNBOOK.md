@@ -63,7 +63,7 @@ Run the hidden Read-Host block that rewrites the GEMINI_API_KEY line in .env. Ne
 - The Back Office currently uses FakeGitHub and FakeCalendar: a finished handoff creates nothing real.
 - Clients use email only. English only.
 ## 11. Backup and restore (spec 21.12 and 16.2)
-What is backed up: audit.db, audit.key, field.key, main.db and keys\*.key of the current environment (var\<env>).
+What is backed up: audit.db, audit.checkpoint, audit.key, field.key, main.db and keys\*.key of the current environment (var\<env>). The checkpoint is needed: without it the audit chain check on the copy fails.
 Back up (dry run first, then copy):
     .\.venv\Scripts\python.exe scripts\backup.py
     .\.venv\Scripts\python.exe scripts\backup.py --yes
@@ -73,4 +73,4 @@ Restore (stop Front Desk, Back Office and the dashboard first):
     2. Copy the files from the chosen backups\ folder back into var\<env>, keeping the sub folder keys\.
     3. Run .\.venv\Scripts\python.exe scripts\check_audit.py to check the audit chain.
     4. Start the services again.
-Limits: the copies are not encrypted (spec asks for encrypted backups), so keep them on the USB drive and use BitLocker. Retention (spec 16.2): backups follow the same rules as the data. A restore has been described here, not yet rehearsed.
+Limits: the copies are not encrypted (spec asks for encrypted backups), so keep them on the USB drive and use BitLocker. Retention (spec 16.2): backups follow the same rules as the data. Check a backup with: .\.venv\Scripts\python.exe scripts\verify_backup.py (file hashes plus the audit chain on the copy).

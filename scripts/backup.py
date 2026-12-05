@@ -27,7 +27,7 @@ def sha(path: Path) -> str:
 def main() -> None:
     env = load_settings().app_env
     source = data_dir(env)
-    files = [p for p in sorted(source.rglob("*")) if p.is_file() and p.suffix in (".db", ".key")]
+    files = [p for p in sorted(source.rglob("*")) if p.is_file() and p.suffix in (".db", ".key", ".checkpoint")]
     target = ROOT / "backups" / f"{env}-{datetime.now():%Y%m%d-%H%M%S}"
     print(f"Environment {env}: {len(files)} files from {source}")
     for p in files:
