@@ -412,4 +412,11 @@ Test one file: .\.venv\Scripts\python.exe -m pytest -q --tb=short <file>. Full: 
   unseen alert with the same kind + detail is not written twice). Tests: tests/shared/test_alerts.py.
 - TODO alerts part 2: call raise_alert(main.db, "needs_human", "<case>: <why>") where the loops decide "needs human": change_pricing.py (2 places),
   srs_build / srs_rebuild / handoff_run / work.py (srs_plain), Front Desk proposal / change_offer / plain_srs / questions / changes.py.
-  Check first that each place's db_path is main.db (the alerts table lives there).
+  Check first that each place's db_path is main.db (the alerts table lives there).- DONE alerts part 2a, Back Office (5 Dec 2026): raise_alert(...) never raises (database error = returns False; the audit log still has the event).
+  Calls: change_pricing.py (no match / BadPrice, refused change quote), srs_rebuild.py (writer failed, code problems), handoff_run.py (refused,
+  failed), work.py (plain SRS too long). Alert kind "needs_human", detail "<case>: <why>". flow.db_path is main.db (build_flow), so alerts land
+  in the right table. test_back_office_plain.py now uses a real database and checks the alert row.
+- Not covered yet: work.py "matching labels" (no db path there), srs_build.py (returns text; its caller was not seen).
+- TODO alerts part 2b, Front Desk: proposal.py, change_offer.py, plain_srs.py, questions.py (return "needs human" text), questions.py and
+  changes.py (audit "needs human"). Use desk.intake.db_path (= main.db). Need to see who reads the returned text (run -> make_handler).
+- LESSON: do not paste a block twice; Patch applied twice leaves duplicate lines (cleaned up 5 Dec).
