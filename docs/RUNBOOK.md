@@ -29,7 +29,8 @@ Each service is a Python module run from D:\agency-inquiry-desk with the virtual
 - Stop a service with Ctrl+C in its window.
 - Stop every old dashboard (port 8703 stays taken otherwise):
     Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object { $_.CommandLine -match 'services\.dashboard|demo_dashboard\.py start' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
-- TO CHECK: what scripts\run.ps1 (it runs scripts\run_demo.py) starts, and the ports of the Front Desk and Back Office.
+- Ports (services\common.py): Front Desk 8701, Back Office 8702, dashboard 8703.
+- scripts\run.ps1 runs scripts\run_demo.py: it starts both services, passes fake messages between them, then stops them.
 
 ## 5. Staff login
 Open http://127.0.0.1:8703. Enter name, password and the code from the phone. The code is valid for about 15 seconds.
