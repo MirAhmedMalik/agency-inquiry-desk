@@ -63,7 +63,13 @@ how the whole system works, and what the output is at each step and at the end. 
 - Budgets in test clients are words, not amounts. Not written: public attack list, attacks by a different LLM, plain-code "needs found" score.
 - Later stages (matching, pricing, SRS, review agents) are recorded only for the 5 older clients in data\test_clients\dev.toml, not for the 20 dev clients.
 
-## Where we stopped (Sat 5 Dec 2026, about 18:45)
+## Where we stopped (Sat 5 Dec 2026, about 21:00)
+- DONE step 1 (dashboard polish, pushed 89f0a67, 621 tests green): dark amber theme, foldable sections (Mode, Agents, Cost, Security, Feedback), Manage links per row,
+  state badges, short times, Log out in top bar, approval page with Approve / Reject at the top and a scrolling SRS box, centred login. Browser-checked: home, /srs, /srs/C-1, /scope, /report, /approval/2, login.
+  NOT yet looked at in the browser: /audit (approver may be refused; check with a staff user that has read_audit).
+- DONE step 2 (replay check): scripts\run_dev_clients_replay.py, no key, no AI call. 20 of 20 dev clients same as the recorded run. Result: docs\results\dev_clients_replay.json.
+- NEXT: step 3 (documents: runbook, risk register, report, slides), then step 4 (rehearsal script), then step 5 (live run, needs "go"), then step 6.
+- Older notes below (about 18:45):
 - Pushed: demo page (c79b9a3), demo dashboard (d5897e5), dashboard restyle + record run batch 2 + demo page rebuilt (last commit). 621 tests green.
 - Dashboard restyled in services\dashboard\pages.py (STYLE, NAV top bar, login card via page(..., nav=False)). Ayan likes it.
   Not done yet: short times instead of ISO timestamps, coloured state badges (ready green, waiting amber), check /scope /report /audit pages.
