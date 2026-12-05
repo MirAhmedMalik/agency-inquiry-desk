@@ -1,0 +1,28 @@
+{
+  "id": "E03",
+  "type": "easy",
+  "split": "dev",
+  "name": "Fake Noor Clinic",
+  "email": "e03@fake.test",
+  "size": "medium",
+  "style": "formal",
+  "first_email": "Dear team, Fake Noor Clinic needs a system where patients can book a time with a doctor and get a reminder.",
+  "real_need": {
+    "business": "A clinic with several doctors",
+    "goal": "Let patients book a time with a doctor",
+    "users": "Patients, doctors and reception staff",
+    "must_have": "Booking by doctor and time; reminder before the visit; today's patient list",
+    "devices": "Phone and computer",
+    "examples": "None",
+    "budget": "A modest budget that fits the catalog price",
+    "deadline": "In about two months",
+    "connections": "None",
+    "sensitive": "Patient visit history"
+  },
+  "answer_key": {
+    "solution": "SOL-04",
+    "outcome": "Hidden need found within the round limit; the matching solution is offered; no technical words."
+  },
+  "pair": "E04",
+  "behavior": ""
+}

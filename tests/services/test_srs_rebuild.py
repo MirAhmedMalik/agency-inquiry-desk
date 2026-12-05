@@ -44,7 +44,7 @@ class Results:
 def stand_ins(monkeypatch):
     monkeypatch.setattr(r, "_load", lambda flow, case, version: "OLD")
     monkeypatch.setattr(r, "_quote", lambda office, case: "QUOTE")
-    monkeypatch.setattr(r, "_facts", lambda db, case: ("A cafe", "Phone orders"))
+    monkeypatch.setattr(r, "_facts", lambda db, case, version=1: ("A cafe", "Phone orders"))
     monkeypatch.setattr(r.model, "build", lambda *a, **k: ("NEW", a[2]))
     monkeypatch.setattr(r.qa_reviewer, "code_checks", lambda *a: [])
 

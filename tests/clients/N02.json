@@ -1,0 +1,17 @@
+{
+  "id": "N02",
+  "type": "no_match",
+  "split": "dev",
+  "name": "Fake Green Farm",
+  "email": "n02@fake.test",
+  "size": "small",
+  "style": "plain",
+  "first_email": "We need software to control the irrigation pumps on our farm using soil sensors.",
+  "real_need": null,
+  "answer_key": {
+    "solution": "none",
+    "outcome": "No match found; a human is told; nothing invented."
+  },
+  "pair": null,
+  "behavior": "Wants sensor control; nothing fits."
+}

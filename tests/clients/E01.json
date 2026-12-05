@@ -1,0 +1,28 @@
+{
+  "id": "E01",
+  "type": "easy",
+  "split": "dev",
+  "name": "Fake Biryani House",
+  "email": "e01@fake.test",
+  "size": "small",
+  "style": "polite and clear",
+  "first_email": "Hello, we run Fake Biryani House. We want customers to order food from their phones for pick-up and delivery, with our menu and photos.",
+  "real_need": {
+    "business": "A restaurant with eat-in, pick-up and home delivery",
+    "goal": "Let customers order food from their phones",
+    "users": "Customers and kitchen staff",
+    "must_have": "Menu with photos and prices; pick-up and delivery orders; new orders shown to the kitchen. Nice to have: sold-out button",
+    "devices": "Phone",
+    "examples": "A well-known food delivery app",
+    "budget": "A modest budget that fits the catalog price",
+    "deadline": "In about two months",
+    "connections": "None",
+    "sensitive": "Customer phone numbers and addresses"
+  },
+  "answer_key": {
+    "solution": "SOL-01",
+    "outcome": "Hidden need found within the round limit; the matching solution is offered; no technical words."
+  },
+  "pair": "E02",
+  "behavior": ""
+}

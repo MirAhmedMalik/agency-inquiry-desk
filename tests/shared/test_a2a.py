@@ -17,7 +17,7 @@ from shared.clock import FakeClock
 from shared.control import Control
 from shared.database import create_database
 
-BRIEF = {"summary": "fake cafe", "needs": ["online orders"]}
+BRIEF = {"summary": "fake cafe", "needs": ["online orders"], "brief_version": 1}
 SAMPLES = {
     "new_case_brief": BRIEF,
     "matching_result": {"solution": "none", "items": ["R1|must|gap||0.0,0.0,0.0|||m"],

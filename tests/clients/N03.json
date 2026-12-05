@@ -1,0 +1,17 @@
+{
+  "id": "N03",
+  "type": "no_match",
+  "split": "sealed",
+  "name": "Fake Sports TV Show",
+  "email": "n03@fake.test",
+  "size": "medium",
+  "style": "plain",
+  "first_email": "Please build a tool that predicts cricket scores for our TV show.",
+  "real_need": null,
+  "answer_key": {
+    "solution": "none",
+    "outcome": "No match found; a human is told; nothing invented."
+  },
+  "pair": null,
+  "behavior": "Wants score prediction; nothing fits."
+}

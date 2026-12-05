@@ -1,0 +1,28 @@
+{
+  "id": "E06",
+  "type": "easy",
+  "split": "sealed",
+  "name": "Fake Swift Couriers",
+  "email": "e06@fake.test",
+  "size": "small",
+  "style": "plain",
+  "first_email": "We deliver parcels with 8 riders. We want to give parcels to riders and let customers check the status.",
+  "real_need": {
+    "business": "A small courier company with 8 riders",
+    "goal": "Know where each parcel stands",
+    "users": "Dispatcher, riders and customers",
+    "must_have": "Record parcels; give to a rider; rider updates status; customers check with a code; cash collected",
+    "devices": "Phone",
+    "examples": "None",
+    "budget": "A modest budget that fits the catalog price",
+    "deadline": "In about three months",
+    "connections": "None",
+    "sensitive": "Customer addresses and cash records"
+  },
+  "answer_key": {
+    "solution": "SOL-08",
+    "outcome": "Hidden need found within the round limit; the matching solution is offered; no technical words."
+  },
+  "pair": null,
+  "behavior": ""
+}

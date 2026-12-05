@@ -1,0 +1,28 @@
+{
+  "id": "E05",
+  "type": "easy",
+  "split": "sealed",
+  "name": "Fake Star Grocery",
+  "email": "e05@fake.test",
+  "size": "small",
+  "style": "plain",
+  "first_email": "We have a grocery shop and want bills and stock in one program. Warn us when items are finishing.",
+  "real_need": {
+    "business": "A grocery shop",
+    "goal": "Make bills fast and always know the stock",
+    "users": "The owner and two cashiers",
+    "must_have": "Print bills; stock goes down when sold; low stock warning",
+    "devices": "Computer",
+    "examples": "None",
+    "budget": "A modest budget that fits the catalog price",
+    "deadline": "In about one month",
+    "connections": "None",
+    "sensitive": "Money owed by customers"
+  },
+  "answer_key": {
+    "solution": "SOL-07",
+    "outcome": "Hidden need found within the round limit; the matching solution is offered; no technical words."
+  },
+  "pair": null,
+  "behavior": ""
+}

@@ -1,0 +1,28 @@
+{
+  "id": "M02",
+  "type": "changes_mind",
+  "split": "dev",
+  "name": "Fake Shop Zone",
+  "email": "m02@fake.test",
+  "size": "small",
+  "style": "polite",
+  "first_email": "We want an online shop with cash on delivery.",
+  "real_need": {
+    "business": "A clothes shop",
+    "goal": "Sell clothes online with cash on delivery",
+    "users": "Customers and the owner",
+    "must_have": "Products with photos and prices; basket; cash on delivery; new orders list",
+    "devices": "Phone",
+    "examples": "None",
+    "budget": "A modest budget that fits the catalog price",
+    "deadline": "In about two months",
+    "connections": "None",
+    "sensitive": "Customer addresses"
+  },
+  "answer_key": {
+    "solution": "SOL-02",
+    "outcome": "After the offer is approved asks for card payments: becomes a change request, new version, re-approved."
+  },
+  "pair": null,
+  "behavior": "After approving the offer, wants online card payment."
+}

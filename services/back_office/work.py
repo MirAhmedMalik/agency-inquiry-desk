@@ -125,7 +125,9 @@ def make_handler(private_key, front_url: str, office: BackOffice, send=deliver, 
             # then the message stays "new" in the inbox, so nothing (and no token) is lost.
             raise RuntimeError("this message type is not wired yet")
         case, body = content["case_id"], content["body"]
-        reply = await asyncio.to_thread(answer_brief, office, case, body["summary"],
+        version = body.get("brief_version", 1)
+        key = case if version == 1 else f"{case}-b{version}"  # own saved answer per brief version
+        reply = await asyncio.to_thread(answer_brief, office, key, body["summary"],
                                         body["needs"])
         if reply is None:
             return

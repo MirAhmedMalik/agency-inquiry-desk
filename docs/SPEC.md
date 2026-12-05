@@ -478,7 +478,13 @@ Only these fixed message types are allowed. Each has fixed fields and length lim
 | Client's answer (cleaned) | Front Desk to Back Office |
 | Approval result | Front Desk to Back Office |
 | Change request | Front Desk to Back Office |
+| Offer accepted (offer version only) | Front Desk to Back Office |
+| Plain SRS for the client (fixed lines) | Back Office to Front Desk |
+| SRS approved by the client (version only) | Front Desk to Back Office |
+| Change quote (same fixed lines as the matching result) | Back Office to Front Desk |
 | Stop or pause a case | Management layer to both |
+
+The new case brief carries a **brief version** (1 to 999). Version 2 is sent after a demo reopens Discovery, and each version is answered and saved separately.
 
 Every message is **signed**, carries the **case number** and a **unique ID**, and **expires**. A repeated ID is ignored. Back Office **never contacts the client**. Teams and tool servers have **version numbers**.
 
@@ -1012,6 +1018,11 @@ Anyone must be able to get the project running on their own PC by **cloning the 
 
 | Date | Change | Reason | Agreed by |
 |------|--------|--------|-----------|
+| 5 Dec 2026 | Section 14.1: "new_case_brief" gets one more fixed field, "brief_version" (number 1 to 999). Version 1 is the first brief. Version 2 goes out after a demo reopens Discovery (section 5.5) and is answered separately; earlier answers are never overwritten. | The demo can change what the client wants, and the new answers must reach matching and pricing | Ayan (OK given in chat) |
+| 5 Dec 2026 | Section 14.1: new message type "change_quote" (Back Office to Front Desk). It carries the change number and the same fixed, pattern-checked item lines as "matching_result". Prices are not sent; the Front Desk rebuilds and verifies them. | A client change after the deal must be matched, priced and approved like the first offer | Ayan (general OK: "your call"; for Ayan to review) |
+| 5 Dec 2026 | Section 14.1: new message type "srs_client_approved" (Front Desk to Back Office), with the SRS version number only. Sent once, after the client's one-time code for the plain SRS is confirmed. | The Back Office must know that the client approved, and no free text may cross | Ayan (general OK: "your call"; for Ayan to review) |
+| 5 Dec 2026 | Section 14.1: new message type "srs_plain" (Back Office to Front Desk): SRS version number plus at most 60 fixed lines of 300 characters, built by code. | The client must see the plain SRS and its price and approve it with a code | Ayan ("your call") |
+| 5 Dec 2026 | Section 14.1: new message type "offer_accepted" (Front Desk to Back Office), with the offer version number only. Sent once per offer version, after the client's code for the offer is confirmed. | Starts SRS writing in the Back Office without sending any client text | Ayan (general OK: "do everything"; for Ayan to review) |
 | 5 Dec 2026 | Section 14.1: "matching_result" now has fixed, pattern-checked fields (solution, items, flags, reviews) instead of free text lists. Prices are not sent; the Front Desk rebuilds and verifies them with the same price engine. | Tightening promised when the agents were built; stops changed or invented numbers in transit | Ayan |
 | 4 Dec 2026 | Section 11: an approval token made in the dashboard is stored encrypted in a "ready actions" table; the Front Desk picks it up, uses it once, and deletes it. Tokens still expire and work once. | The dashboard cannot sign messages or email clients; only the Front Desk may | Ayan |
 | 4 Dec 2026 | Section 3.1: Mir handed the project to Ayan after step 13. Ayan builds the rest by hand. | Mir left the project | Ayan |

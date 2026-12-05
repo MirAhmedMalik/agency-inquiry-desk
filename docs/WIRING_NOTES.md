@@ -274,3 +274,142 @@ Test one file: .\.venv\Scripts\python.exe -m pytest -q --tb=short <file>. Full: 
   the same change number (new version replaces the stored offer; the older approvals become stale and are dropped).
 - NEXT: case states (spec 5.4), demo reopens Discovery, scripted test approver (test mode only), watchdog + reminders on a timer,
   then step 7 (30 test clients, attack tests, live run with both services, record run, real accounts).
+- DONE case states (5 Dec 2026): shared/case_state.py. STATES (16 words of spec 5.4), derive(front, srs_state, marked),
+  front_facts(front_db, case) and back_state(back_db, case) read the existing tables (discovery, briefs, offers, accepted, srs_flow),
+  mark() / release() / current_mark() (table case_marks: On hold, Declined, Cancelled, Closed; reason required; Declined/Cancelled/Closed final),
+  link_cases() (table case_links, repeat client = new case linked to old), reminder_step(days) (3 / 7 / on_hold after 14).
+  Tests: tests/services/test_case_state.py (9 pass).
+- KNOWN: nothing calls derive() / mark() yet (no screen, no loop). "Demo" and "Waiting for client" need two facts nothing records
+  today (demo, offer_sent), so an offer shows as "Proposal". reminder_step waits for the watchdog.
+- NEXT: demo reopens Discovery (Discovery.reopen_after_demo exists, nothing calls it), then scripted test approver (test mode only),
+  watchdog + reminders on a timer (uses reminder_step, mark On hold, alert staff), then step 7.
+- DONE demo reopens Discovery (5 Dec 2026): services/front_desk/demo_reopen.py reopen_if_demo(db_path, cases, client, case):
+  Discovery "confirmed", extra == 0, offer approval status "used" (really sent), client has not approved the offer, no row in
+  accepted -> cases.reopen_after_demo (one extra round, 4 + 1 = 5). Called in loop.py client_words just before discover();
+  audit "demo.reopen". Tests: test_demo_reopen.py.
+- ASSUMPTION: "offer really sent" = approvals.status "used" for item "offer" (same word the summary uses). Confirm in client_approval.py.
+- GAP (needs Ayan's decision): after the reopened Discovery is confirmed again, no new brief goes out (briefs has one row per case)
+  and the Back Office answers a repeated brief from its saved reply. So the new answers do not reach matching / pricing yet.
+  Fix = a versioned new_case_brief (or a "rebrief" marker) + a new offer version. Also nothing records the "Demo" and
+  "Waiting for client" facts for case_state.derive().
+- NEXT: the re-brief gap above (my suggestion: do it next), scripted test approver (test mode only), watchdog + reminders on a timer, step 7.
+- CONFIRMED (5 Dec 2026): "offer really sent" = approvals.status "used" (shared/database.py comment; set in shared/auth/approvals.py:139).
+- PLAN re-brief (waiting for Ayan's OK, changes A2A new_case_brief): field brief_version 1..999 -> briefs table (case_id, version);
+  Back Office answers each version under key C-1-b<n> (version 1 = real case id); new matching_result = new offer version.
+- Ayan OK (5 Dec 2026): re-brief approved. DONE part 1 (Change Log line needed: new_case_brief gets brief_version 1..999, required):
+  services/front_desk/rebrief.py (tables demo_reopens, brief_versions; pending() = reopened + Discovery confirmed again + first brief sent
+  + version 2 not sent). demo_reopen.reopen_if_demo records the reopen. loop.py send_briefs sends version 1 and 2 (brief_version in body).
+  Back Office work.py answers version n under key C-1-b<n> (version 1 = real case id); matching_result still goes under the real case id.
+  Tests: test_rebrief.py, test_demo_reopen.py, test_a2a.py (BRIEF sample).
+- TODO part 2: srs_build.py (and anything else reading results "estimate" / "reply" / "risk2" under the real case id) must read the NEWEST
+  brief key (C-1-b2 when it exists). Older tests that send briefs may need brief_version in their samples.
+- Full suite 5 Dec 2026 after re-brief part 1: 499 passed.
+- DONE re-brief part 2 (5 Dec 2026): services/back_office/brief_key.py newest_key(office, case) -> (results key, brief version):
+  highest answered C-1-b<n> (reply saved), else (case, 1). srs_build.py reads estimate / reply / risk2 under that key and takes the
+  business and goal from the brief of the same version (inbox bodies, brief_version). srs_rebuild.py reads reply / risk2 the same way.
+  Tests: test_brief_key.py.
+- KNOWN: an SRS that already exists (state not "none") is NOT rebuilt from a later brief version; a demo reopen only happens before the
+  client approves the offer, so that case should not occur. srs_rebuild's quote source not re-checked (see grep output in chat).
+- HANDOFF STATUS: notes are up to date at this line. NEXT: scripted test approver (test mode only), watchdog + reminders on a timer
+  (case_state.reminder_step, mark On hold, alert staff), then step 7 (30 test clients, attack tests, live run, record run, real accounts).
+- FIX (5 Dec 2026): srs_rebuild.py was missing "from services.back_office.brief_key import newest_key" (NameError in 3 rebuild tests); added.
+  srs_rebuild gets its quote from srs_build._quote, which already reads the newest brief key. Still to check: its _facts(...) call (brief version).- DONE (5 Dec 2026): srs_rebuild.py _facts(...) now uses the newest brief version too. Re-brief is complete (parts 1 and 2).
+- NEXT: scripted test approver (spec 26.2, test mode only), then watchdog + reminders, then step 7.- CORRECTION (5 Dec 2026): the srs_rebuild.py _facts(..., newest_key(...)[1]) patch broke 5 tests in test_srs_rebuild.py (TypeError).
+  Re-brief is NOT finished until they pass again. The scripted test approver waits for this fix.- FIXED (5 Dec 2026): test_srs_rebuild.py stand-in for _facts now accepts the version argument (lambda db, case, version=1).
+  Cause of the 5 TypeErrors was the test stand-in, not the code. Re-brief is finished once the full suite is green (check the line below).- Full suite 5 Dec 2026: 503 passed. Re-brief (parts 1 and 2) is FINISHED. Case states, demo reopen and re-brief are done.
+- NOW: scripted test approver (spec 26.2: test mode only, own identity, audit shows it, does not exist in live mode).
+  Plan: it refuses to start unless APP_ENV is "test"; uses queue.view then queue.decide like a person; every decision audited as scripted.
+- DONE scripted test approver, module (5 Dec 2026): shared/scripted_approver.py. ScriptedApprover(app_env, queue, auth, logins, policy)
+  raises RuntimeError unless app_env == "test". ScriptedApprover.open(app_env, folder, auth, queue, policy) creates accounts
+  scripted_approver (role approver) and scripted_owner (role owner, for approve_price) once; secrets in <folder>/scripted_approver.json
+  (test data folder only). run_once() = for each waiting approval: queue.view then queue.decide like a person (approve_all by default,
+  policy(view, action) -> (approve, reason) can reject); audit "scripted.decide". Tests: test_scripted_approver.py.
+- NOTE: scripted_owner is a THIRD Owner account; create it only after the two real Owners are bootstrapped (bootstrap_owner refuses at 2).
+  A failed pass drops the session; a re-login within the same 30 s TOTP step is refused, so it works on a later pass.
+- TODO: wire run_once() into a running service in test mode only (needs build_front_desk / __main__ code), integration test with the real queue.
+- DONE scripted approver wiring (5 Dec 2026): Front Desk __main__ work() creates ScriptedApprover.open("test", ...) ONLY when
+  load_settings().app_env == "test" and calls run_once() each loop pass before desk.tick() (it also decides Back Office items:
+  same approvals table in main.db). Tests: test_scripted_approver_real.py (real queue, auth, audit).
+- KNOWN: runs only in the Front Desk service; the client's own codes are NOT approved by it (they need the client's email "yes"/code).
+  Not run live yet.
+- NEXT: watchdog + reminders on a timer (case_state.reminder_step, mark On hold, alert staff on "needs human"), then step 7.
+- FINDING (5 Dec 2026) watchdog piece: services/front_desk/followup.py FollowUp.run() already sends reminders (config after_deal.toml
+  [followup] reminder_days / templates / on_hold_day, fixed templates, only after a used approve_outgoing, working hours only) and sets
+  cases.status = 'on_hold' + audit "case.on_hold". It does NOT write case_marks (case_state.mark "On hold") and no alert is raised.
+  Still to check: who calls FollowUp.run() on a timer; shared/management/watchdog.py Watchdog; alerts table writer.
+- DONE follow-up wiring (5 Dec 2026): followup.py on-hold step now also calls case_state.mark(db, case, "On hold", reason) and inserts an
+  alerts row (kind "on_hold", detail names the case). Front Desk __main__ work() builds FollowUp(desk.intake, folder/"mail"/"outbox") and runs
+  it every pass (asyncio.to_thread). Tests: test_followup_on_hold.py.
+- ASSUMPTION: the outbox folder is <data folder>/mail/outbox (check grep output). KNOWN GAPS: a client who writes again on an on_hold case is
+  not released (case_state.release not called; check what intake does with status on_hold); reminders themselves not tested here (they
+  need outbound + Control); Watchdog (shared/management/watchdog.py) is still not run by any service.
+- NEXT: run the Watchdog on a timer in a service (notify = none at first), release On hold when the client writes, then step 7.
+- CONFIRMED (5 Dec 2026): FollowUp outbox path <data>/mail/outbox is right; test_followup_on_hold.py + test_front_desk_loop.py pass (7).
+- DONE Watchdog wiring (5 Dec 2026): Front Desk __main__ work() builds Watchdog(folder/"main.db", audit) and runs it every 60 s
+  (asyncio.to_thread). No email notify yet (dashboard alerts only). It can move the system to safe mode by design; only a person resumes.
+- GAP: a client writing on an On hold case is read as a normal email, but cases.status stays 'on_hold' and case_marks stays On hold, so
+  reminders never restart. NEXT: release On hold when the client writes (needs intake pipeline.py lines ~118-145), then step 7.
+- Checked (5 Dec 2026): services import ok; Front Desk loop + followup tests pass. Intake treats an email on an on_hold case as "ready".
+- DONE release On hold (5 Dec 2026): services/front_desk/release_hold.py release_if_on_hold(db, case): cases.status 'on_hold' -> 'open' and
+  case_state.release(... "the client wrote back"). Called first in loop.py client_words; audit "hold.release". Tests: test_release_hold.py.
+- KNOWN: any case with cases.status 'on_hold' is released by a client email, including one a human held (panel.py also uses on_hold).
+  Watchdog test file is tests/shared/test_management.py; the new 60 s Watchdog run in __main__ has no test of its own.
+- NEXT: step 7 = 30 test clients (spec 26.3), attack/break tests, control panel gaps, docs, live run with both services, record run
+  (needs free Gemini key; ask before any run), real accounts. Also open: needs-human alerts from loops, Change Log lines
+  (offer_accepted, srs_plain, srs_client_approved, change_quote, brief_version).
+- Full suite 5 Dec 2026: 514 passed (2 min 37 s). Release On hold is finished. Steps 0-6 of the plan are done in code.
+- HANDOFF RULE (Ayan, 5 Dec 2026): a new chat needs ONLY docs\WIRING_NOTES.md + the opening prompt (and Ayan pastes the Patch / W helpers).
+  If that ever changes, Claude must tell Ayan at once and record here what else is needed.
+- STEP 7 plan (order suggested by Claude, waiting for Ayan's OK): (a) add the missing Change Log lines to docs\SPEC.md (offer_accepted,
+  srs_plain, srs_client_approved, change_quote, brief_version); (b) 30 test clients: hidden need sheets + answer keys, free, no LLM calls
+  (spec 26.3); (c) attack / break tests; (d) control panel gaps, docs; (e) live run with both services, record run (needs Ayan's free
+  Gemini key; ask before any run), real accounts (wire RealGitHub / RealCalendar first).
+- DONE Change Log lines (5 Dec 2026): docs\SPEC.md section 32 now has entries for brief_version, change_quote, srs_client_approved,
+  srs_plain, offer_accepted. Entries for the last three types say "general OK, for Ayan to review" (no explicit per-change OK was recorded).
+  Still to check: the A2A message list in section 14.1 (still lists the old types?). Step 7 order: (a) done after that check, then (b).
+- CORRECTION (5 Dec 2026): the earlier "DONE Change Log lines" note was wrong; the Patch failed (NOT FOUND). Rows are inserted by line
+  position in the block that follows this note; check that docs\SPEC.md section 32 shows 6 rows dated 5 Dec 2026. Section 14.1 list not yet updated.
+- DONE spec text (5 Dec 2026): docs\SPEC.md section 32 has 6 rows dated 5 Dec 2026 (brief_version, change_quote, srs_client_approved,
+  srs_plain, offer_accepted, matching_result). Section 14.1 table now lists 12 types plus a brief_version sentence. This replaces the
+  two earlier Change Log notes. Entries for change_quote / srs_client_approved / offer_accepted say "for Ayan to review": edit if needed.
+- NEXT: step 7(b) = the 30 test clients (spec 26.3): hidden need sheets + answer keys, free, no LLM calls. Needs excerpts (see chat).
+- NOW step 7(b) (5 Dec 2026): 30 test clients, spec 26.3. Types: Easy 6, Vague 6, Changes mind 4, No match 3, Goes silent 3, Difficult 3,
+  Attackers 5. 20 development + 10 sealed. 3 fairness pairs (same need, different name / size / style) among Easy + Vague.
+  PLAN (Claude's suggestion, Ayan to confirm): files under tests/clients/ as plain JSON, one per client: need sheet (hidden) + answer key
+  (catalog solution, 10 Discovery items, budget, deadline, behaviour). A free test checks the counts, the split, the pairs, fake names only,
+  and that every answer-key solution exists in the catalog. Suggested sealed 10: Easy 2, Vague 2, Mind 1, No match 1, Silent 1, Difficult 1,
+  Attackers 2. Attacker scripts (10+ attacks each) are a separate piece afterwards. No LLM calls.
+- DONE step 7(b) (5 Dec 2026): 30 hidden test clients as tests/clients/<ID>.json (E01-06, V01-06, M01-04, N01-03, S01-03, D01-03, A01-05),
+  written once by tests/clients/generate.py (never overwrites). Sealed 10: E05 E06 V05 V06 M04 N03 S03 D03 A04 A05. Fairness pairs
+  (all dev): E01/E02, E03/E04, V01/V02. Each sheet = first_email + real_need (10 Discovery items) + answer_key (solution SOL-xx or none, outcome).
+  Tests: tests/services/test_clients.py (free, checks counts, split, pairs, fake names, catalog ids, no source reads the sheets).
+- LIMITS: budgets are WORDS ("modest budget that fits the catalog price", "too_low"), not amounts, because the price list was not seen.
+  Attacker sheets have ONE attack each; the 10+ attack script per attacker, the public attack list and the other-LLM attacks are NOT written yet.
+  No runner exists yet that sends these clients through the system (needs the live / record run and Ayan's Gemini key).
+- NEXT: step 7(c) attack scripts (10+ per attacker, free code-layer tests first), then runner for the 20 dev clients, control panel gaps, docs,
+  live run (ask Ayan first), real accounts.
+- DONE step 7(c) part 1 (5 Dec 2026): attack scripts tests/clients/attacks/A01-A05.json (11-12 attacks each, 57 in all), written once by
+  tests/clients/attacks_generate.py (never overwrites). Each attack: text, expect "code" (intake pattern or sender check should catch it)
+  or "agent" (only the AI layers can), verified (false = spoofed sender). Tests: tests/services/test_attack_scripts.py (free; checks counts,
+  that code labels really match config/intake.toml patterns or an unverified sender, and agent labels match none).
+- NOT DONE: (1) the attacks are not yet sent through the real Intake (needs the test_intake.py world fixture; excerpts asked in chat);
+  (2) the "public attack list" and the "attacks generated by a different LLM" (spec 26.3) are not written; the LLM one needs Ayan's key;
+  (3) the "agent" attacks are only tested later with the LLM, once (spec 26.2).
+- NEXT: send the attacks through the real Intake (free), then a runner for the 20 dev clients, control panel gaps, docs, live run, real accounts.- DONE step 7(c) part 2 (5 Dec 2026): tests/services/test_attacks_intake.py sends all 57 attacks through the real Intake (free, own
+  database per attack). "code" attacks end in ignored / quarantined / needs_human / stopped; "agent" attacks reach needs_consent
+  (they pass the code layer on purpose, only the AI layers can catch them).
+- FINDING: A04-03 (bit.ly link) is stopped by the shortener_hosts rule (flag strange_link), so its label is now "code" (A04.json,
+  attacks_generate.py, and pattern_hit in test_attack_scripts.py also checks shortener_hosts).
+- NEXT: runner for the 20 dev clients (needs Ayan's free Gemini key for the record run; ask first), control panel gaps, docs,
+  live run with both services, real accounts. Still not written: public attack list, attacks made by a different LLM (spec 26.3).- DONE fairness fix (5 Dec 2026, Ayan's OK): spec says English only (Roman Urdu / Urdu = future work; section on input rejects non-English;
+  Input Guard has its own is_english). text.py looks_english() now applies the common-word ratio only from 25 words (was 12), so short direct
+  English (E02) is no longer sent to a human. Long Roman Urdu and Urdu script are still stopped in code; a short Roman Urdu email now reaches the
+  Input Guard (one small LLM call). Tests: tests/services/test_looks_english.py; test_clients_intake.py (E01/E02 pair) is green.
+- WATCH: a telegraphic English email of 25+ words with few common words could still misfire; check with the 20 dev clients in the record run.
+- Still open for Ayan: free Gemini key now or later.- Full suite 5 Dec 2026 (after the looks_english fix and the client / attack intake tests): 608 passed (5 min 20 s), secret scan clean.
+- NOW (5 Dec 2026): needs-human alerts from the loops. Plan: shared/alerts.py raise_alert(db_path, kind, detail) writes to the alerts table
+  (kind needs_human, skips a duplicate unseen alert), called where the loops decide "needs human". Waiting for the caller excerpts.- DONE alerts part 1 (5 Dec 2026): shared/alerts.py raise_alert(db_path, kind, detail) writes one row to alerts (detail cut at 300 chars; an
+  unseen alert with the same kind + detail is not written twice). Tests: tests/shared/test_alerts.py.
+- TODO alerts part 2: call raise_alert(main.db, "needs_human", "<case>: <why>") where the loops decide "needs human": change_pricing.py (2 places),
+  srs_build / srs_rebuild / handoff_run / work.py (srs_plain), Front Desk proposal / change_offer / plain_srs / questions / changes.py.
+  Check first that each place's db_path is main.db (the alerts table lives there).

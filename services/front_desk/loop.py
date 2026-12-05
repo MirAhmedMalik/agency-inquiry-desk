@@ -29,6 +29,7 @@ from shared.auth.approvals import Approvals
 from shared.auth.staff import StaffAuth
 from shared.database import connect
 from shared.llm.factory import build_layer
+from services.front_desk import demo_reopen, rebrief, release_hold
 
 SCHEMA = "CREATE TABLE IF NOT EXISTS briefs (case_id TEXT PRIMARY KEY, at TEXT NOT NULL)"
 SendBrief = Callable[[str, dict], Awaitable[str]]
@@ -100,6 +101,8 @@ class FrontDesk:
     def client_words(self, outcome) -> str:
         """A ready email is an approval code, a "yes, that is right", or more answers."""
         case, words = outcome.case_id, outcome.new_words
+        if release_hold.release_if_on_hold(self.intake.db_path, case):
+            self.audit.append("front_desk", "hold.release", "client wrote back", case_id=case)
         code = self.client.confirm(outcome, words)
         if code is not None:
             return f"code: {code}"
@@ -110,6 +113,8 @@ class FrontDesk:
             return "summary confirmed"
         if self.questions.take_answer(case, words):
             return "question answered"
+        if demo_reopen.reopen_if_demo(self.intake.db_path, self.coordinator.cases, self.client, case):
+            self.audit.append("front_desk", "demo.reopen", "one extra round", case_id=case)
         return self.discover(case)
 
     def discover(self, case: str) -> str:
@@ -145,16 +150,20 @@ class FrontDesk:
 
     async def send_briefs(self) -> list[tuple[str, str]]:
         done = []
-        for case in self.pending_briefs():
+        todo = [(c, 1) for c in self.pending_briefs()] + [
+            (c, 2) for c in rebrief.pending(self.intake.db_path)]
+        for case, version in todo:
             body = self.brief(case)
             if body is None:
                 done.append((case, "no facts: a human must check"))
                 continue
-            result = await self.send_brief(case, body)
+            result = await self.send_brief(case, {**body, "brief_version": version})
             if result in ("accepted", "duplicate"):
-                with connect(self.intake.db_path) as db:
-                    db.execute("INSERT OR IGNORE INTO briefs VALUES (?, ?)",
-                               (case, self.queue.clock.now().isoformat()))
+                at = self.queue.clock.now().isoformat()
+                if version == 1:
+                    with connect(self.intake.db_path) as db:
+                        db.execute("INSERT OR IGNORE INTO briefs VALUES (?, ?)", (case, at))
+                rebrief.note_sent(self.intake.db_path, case, version, at)
             self.audit.append("front_desk", "a2a.new_case_brief", result, case_id=case)
             done.append((case, f"brief {result}"))
         return done

@@ -70,7 +70,8 @@ ITEM = (r"R[0-9]{1,2}\|(must|nice)\|(covered|configurable|gap|not_possible)\|[A-
 FLAG = r"[^|\n]{1,40}\|[^|\n]{0,250}\|[^|\n]{0,40}|none"
 REVIEW = r"(block|review)\|[^|\n]{0,280}|none"
 TYPES = {
-    "new_case_brief": _type(FRONT, BACK, summary=Text(2000), needs=TextList(20, 300)),
+    "new_case_brief": _type(FRONT, BACK, summary=Text(2000), needs=TextList(20, 300),
+                            brief_version=Number(1, 999)),
     "matching_result": _type(BACK, FRONT, solution=Text(6, r"SOL-[0-9]{2}|none"),
                              items=TextList(40, 600, ITEM), flags=TextList(20, 340, FLAG),
                              reviews=TextList(10, 300, REVIEW)),

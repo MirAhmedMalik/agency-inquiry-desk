@@ -136,4 +136,4 @@ def looks_english(text: str) -> bool:
     words = re.findall(r"[a-z']+", text.lower())
     common = {"the", "a", "an", "i", "we", "my", "our", "to", "and", "of", "for", "is", "are",
               "in", "it", "you", "can", "want", "need", "have", "with", "on", "me", "please", "hello"}
-    return len(words) < 12 or sum(w in common for w in words) / len(words) >= 0.12
+    return len(words) < 25 or sum(w in common for w in words) / len(words) >= 0.12

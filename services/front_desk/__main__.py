@@ -58,9 +58,25 @@ async def work(private_key, folder, audit) -> None:
     holder["proposal"] = ProposalDesk(desk, Catalog(), folder)
     seconds = _load("front_desk.toml")["loop"]["seconds"]
     control = Control(folder / "main.db")
+    approver = None
+    from services.front_desk.followup import FollowUp
+    followup = FollowUp(desk.intake, folder / "mail" / "outbox")
+    import time as _time
+    from shared.management.watchdog import Watchdog
+    watchdog, watchdog_last = Watchdog(folder / "main.db", audit), 0.0
+    from shared.settings import load_settings
+    if load_settings().app_env == "test":  # scripted test approver: test mode only (spec 26.2)
+        from shared.scripted_approver import ScriptedApprover
+        approver = ScriptedApprover.open("test", folder, desk.queue.approvals.auth, desk.queue)
     while True:
         try:
+            if approver is not None:
+                await asyncio.to_thread(approver.run_once)
             await desk.tick()
+            await asyncio.to_thread(followup.run)  # reminders day 3 / 7, On hold after day 14
+            if _time.monotonic() - watchdog_last >= 60:  # cost, errors, attacks, stuck cases, silent agents
+                watchdog_last = _time.monotonic()
+                await asyncio.to_thread(watchdog.run)
             await retry_new(folder / f"{FRONT}.db", make_handler(holder), control, audit,
                             types=RETRY)
         except Exception as error:  # the loop never dies; the Watchdog counts these
