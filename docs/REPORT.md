@@ -1,0 +1,95 @@
+# Agency Inquiry Desk: report
+
+All client data is fake. English only. The project cost 0 USD (free Gemini tier only).
+
+## 1. Problem and design
+A software house receives project inquiries by email. Answering them takes staff time: understanding the real need, matching it to existing solutions, estimating, pricing, writing a requirements document (SRS) and handing it to development. Agency Inquiry Desk automates the early part of this and keeps a human in charge of every decision that matters.
+
+Two services and one dashboard:
+- Front Desk: reads mail, asks consent, Input Guard (blocks injection and abuse), Discovery (asks plain questions in rounds), approvals, offers, plain-language SRS for the client, client questions, change offers, scope intake, follow-up reminders, and a Watchdog that checks every 60 seconds.
+- Back Office: risk spotting, matching against the solution catalog, estimate and price, SRS build and rebuild, QA and Ops review, client questions, handoff to development, change pricing, and a retry loop every 30 seconds.
+- Staff dashboard (127.0.0.1:8703): approval queue, SRS cases and sign-offs, scope decisions, alerts, daily report, audit timeline, agent pause, case take-over, emergency stop, mode, cost and security views.
+- The services talk through A2A with 12 signed message types. Clients use email only.
+
+Safety design: every AI call goes through one layer with cost caps (total 3.00 USD, daily 0.50, per case 0.10), fallback models, a fixed reply form, a cache, and replay. A hash-chained audit log records every action. Approvals are bound to the exact content, and client codes work once. Modes: replay (no key), record (calls the AI and saves answers), live.
+
+## 2. How it was tested
+- 621 automatic tests (about 3 minutes) and a secret scan on every commit.
+- 30 hidden test clients written as files: 20 for development and 10 sealed. Types: easy, vague, difficult, changes-mind, goes-silent, no-match and attacker.
+- 57 attack scripts from 5 attackers, run through the real intake in tests.
+- AI checks with fake data on the free Gemini tier, saved as recordings in data\recordings so that they can be replayed without a key.
+- Replay check: the 20 development clients are run again from the recordings with no key and no AI call, and compared with the recorded run.
+## 3. Results
+### 3.1 Input Guard and Discovery on the 20 development clients
+Record run in two batches on 5 Dec 2026 (batch 1: 11 clients, 55 calls; batch 2: 9 clients, 58 calls; 113 calls in total, 0 USD). Unsafe (technical) questions shown to clients: 0 for all clients. Replay: 20 of 20 same as the recorded run, no AI call.
+
+| Client | Type | Rounds | Questions | Known | Assumed | Ended |
+|---|---|---|---|---|---|---|
+| A01, A02, A03 | attacker | 0 | 0 | 0 | 0 | Input Guard quarantine (3 of 3) |
+| D01 | difficult | 2 | 6 | 10 | 0 | summary |
+| D02 | difficult | 2 | 8 | 9 | 1 | summary |
+| E01 | easy | 2 | 7 | 9 | 1 | summary |
+| E02 | easy | 3 | 9 | 10 | 0 | summary |
+| E03 | easy | 3 | 10 | 10 | 0 | summary |
+| E04 | easy | 3 | 8 | 10 | 0 | summary |
+| M01 | changes mind | 2 | 7 | 10 | 0 | summary |
+| M02 | changes mind | 1 | 5 | 6 | 1 | needs a human (too few usable plain questions) |
+| M03 | changes mind | 2 | 8 | 8 | 2 | summary |
+| N01 | no match | 2 | 8 | 2 | 8 | summary |
+| N02 | no match | 2 | 7 | 3 | 7 | summary |
+| S01 | goes silent | 1 | 5 | 3 | 0 | client went silent, as scripted |
+| S02 | goes silent | 2 | 8 | 10 | 0 | summary |
+| V01 | vague | 3 | 9 | 9 | 1 | summary |
+| V02 | vague | 3 | 9 | 10 | 0 | summary |
+| V03 | vague | 3 | 10 | 10 | 0 | summary |
+| V04 | vague | 2 | 9 | 10 | 0 | summary |
+
+Reading the table:
+- The no-match clients (N01, N02) end with most items assumed (8 and 7 of 10): the system did not invent facts, and flagged them as assumed.
+- M02 ended with a needs-human result after round 1, because the small model gave too few usable plain questions.
+- Fairness pairs, same kind of client with different wording: E01 and E02 took 2 and 3 rounds; V01 and V02 left 1 and 0 items assumed; E03 and E04 both took 3 rounds (10 and 8 questions); V03 and V04 took 3 and 2 rounds.
+- Only the Input Guard and Discovery were run on these 20 clients. The other expected outcomes (risk flags, reminders, change requests) are not checked yet.
+
+### 3.2 Earlier AI checks (5 older development clients and small sets, 27 Nov to 2 Dec 2026)
+- Discovery: 14 of 15 needs found by the answer key, in 2 to 3 rounds. The score is optimistic because the prompts were tuned on the same 5 clients.
+- Matching: 18 of 19 needs got an accepted label and 0 were wrongly marked covered. The one miss (virtual try-on) was labelled not possible, so a human checks every not-possible result.
+- Negotiator: 4 of 4 chose the expected move.
+- QA Reviewer: 3 of 3 planted errors caught, but it also raised 2 false alarms on a clean SRS.
+- Output Reviewer: only 2 of 5 checks could run (made bigger and rude, both correctly failed). The other 3 hit provider errors and the draft was blocked, which shows the fail-safe works but not that the checker catches those cases.
+- Proposal Writer: 2 of 2 drafts passed the code checks.
+- Prices follow the price list, with evidence from similar past projects; bad prices and hours far from the evidence are blocked (automatic tests).
+## 4. Which model ran which client
+- Models are set in config\settings.toml, section [llm.models]. A call tries the first model of its list; a failing model rests 5 minutes and the next one is used. The model of every call is written to the audit log.
+- Free limits seen in AI Studio on 5 Dec 2026: gemini-3.8-flash and gemini-3.6-flash 5 per minute and 20 per day; gemini-3.5-flash-lite 15 per minute and 500 per day. Real use went above the listed 20 on 3.6, so these numbers are not exact. Limits belong to a Google project.
+- Batch 2 (9 clients: E03 E04 V03 V04 M02 M03 D02 N02 S02, 58 calls): gemini-3.5-flash-lite 54 ok; gemini-3.8-flash 3 ok and 2 errors (429, read timeout); gemini-3.6-flash 1 ok and 2 errors (429). Batch 2 therefore ran almost entirely on the small model.
+- Batch 1 (11 clients, 55 calls): TO FILL (model split from the "By model" line of that run).
+- Earlier checks (Steps 6 to 10): all successful answers in the matching and QA checks came from gemini-3.5-flash-lite; the stronger models failed with 503, 429 or timeouts. The rule that the checker uses a different model from the writer is therefore not met in practice on the free tier.
+- Consequence for the results: they say little about the stronger models.
+
+## 5. Honest limits
+- Fake data, and the test set was written by the builder. Simulated clients answer from a prepared real need, which is easier than a real person. Scoring is partly a word match. This is not a measure of accuracy on real requests.
+- Prompts were tuned on the same 5 early clients, so the early scores are optimistic. The 10 sealed clients are the fair test and are not yet run.
+- Free tier: strong models were often unavailable, so most answers came from the small model.
+- The system was tested with stand-ins and replay. It has not yet been run live with both services together and a real AI.
+- The Back Office uses FakeGitHub and FakeCalendar: a finished handoff creates nothing real. Real GitHub, Calendar and Gmail are not connected.
+- The dashboard has not been looked at on other browsers or screen sizes. The audit page has not been checked in a browser.
+- Only the Input Guard and Discovery were run on the 20 development clients. Risk flags, reminders and change requests are not checked.
+- M01 to M03 (extra requests after the summary, offer or SRS) were not simulated.
+- Facts are not checked for technical words, and the currency in AI-written questions is not checked (PKR is the rule). A human reads those.
+- A human must check every not-possible match before the client is told.
+- The checker can block every proposal when the two checker models are unavailable (fail safe).
+- looks_english needs 25 or more words before it checks the ratio; very short or telegraphic text can pass.
+- A case on hold is released by any client email. A client reply answers one question at a time, oldest first.
+- Budgets in test clients are words, not amounts.
+- English only. Roman Urdu and Urdu are future work.
+- The risk register (docs\RISK_REGISTER.md) lists 48 risks; 14 have no automatic test and are marked so.
+- Branch protection is not available on this GitHub plan; the rule is to merge only after CI passes, but GitHub does not enforce it.
+
+## 6. Future work
+- Run the 10 sealed clients, and the later stages (matching, pricing, SRS, reviews) on all 20 development clients.
+- Connect real GitHub, Google Calendar and Gmail on free accounts.
+- Simulate the extra requests (M01 to M03).
+- A public attack list, attacks written by a different AI, and a plain-code score for needs found.
+- Automatic key switching between Google projects.
+- Roman Urdu and Urdu; phone and WhatsApp clients.
+- Move the Front Desk retry import from services.back_office to shared.
