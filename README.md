@@ -49,6 +49,14 @@ To delete the local dev data and start fresh (it asks you to confirm):
 .\.venv\Scripts\python.exe scripts\reset.py
 ```
 
+## What the running system does
+
+`scripts\run.ps1` starts the Front Desk and the Back Office services. The Front Desk reads client emails from `var\<env>\mail\inbox` (files, no real
+Gmail yet) and writes its replies to `var\<env>\mail\outbox`. Nothing is sent to a client without a human approval in the control panel.
+In the control panel: the home page shows Alerts (anything that needs a human) and the approval queue; `/srs` lists SRS cases; `/scope` shows
+client change requests. Only when `APP_ENV` is `test`, a scripted approver approves items automatically; it does not exist in live mode.
+The whole flow has been tested with stand-ins and recordings, and has not yet been run live with both services.
+
 ## Troubleshooting
 
 - **`python` is not recognized:** install Python and tick "Add Python to PATH", then open a new terminal.

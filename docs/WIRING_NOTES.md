@@ -445,4 +445,7 @@ Test one file: .\.venv\Scripts\python.exe -m pytest -q --tb=short <file>. Full: 
   approval's action name is "approve_handoff" (from these notes; not seen in code). Tests: test_srs_extras.py, test_handoff_rejected.py.
   "needs human" SRS rebuilds already show in the Alerts table. Not tried in a browser.
 - NEXT: docs (README / HANDOFF / STEP_LOG / PROGRESS_HANDOFF vs these notes; WIRING_NOTES is 49 KB: suggest a shorter version, only with Ayan's OK),
-  then Gemini key + record run (ask first), live run, real accounts.
+  then Gemini key + record run (ask first), live run, real accounts.- DONE docs (5 Dec 2026): STEP_LOG.md has a Step 14 progress paragraph; PROGRESS_HANDOFF.md has an update note at the top (sections 4, 8A, 10 still
+  old); README.md has a "What the running system does" section; NEW docs\CURRENT_STATE.md (about 5 KB).
+- HANDOFF RULE CHANGED (Ayan said "you decide", 5 Dec 2026): a new chat needs ONLY docs\CURRENT_STATE.md + the opening prompt (Ayan pastes the
+  Patch / W helpers). WIRING_NOTES.md is the history. Keep CURRENT_STATE.md up to date at the end of each piece or session.

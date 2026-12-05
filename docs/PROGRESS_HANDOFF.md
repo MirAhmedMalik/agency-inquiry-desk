@@ -1,5 +1,9 @@
 # Progress handoff (written 4 Dec 2026, end of step 13, step 14 just started)
 
+> UPDATE 5 Dec 2026: read docs/CURRENT_STATE.md first. Since this file was written: the wiring (8A item 1), the 30 test clients (item 2),
+> the free attack tests (item 3), the Watchdog / reminder timers (item 5) and part of the control-panel gaps (item 4) are DONE. Sections 4, 8A and 10
+> below are out of date; the services no longer use the fake agent. The project now lives on D:\agency-inquiry-desk.
+
 Purpose: anyone (a new Claude Code session, or a teammate) can read this one file and know exactly what is done, how it works, what is left, and what to do next. For the detailed log read `docs/STEP_LOG.md`; for every limit read `docs/REPORT_NOTES.md`; the design is `docs/SPEC.md` (single source of truth); the original build instructions are `docs/HANDOFF.md`.
 
 ---
