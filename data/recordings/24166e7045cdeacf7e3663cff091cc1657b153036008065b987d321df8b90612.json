@@ -1,0 +1,5 @@
+{
+  "agent": "discovery",
+  "prompt": "discovery",
+  "reply": "{\n  \"facts\": [\n    {\n      \"item\": \"connections\",\n      \"status\": \"known\",\n      \"value\": \"No external connections needed; customers will pay in cash rather than through online payment gateways.\",\n      \"contradicts\": false\n    }\n  ],\n  \"questions\": [],\n  \"summary\": \"The client runs a food business with five branches and wants a food ordering platform for pickup, delivery, and kitchen order tracking across all locations. Users will be customers and kitchen staff, using smartphones. Must-haves include a menu with photos and prices, ordering for pickup and delivery, and a live kitchen display screen, with an item sold-out button as a nice-to-have. The design should resemble popular food delivery apps. No external digital payment connections are needed, as customers will pay cash. Sensitive data includes customer phone numbers and delivery addresses. The client has a modest budget fitting standard catalog pricing and needs the project ready in about two months.\"\n}"
+}

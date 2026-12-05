@@ -155,6 +155,12 @@ def main() -> None:
             print("No AI provider is available (free limit?). Stopped. Run again later to resume.")
             break
     reasons = [r for r in audit.read(viewer="check") if r["result"] == "provider error"]
+    served = [r for r in audit.read(viewer="check") if r["action"] == "llm.call"]
+    tally = {}
+    for r in served:
+        key = f"{json.loads(r['versions'])['model']} {r['result']}"
+        tally[key] = tally.get(key, 0) + 1
+    print(f"By model: {tally}")
     print(f"AI calls this run: {guard.calls + strong.calls}. Provider errors: {len(reasons)}",
           sorted({r["versions"] + " " + r["details"] for r in reasons}))
 

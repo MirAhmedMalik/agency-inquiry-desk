@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\"summary\": \"The client provided details for a restaurant software project in response to follow-up questions. Users will include customers and kitchen staff. Core features requested right away are a menu with photos and prices, pick-up and delivery ordering, and a kitchen display for new orders, with a sold-out button as a secondary feature. No payment processing is needed at this time, and the target timeline is in about two months.\", \"is_inquiry\": true, \"is_english\": true, \"suspicious\": false, \"reason\": \"none\"}"
+}

@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client provided answers to project inquiry questions: the app will be used by customers and the owner; required features include products with photos and prices, a basket, cash on delivery, and a new orders list; the shop sells clothing; and the desired completion timeline is about two months.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

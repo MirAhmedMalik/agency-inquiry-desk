@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\"summary\": \"The client provided answers to project scope questions for a school system: they have a modest catalog-based budget, require completion before the next school year, and note that the application will store sensitive data such as children's records and fees.\", \"is_inquiry\": true, \"is_english\": true, \"suspicious\": false, \"reason\": \"none\"}"
+}
