@@ -69,6 +69,7 @@ how the whole system works, and what the output is at each step and at the end. 
   NOT yet looked at in the browser: /audit (approver may be refused; check with a staff user that has read_audit).
 - DONE step 2 (replay check): scripts\run_dev_clients_replay.py, no key, no AI call. 20 of 20 dev clients same as the recorded run. Result: docs\results\dev_clients_replay.json.
 - DONE step 3 except slides: docs\RUNBOOK.md (one "TO CHECK" line left: what scripts\run.ps1 starts, ports of Front Desk and Back Office), docs\RISK_REGISTER.md (48 risks, 13 with no proving test), docs\REPORT.md (6 sections; update sections 3, 4, 5 after the live run).
+- DONE: scripts\run.ps1 (both services, ports 8701 / 8702) gives accepted / duplicate / rejected in replay mode; the old brief lacked brief_version (fixed). Docs also added: RUNBOOK.md, RISK_REGISTER.md, REPORT.md, REHEARSAL.md.
 - NEXT (order decided 5 Dec): step 4 rehearsal script, then step 5 live run (needs "go"), then LAST on Mon 7 Dec: slides (.pptx, about 10, built after the live run), dashboard screenshots, step 6 final tests, push, package.
 - Older notes below (about 18:45):
 - Pushed: demo page (c79b9a3), demo dashboard (d5897e5), dashboard restyle + record run batch 2 + demo page rebuilt (last commit). 621 tests green.
