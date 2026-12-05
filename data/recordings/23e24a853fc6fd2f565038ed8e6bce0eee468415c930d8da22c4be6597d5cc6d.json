@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client answered questions regarding a new guest house system. The primary users will be guests and the owner. The essential initial features include displaying rooms with photos, date-based booking, and checking room availability. The main goal is to allow guests to view rooms and submit booking requests by date. Most guests are expected to view the guest house website on their phones.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

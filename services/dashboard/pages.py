@@ -2,17 +2,47 @@
 
 from html import escape as e
 
-STYLE = """body{font-family:system-ui,sans-serif;max-width:1000px;margin:1rem auto;padding:0 1rem;color:#222}
-table{border-collapse:collapse;width:100%;margin:.4rem 0}td,th{border:1px solid #ccc;padding:.3rem .5rem;text-align:left}
-.ok{background:#d4f4dd;padding:.6rem}.bad{background:#fbd5d5;padding:.6rem}.warn{background:#fff3c4;padding:.4rem}
-button{padding:.3rem .8rem}.stop{background:#c00;color:#fff;font-weight:bold}form.inline{display:inline}
-pre{background:#f4f4f4;padding:.5rem;white-space:pre-wrap}h2{margin-top:1.6rem}"""
+STYLE = """:root{--bg:#f4f6fb;--card:#fff;--ink:#1c2230;--muted:#5b6475;--line:#e3e6ee;--brand:#2563eb;--good:#15803d;--bad:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{background:linear-gradient(90deg,#1e3a8a,#4f46e5);color:#fff;padding:.75rem 1.4rem;display:flex;gap:1.3rem;align-items:center;flex-wrap:wrap}
+.top b{font-size:1.05rem;margin-right:auto}
+.top a{color:#e0e7ff;text-decoration:none;font-weight:600}.top a:hover{color:#fff;text-decoration:underline}
+main{max-width:1100px;margin:1.3rem auto 3rem;padding:0 1rem}
+h1{font-size:1.8rem;margin:.3rem 0 1rem}
+h2{font-size:.95rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:1.9rem 0 .6rem}
+a{color:var(--brand)}
+table{border-collapse:separate;border-spacing:0;width:100%;margin:.4rem 0;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(20,30,60,.07)}
+th{background:#eef2fb;color:var(--muted);font-weight:600;font-size:.85rem}
+td,th{padding:.6rem .8rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}tr:hover td{background:#f8faff}
+.ok,.bad{border-radius:12px;padding:1rem 1.2rem;font-weight:700;font-size:1.1rem;margin:.6rem 0}
+.ok{background:#dcfce7;color:#14532d;border-left:7px solid var(--good)}
+.bad{background:#fee2e2;color:#7f1d1d;border-left:7px solid var(--bad)}
+.warn{background:#fef9c3;color:#713f12;border-radius:10px;padding:.65rem 1rem;border-left:7px solid #eab308}
+button{font:inherit;font-weight:600;padding:.38rem .95rem;border-radius:8px;border:1px solid #c7cede;background:#fff;color:var(--ink);cursor:pointer;transition:all .15s}
+button:hover{border-color:var(--brand);color:var(--brand);box-shadow:0 2px 8px rgba(37,99,235,.15)}
+.stop{background:var(--bad);border-color:var(--bad);color:#fff}.stop:hover{color:#fff;filter:brightness(1.1)}
+input{font:inherit;padding:.38rem .65rem;border:1px solid #c7cede;border-radius:8px;margin:0 .3rem .3rem 0;background:#fff}
+input:focus{outline:2px solid #93b4f5;border-color:var(--brand)}
+form.inline{display:inline-flex;align-items:center;gap:.3rem;flex-wrap:wrap;margin:.15rem .3rem .15rem 0}
+pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.1rem 1.3rem;white-space:pre-wrap;font:13px/1.6 ui-monospace,Consolas,monospace;box-shadow:0 2px 12px rgba(20,30,60,.06)}
+ul{background:var(--card);border-radius:12px;padding:.8rem 1rem .8rem 2.2rem;box-shadow:0 2px 12px rgba(20,30,60,.06)}
+li{margin:.25rem 0}
+.card{background:var(--card);border-radius:16px;padding:1.6rem 1.8rem;max-width:440px;box-shadow:0 8px 30px rgba(20,30,60,.12)}
+.card input{display:block;width:100%;margin-top:.3rem}.card button{width:100%;padding:.6rem;background:var(--brand);color:#fff;border-color:var(--brand)}"""
+
+NAV = ('<a href="/">Home</a><a href="/srs">SRS cases</a><a href="/scope">Scope requests</a>'
+       '<a href="/report">Daily report</a>')
 
 
-def page(title: str, body: str, message: str = "") -> str:
+def page(title: str, body: str, message: str = "", nav: bool = True) -> str:
     note = f'<p class="warn">{e(message)}</p>' if message else ""
-    return (f"<!doctype html><html><head><meta charset=utf-8><title>{e(title)}</title>"
-            f"<style>{STYLE}</style></head><body><h1>{e(title)}</h1>{note}{body}</body></html>")
+    inner = body if nav else f"<div class=card>{body}</div>"
+    return (f"<!doctype html><html><head><meta charset=utf-8>"
+            f"<meta name=viewport content='width=device-width, initial-scale=1'><title>{e(title)}</title>"
+            f"<style>{STYLE}</style></head><body><div class=top><b>🛎️ Agency Inquiry Desk · Staff</b>"
+            f"{NAV if nav else ''}</div><main><h1>{e(title)}</h1>{note}{inner}</main></body></html>")
 
 
 def login_page(message: str = "") -> str:
@@ -20,7 +50,7 @@ def login_page(message: str = "") -> str:
 <p>Name <input name=username autocomplete=username></p>
 <p>Password <input name=password type=password autocomplete=current-password></p>
 <p>Code from your phone <input name=code inputmode=numeric autocomplete=one-time-code></p>
-<button>Log in</button></form>""", message)
+<button>Log in</button></form>""", message, nav=False)
 
 
 def form(action: str, csrf: str, fields: str, label: str, css: str = "") -> str:

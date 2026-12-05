@@ -1,0 +1,5 @@
+{
+  "agent": "discovery",
+  "prompt": "discovery",
+  "reply": "{\n  \"facts\": [\n    {\n      \"item\": \"goal\",\n      \"status\": \"known\",\n      \"value\": \"Let patients book appointments with doctors easily\",\n      \"contradicts\": false\n    },\n    {\n      \"item\": \"examples\",\n      \"status\": \"known\",\n      \"value\": \"No specific favorite websites or apps to copy\",\n      \"contradicts\": false\n    }\n  ],\n  \"questions\": [],\n  \"summary\": \"Fake Noor Clinic is a clinic where patients book appointments with doctors and receive reminders. Patients, doctors, and reception staff use the system on both phone and computer to manage bookings and daily patient lists. The main goal is to let patients book appointments easily. The project has a modest budget, a deadline in about two months, requires keeping patient visit history safe, and needs no external connections or specific example apps.\"\n}"
+}

@@ -1,7 +1,7 @@
 # Current state (read this first in a new Claude chat; it replaces WIRING_NOTES.md for handoff)
 
-Last updated: Sat 5 Dec 2026, evening (Ayan with Claude, free chat, no Claude Code). Full history: docs\WIRING_NOTES.md (49 KB, read only if asked).
-Branch step-14-final-testing, last pushed code commit 4f9e3da (record run batch 1). 621 tests pass (scripts\test.ps1, about 3 min).
+Last updated: Sat 5 Dec 2026, about 18:45 (Ayan with Claude, free chat, no Claude Code). Full history: docs\WIRING_NOTES.md (49 KB, read only if asked).
+Branch step-14-final-testing, last pushed: dashboard restyle + record run batch 2 (see git log -3). 621 tests pass (scripts\test.ps1, about 3 min).
 
 ## DEADLINE
 Everything is due TUESDAY 8 Dec 2026: code, report, demo, slides, all of it. There is also a proper front end to show the professor:
@@ -46,14 +46,13 @@ how the whole system works, and what the output is at each step and at the end. 
 ## Record run status (Input Guard + Discovery on the 20 dev clients)
 - Runner: scripts\run_dev_clients_check.py. No --yes = dry run. Client ids as arguments pick clients. Finished clients are skipped (resume works).
   Results: docs\results\dev_clients_discovery.json. Prints a "By model" line. Answers come from each client's real_need; no real_need = "I do not know yet".
-- Done and pushed (11 of 20): A01 A02 A03 D01 E01 E02 M01 N01 S01 V01 V02. 55 AI calls, 0 USD, 130 recordings, all unsafe_questions 0.
-  Watch: fairness pairs E01/E02 (2 vs 3 rounds) and V01/V02 (1 item assumed vs 0).
-- Left (9): E03 E04 V03 V04 M02 M03 D02 N02 S02.
-  DECISION: with the Tuesday deadline do NOT wait for the daily reset. Run all 9 in one go when Ayan says "go":
-  .\.venv\Scripts\python.exe scripts\run_dev_clients_check.py E03 E04 V03 V04 M02 M03 D02 N02 S02 --yes   (at most about 70 calls, about 10 minutes, 0 USD)
-  The strong models are probably used up today, so flash-lite will answer many of them. The report must say which clients ran on which model (the By model line).
-  A teammate's key from another Google project would add its own 20 + 20 per day.
-- Open question for Ayan: should the runner also simulate the extra requests of M01-M03 (for example table booking after the summary)? Not written. Ask once more, do not write before yes.
+- Done and pushed (20 of 20): batch 1 (11 clients, 55 calls) and batch 2 on 5 Dec evening (E03 E04 V03 V04 M02 M03 D02 N02 S02, 58 calls).
+  0 USD, all unsafe_questions 0. Batch 2 By model: flash-lite 54 ok; 3.8-flash 3 ok + 2 errors (429, ReadTimeout); 3.6-flash 1 ok + 2 errors (429).
+  The report must say batch 2 ran almost all on flash-lite.
+  Watch: M02 ended needs_human after round 1 (too few usable plain questions, flash-lite). N02 (no_match) 7 of 10 items assumed.
+  D02 1 assumed, M03 2 assumed. Fairness pairs: E01/E02 2 vs 3 rounds; V01/V02 1 vs 0 assumed; E03/E04 3 vs 3 rounds (10 vs 8 questions);
+  V03/V04 3 vs 2 rounds. Only Input Guard + Discovery were run: the "expected" lines about risk flags, reminders, change requests are NOT yet checked.
+- M01-M03 extra requests (change after summary / offer / SRS): decided NOT to simulate before Tuesday. Report lists it as future work.
 
 ## Known gaps / warnings
 - Back Office __main__ uses FakeGitHub / FakeCalendar: a "finished" handoff creates nothing real. Real GitHub / Calendar / Gmail come last (optional before Tuesday).
@@ -64,23 +63,23 @@ how the whole system works, and what the output is at each step and at the end. 
 - Budgets in test clients are words, not amounts. Not written: public attack list, attacks by a different LLM, plain-code "needs found" score.
 - Later stages (matching, pricing, SRS, review agents) are recorded only for the 5 older clients in data\test_clients\dev.toml, not for the 20 dev clients.
 
-## Where we stopped (Sat 5 Dec 2026, evening)
-- Record run batch 1 pushed (4f9e3da). Ayan asked what is left and is working to the Tuesday deadline. Estimated 65-70 percent done.
-- Professor demo plan (needs no LLM, so quota cannot break it): (1) staff dashboard in a browser (Alerts, queue, /srs, /scope);
-  (2) one client journey from the first email to the final output (questions, summary, offer, SRS, handoff) run in REPLAY mode with recordings;
-  (3) a results view of the 20 dev client results (docs\results) and the 618 tests. A small "demo" page may be needed: ask Ayan before writing it.
-- Claude had asked Ayan to run a read-only block and send the output: files in services\dashboard, how services start (uvicorn / port / url_of),
-  the dashboard routes, the rest of scripts\run_demo.py (after line 40), and the scripts folder list. After that: decide if the dashboard can show a full
-  journey as it is, then give a command to start it with fake data and open it in the browser.
+## Where we stopped (Sat 5 Dec 2026, about 18:45)
+- Pushed: demo page (c79b9a3), demo dashboard (d5897e5), dashboard restyle + record run batch 2 + demo page rebuilt (last commit). 621 tests green.
+- Dashboard restyled in services\dashboard\pages.py (STYLE, NAV top bar, login card via page(..., nav=False)). Ayan likes it.
+  Not done yet: short times instead of ISO timestamps, coloured state badges (ready green, waiting amber), check /scope /report /audit pages.
+- Gotcha: a NEW PowerShell window has no Patch / W helpers. Paste them first, or Patch does nothing ("not recognized").
+- Stop old dashboards before starting a new one (port 8703 stays taken), the record run is not touched:
+  Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object { $_.CommandLine -match 'services\.dashboard|demo_dashboard\.py start' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
 
-## Next steps (in order, to the Tuesday deadline)
-1. Send the read-only dashboard / run_demo output (above). Open the dashboard in a browser and fix what looks wrong. Decide the demo flow.
-2. When Ayan says "go": record the 9 remaining dev clients in one run. Commit results. Then a replay check that everything passes without a key.
-3. Build the demo path for the professor (replay-based journey plus results view). Fix small known gaps that show in the demo (Change Log wording, 300-char note).
-4. Write the documents: runbook, risk register, report (which model ran which client, honest limits), slides. Mostly writing, start early, no LLM needed.
-5. Live run with both services, baseline / final / attack runs and release gate (spec 26, 29, 30) only if time and quota allow. Otherwise the report says:
-   tested with recordings and stand-ins, live run listed as future work.
-6. Real accounts (GitHub machine account, Calendar, Gmail) last and optional. Final: tests green, push, package for submission.
+## Next steps (in order, to the Tuesday deadline). Ayan decided: dashboard looks and step 5 are REQUIRED, not optional.
+1. Dashboard polish: short times, state badges, look at every page (/scope, /report, /audit, approval page, login) in the browser.
+2. Replay check: the 20 dev clients pass without a key (LLM_MODE=replay). Rebuild demo page: build_demo.py --tests <count>.
+3. Documents: runbook, risk register, report (which model ran which client, honest limits), slides. Mostly writing, no LLM.
+4. Demo rehearsal script: Journey page (about 5 min), dashboard with live approval of C-2 (about 2 min), Results tab.
+5. REQUIRED: live run with both services (Front Desk + Back Office, real LLM, needs "go"), baseline / final / attack runs and release gate
+   (spec 26, 29, 30); real accounts (GitHub machine account, Google Calendar, Gmail; free, no billing) to replace FakeGitHub / FakeCalendar.
+   Quota: strong models 20 per day per Google project; plan the live run for the time after the daily reset (about 1 pm), use spare keys.
+6. Final: tests green, push, package for submission.
 
 ## PowerShell helpers (paste at the start of every new PowerShell window)
 function Patch($f, $old, $new) {

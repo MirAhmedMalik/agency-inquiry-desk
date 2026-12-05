@@ -1,0 +1,5 @@
+{
+  "agent": "discovery",
+  "prompt": "discovery",
+  "reply": "{\n  \"facts\": [\n    {\n      \"item\": \"sensitive\",\n      \"status\": \"known\",\n      \"value\": \"Patient visit history\",\n      \"contradicts\": false\n    }\n  ],\n  \"questions\": [],\n  \"summary\": \"This is a dental clinic project with online appointment booking and automated reminders for patients, doctors, and reception staff. Must-have features include booking by doctor and time, visit reminders, and a daily patient list. It will be used on both phones and computers. The client has no favorite app examples, has a modest budget, needs it in about two months, and requires no external connections. It handles sensitive patient visit history.\"\n}"
+}

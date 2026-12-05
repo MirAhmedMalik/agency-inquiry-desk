@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client responded to project questionnaire items, indicating they do not have any reference apps or websites they like, do not require the app to connect to online payments or SMS text messages, and will be storing patient visit history as sensitive patient health details.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}
