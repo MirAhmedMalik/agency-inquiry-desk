@@ -9,12 +9,20 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Awaitable, Callable
 
+from services.front_desk.accepted import send_accepted, send_srs_approved
+from services.front_desk.change_offer import ChangeStore, act_on_changes
+from services.front_desk.changes import send_changes
 from services.front_desk.actions import act_on_ready
+from services.front_desk.back_items import send_back_items
 from services.front_desk.client_approval import ClientApprovals
 from services.front_desk.coordinator import Coordinator
 from services.front_desk.discovery_case import CaseFile
 from services.front_desk.intake import intake_config
 from services.front_desk.intake.pipeline import Intake
+from services.front_desk.offers import OfferStore, act_on_offers
+from services.front_desk.plain_srs import act_on_plain
+from services.front_desk import scope_intake
+from services.front_desk.questions import Questions
 from shared.approval_queue import ApprovalQueue
 from shared.auth.agents import AgentAuth
 from shared.auth.approvals import Approvals
@@ -35,10 +43,16 @@ class FrontDesk:
     inbox: Path
     outbox: Path
     send_brief: SendBrief | None = None
+    send_approval: SendBrief | None = None
+    send_accepted: SendBrief | None = None
+    send_srs_ok: SendBrief | None = None
+    send_answer: SendBrief | None = None
+    send_change: SendBrief | None = None
     retry: set = field(default_factory=set)  # cases whose Discovery round failed
 
     def __post_init__(self):
         self.audit = self.queue.audit
+        self.questions = Questions(self)
         self.inbox.mkdir(parents=True, exist_ok=True)
         with connect(self.intake.db_path) as db:
             db.execute(SCHEMA)
@@ -48,6 +62,16 @@ class FrontDesk:
         done = await asyncio.to_thread(self.work)  # AI calls must not block the server
         if self.send_brief is not None:
             done += await self.send_briefs()
+        if self.send_approval is not None:
+            done += await send_back_items(self.queue, self.send_approval)
+        if self.send_accepted is not None:
+            done += await send_accepted(self.client, self.intake.db_path, self.send_accepted)
+        if self.send_srs_ok is not None:
+            done += await send_srs_approved(self.client, self.intake.db_path, self.send_srs_ok)
+        if self.send_answer is not None:
+            done += await self.questions.send_answers(self.send_answer)
+        if self.send_change is not None:
+            done += await send_changes(self.intake.db_path, self.audit, self.send_change)
         return done
 
     def work(self) -> list[tuple[str, str]]:
@@ -55,6 +79,12 @@ class FrontDesk:
         for case in sorted(self.retry):
             done.append((case, self.discover(case)))
         done += [(str(n), r) for n, r in act_on_ready(self.queue, self.intake, self.outbox)]
+        store = OfferStore(self.intake.db_path)
+        done += [(str(n), r) for n, r in act_on_offers(self.client, self.queue, store)]
+        done += [(str(n), r) for n, r in act_on_plain(self.client, self.queue, self.intake,
+                                                      self.outbox)]
+        change_store = ChangeStore(self.intake.db_path)
+        done += [(str(n), r) for n, r in act_on_changes(self.client, self.queue, change_store)]
         return done
 
     def read_mail(self) -> list[tuple[str, str]]:
@@ -73,8 +103,13 @@ class FrontDesk:
         code = self.client.confirm(outcome, words)
         if code is not None:
             return f"code: {code}"
+        scope = scope_intake.handle(self, case, words)
+        if scope is not None:
+            return scope
         if self.coordinator.confirm_summary(case, words):
             return "summary confirmed"
+        if self.questions.take_answer(case, words):
+            return "question answered"
         return self.discover(case)
 
     def discover(self, case: str) -> str:
@@ -125,7 +160,12 @@ class FrontDesk:
         return done
 
 
-def build_front_desk(folder: Path, audit, send_brief: SendBrief | None = None) -> FrontDesk:
+def build_front_desk(folder: Path, audit, send_brief: SendBrief | None = None,
+                     send_approval: SendBrief | None = None,
+                     send_accepted: SendBrief | None = None,
+                     send_srs_ok: SendBrief | None = None,
+                     send_answer: SendBrief | None = None,
+                     send_change: SendBrief | None = None) -> FrontDesk:
     main, key = folder / "main.db", folder / "field.key"
     approvals = Approvals(StaffAuth(main, key, audit))
     intake = Intake(main, key, audit, intake_config())
@@ -135,4 +175,5 @@ def build_front_desk(folder: Path, audit, send_brief: SendBrief | None = None) -
                               build_layer(main, audit, "strong"), queue)
     mail = folder / "mail"
     return FrontDesk(intake, coordinator, ClientApprovals(queue, intake, mail / "outbox"), queue,
-                     mail / "inbox", mail / "outbox", send_brief)
+                     mail / "inbox", mail / "outbox", send_brief, send_approval, send_accepted,
+                     send_srs_ok, send_answer, send_change)

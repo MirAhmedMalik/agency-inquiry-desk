@@ -41,7 +41,7 @@ def home(data: dict, csrf: str, who: str, can: set[str], message: str = "") -> s
               if h["ok"] else
               f'<div class=bad>RED: {e("; ".join(h["problems"]))}. Mode: {e(h["mode"])}.</div>')
     out = [status, f"<p>Logged in as {e(who)}. "
-           + form("/logout", csrf, "", "Log out") + ' <a href="/report">Daily report</a> '
+           + form("/logout", csrf, "", "Log out") + ' <a href="/report">Daily report</a> <a href="/srs">SRS cases</a> <a href="/scope">Scope requests</a> '
            + ('<a href="/audit">Audit timeline</a>' if "read_audit" in can else "") + "</p>"]
     if "emergency_stop" in can:
         out.append(form("/stop", csrf, '<input name=reason placeholder="reason" required>',

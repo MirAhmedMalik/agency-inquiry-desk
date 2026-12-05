@@ -12,14 +12,15 @@ from services.front_desk.intake.pipeline import Intake
 from shared.approval_queue import ApprovalQueue
 from shared.auth import Denied
 
-LATER = {"offer", "price"}
+LATER = {"offer", "price", "srs_plain"}
 
 
 def act_on_ready(queue: ApprovalQueue, intake: Intake, outbox: Path) -> list[tuple[int, str]]:
     """Returns (request, result) for every item handled: "sent" or "refused: why"."""
     done = []
     for number, target, token in queue.ready():
-        if target.action != "approve_outgoing" or target.item in LATER:
+        if target.action != "approve_outgoing" or target.item in LATER \
+                or target.item.startswith("change-"):
             continue
         try:
             outbound.send(queue.approvals, intake, token, target, queue.content(number), outbox)

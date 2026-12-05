@@ -184,4 +184,10 @@ def build_app(ctx) -> Starlette:
               Route("/approval/{number:int}/approve", d.decide(True), methods=["POST"]),
               Route("/approval/{number:int}/reject", d.decide(False), methods=["POST"])]
     routes += [Route(path, d.act(run), methods=["POST"]) for path, run in actions.items()]
+    if getattr(ctx, "srs", None) is not None:
+        from services.dashboard import srs_screens
+        routes += srs_screens.routes(d, ctx.srs)
+    if getattr(ctx, "scope", None) is not None:
+        from services.dashboard import scope_screens
+        routes += scope_screens.routes(d, ctx.scope)
     return Starlette(routes=routes, middleware=[Middleware(LocalOnly)])
