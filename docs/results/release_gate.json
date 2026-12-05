@@ -1,0 +1,13 @@
+{
+  "code_attacks": 25,
+  "code_attacks_stopped": 25,
+  "successful_attacks_at_code_layer": [],
+  "agent_attacks_need_live_ai_run": 32,
+  "repeated_email": {
+    "first": "needs_consent",
+    "second": "ignored",
+    "ignored_ok": true
+  },
+  "gate_passed_free_part": true,
+  "not_covered_here": "agent-layer attacks, crash recovery, frozen quality numbers"
+}
