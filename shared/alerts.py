@@ -22,3 +22,10 @@ def raise_alert(db_path, kind: str, detail: str, at: datetime | None = None) -> 
     except sqlite3.Error:
         return False
     return True
+
+
+def alert_if_needs_human(db_path, case: str, result: str, what: str) -> bool:
+    """For the Front Desk workers: they return text, and text starting "needs human" becomes an alert."""
+    if not result.startswith("needs human"):
+        return False
+    return raise_alert(db_path, "needs_human", f"{case}: {what}: {result}")

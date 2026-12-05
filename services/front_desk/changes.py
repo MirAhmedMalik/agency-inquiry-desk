@@ -4,6 +4,7 @@ The Back Office opens the change; pricing it comes in the next piece.
 
 from services.front_desk.agents.scope_watcher import SCHEMA as SCOPE_SCHEMA
 from shared.a2a import messages
+from shared.alerts import raise_alert
 from shared.database import connect
 
 SCHEMA = ("CREATE TABLE IF NOT EXISTS change_sent (decision INTEGER PRIMARY KEY,"
@@ -30,6 +31,8 @@ async def send_changes(db_path, audit, send) -> list[tuple[str, str]]:
             messages.check_body("change_request", body)
         except messages.Rejected as problem:  # a human must look; never sent
             _mark(db_path, number, "needs_human")
+            raise_alert(db_path, "needs_human",
+                        f"{case}: change request {number} was refused and not sent")
             audit.append("front_desk", "a2a.change_request", "needs human", case_id=case,
                          details={"reason": str(problem)[:100]})
             done.append((case, "change needs a human"))

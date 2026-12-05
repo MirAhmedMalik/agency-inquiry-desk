@@ -11,6 +11,7 @@ from pathlib import Path
 from services.front_desk.agents import output_reviewer, proposal_writer
 from shared import pricing, proposal_pdf
 from shared.a2a.results import decode_items
+from shared.alerts import alert_if_needs_human
 from shared.approval_queue import bundle
 from shared.auth import Denied
 from shared.config import _load
@@ -54,6 +55,7 @@ class ChangeDesk:
     def run(self, case: str, body: dict) -> str:
         result = self.build(case, body)
         self.desk.audit.append("front_desk", "a2a.change_quote", result[:200], case_id=case)
+        alert_if_needs_human(self.desk.intake.db_path, case, result, f"change {body['change']} offer")
         return result
 
     def build(self, case: str, body: dict) -> str:

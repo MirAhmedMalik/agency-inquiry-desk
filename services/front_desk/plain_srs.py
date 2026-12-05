@@ -4,6 +4,7 @@ it is sent and a code is issued (the client's reply with the code approves the S
 
 from services.front_desk import outbound
 from shared import output_checks
+from shared.alerts import alert_if_needs_human
 from shared.auth import Denied
 from shared.config import _load
 from shared.database import connect
@@ -21,6 +22,7 @@ class PlainSrs:
     def run(self, case: str, body: dict) -> str:
         result = self.build(case, body)
         self.desk.audit.append("front_desk", "a2a.srs_plain", result[:200], case_id=case)
+        alert_if_needs_human(self.desk.intake.db_path, case, result, "plain SRS")
         return result
 
     def build(self, case: str, body: dict) -> str:

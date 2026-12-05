@@ -419,4 +419,12 @@ Test one file: .\.venv\Scripts\python.exe -m pytest -q --tb=short <file>. Full: 
 - Not covered yet: work.py "matching labels" (no db path there), srs_build.py (returns text; its caller was not seen).
 - TODO alerts part 2b, Front Desk: proposal.py, change_offer.py, plain_srs.py, questions.py (return "needs human" text), questions.py and
   changes.py (audit "needs human"). Use desk.intake.db_path (= main.db). Need to see who reads the returned text (run -> make_handler).
-- LESSON: do not paste a block twice; Patch applied twice leaves duplicate lines (cleaned up 5 Dec).
+- LESSON: do not paste a block twice; Patch applied twice leaves duplicate lines (cleaned up 5 Dec).- DONE alerts part 2b-1, Front Desk (5 Dec 2026): shared/alerts.py alert_if_needs_human(db_path, case, result, what) (only text starting
+  "needs human" becomes an alert). Called in ProposalDesk.run, PlainSrs.run, Questions.run (db = desk.intake.db_path); Questions.send_answers
+  also raises an alert for a refused client answer. Tests: tests/shared/test_alerts_helper.py.
+- TODO alerts part 2b-2: change_offer.py ChangeDesk.run, changes.py send_changes (refused change_request), work.py "matching labels",
+  srs_build.py. Needs the imports of change_offer.py and changes.py first.- DONE alerts part 2b-2 (5 Dec 2026): change_offer.py ChangeDesk.run (alert_if_needs_human, what = "change <n> offer") and changes.py
+  send_changes (alert for a refused change_request). All Front Desk "needs human" places seen so far now raise alerts.
+- STILL NOT ALERTING: work.py "matching labels" (no db path in that function), srs_build.py (returns text; its caller work.py handler for
+  offer_accepted was not checked), the loop's own "needs human" cases from intake (needs_human status) are not alerted either.
+- NEXT: look at those three places (excerpts needed), then control panel gaps, docs, live run (Gemini key: ask Ayan), real accounts.

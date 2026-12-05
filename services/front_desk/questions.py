@@ -5,6 +5,7 @@ answer: it goes back to the Back Office as client_answer. Nothing is sent withou
 
 from shared import output_checks
 from shared.a2a import messages
+from shared.alerts import alert_if_needs_human, raise_alert
 from shared.config import _load
 from shared.database import connect
 
@@ -22,6 +23,7 @@ class Questions:
     def run(self, case: str, body: dict) -> str:
         result = self.build(case, body)
         self.desk.audit.append("front_desk", "a2a.client_question", result[:200], case_id=case)
+        alert_if_needs_human(self.desk.intake.db_path, case, result, "client question")
         return result
 
     def build(self, case: str, body: dict) -> str:
@@ -72,6 +74,8 @@ class Questions:
                 messages.check_body("client_answer", body)
             except messages.Rejected as problem:  # a human must look; never sent
                 self._mark(case, qid, "needs_human")
+                raise_alert(self.desk.intake.db_path, "needs_human",
+                            f"{case}: the client's answer was refused and not sent")
                 self.desk.audit.append("front_desk", "a2a.client_answer", "needs human",
                                        case_id=case, details={"reason": str(problem)[:100]})
                 done.append((case, "answer needs a human"))
