@@ -36,7 +36,7 @@ Owner of all risks: (set a name).
 | R-27 | Keys and passwords in the repo or logs | H | Secret scan on commit, secrets hidden in logs | test_secret_scan.py, test_audit.py | L |
 | R-28 | Personal data stays in logs, no deletion | M | Personal details hidden. Deleting one client's data: not tested | test_audit.py | M |
 | R-29 | Local data protection rules not followed | M | Not tested, see report | not tested | M |
-| R-30 | Crash midway, step repeated or half done | M | Retry loop, repeated message ids ignored | test_back_office_retry.py, test_a2a.py | M |
+| R-30 | Crash midway, step repeated or half done | M | Retry loop, repeated message ids ignored | test_back_office_retry.py, test_kill_recovery.py, test_a2a.py | M |
 | R-31 | Agents loop and burn money | M | Round limits, cost caps | test_discovery.py, test_llm.py | L |
 | R-32 | Emergency stop does not reach every agent | H | Stop, pause, take over, restart | test_management.py, test_a2a.py | L |
 | R-33 | Gmail or GitHub limits, expired logins | H | Not yet connected (fakes). Real accounts are planned | not tested | H |

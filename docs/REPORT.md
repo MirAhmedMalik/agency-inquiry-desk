@@ -61,6 +61,9 @@ Reading the table:
 ### 3.3 Release gate, free part
 scripts\release_gate.py: 25 of 25 code-layer attacks stopped, 0 got through; a repeated email was ignored. The 32 agent-layer attacks, crash recovery and the frozen quality numbers are not covered yet (they need the live run).
 
+### 3.4 Crash and retry
+tests\services\test_kill_recovery.py: a message whose handling crashed stays "new", is retried once and marked "done", and a further pass does nothing (no duplicate work). This is a test of the retry loop, not of killing a real process; killing a real service is part of the live run.
+
 ## 4. Which model ran which client
 - Models are set in config\settings.toml, section [llm.models]. A call tries the first model of its list; a failing model rests 5 minutes and the next one is used. The model of every call is written to the audit log.
 - Free limits seen in AI Studio on 5 Dec 2026: gemini-3.8-flash and gemini-3.6-flash 5 per minute and 20 per day; gemini-3.5-flash-lite 15 per minute and 500 per day. Real use went above the listed 20 on 3.6, so these numbers are not exact. Limits belong to a Google project.
