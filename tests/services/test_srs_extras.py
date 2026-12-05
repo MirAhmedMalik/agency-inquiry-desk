@@ -33,7 +33,7 @@ def make(tmp_path):
 def test_extras_show_everything_escaped(tmp_path):
     path, flow = make(tmp_path)
     page = extras(flow, "C-1")
-    for text in ("client 1, qa 2", "QA: the price line is missing", "mir", "No, English only",
+    for text in ("client 1</span>", "qa 2</span>", "QA: the price line is missing", "mir", "No, English only",
                  "rejected by the Approver"):
         assert text in page
     assert "<b>Urdu</b>" not in page and "&lt;b&gt;Urdu&lt;/b&gt;" in page

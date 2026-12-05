@@ -116,15 +116,15 @@ class Dashboard:
         except Denied as error:
             return self._show(request, f"Not allowed: {error}", 403)
         csrf, seen = csrf_for(token), escape(view["content_hash"])
-        reasons = "".join(f"<li>{escape(str(r))}</li>" for r in view["reasons"])
-        body = (f"<h2>Reasons</h2><ul>{reasons}</ul>"
+        reasons = "".join(f'<span class="b b-a">{escape(str(r))}</span> ' for r in view["reasons"])
+        body = (f"<p class=chips>Needs a human because: {reasons}</p>"
                 f"<h2>Exactly what will be approved</h2><pre>{escape(view['content'])}</pre>"
                 + (f"<h2>Changes since the last version</h2><pre>{escape(view['changes'])}</pre>" if view["changes"] else "")
-                + pages.form(f"/approval/{number}/approve", csrf, f"<input type=hidden name=seen value={seen}>", "Approve")
-                + pages.form(f"/approval/{number}/reject", csrf, f"<input type=hidden name=seen value={seen}>"
-                             '<input name=reason placeholder="why" required>', "Reject")
                 + '<p><a href="/">Back</a></p>')
-        return HTMLResponse(pages.page(f"Approval {number}", body))
+        buttons = (pages.form(f"/approval/{number}/approve", csrf, f"<input type=hidden name=seen value={seen}>", "Approve", "go")
+                   + pages.form(f"/approval/{number}/reject", csrf, f"<input type=hidden name=seen value={seen}>"
+                                '<input name=reason placeholder="why" required>', "Reject"))
+        return HTMLResponse(pages.page(f"Approval {number}", body, lead=buttons))
 
     def decide(self, approve: bool):
         async def handler(request: Request) -> Response:
@@ -149,7 +149,7 @@ class Dashboard:
         body = (f'<form method=get><input name=case value="{escape(case or "")}" placeholder="case number">'
                 "<button>Search</button></form>"
                 + pages.table(["#", "Time", "Case", "Who", "What", "Result"], [
-                    [str(r["seq"]), escape(r["at"][:19]), escape(r["case_id"] or ""), escape(r["actor"]),
+                    [str(r["seq"]), pages.short_time(r["at"]), escape(r["case_id"] or ""), escape(r["actor"]),
                      escape(r["action"]), escape(r["result"])] for r in rows])
                 + '<p><a href="/">Back</a></p>')
         return HTMLResponse(pages.page("Audit timeline", body))

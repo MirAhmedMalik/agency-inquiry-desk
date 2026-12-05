@@ -97,7 +97,8 @@ def extras(flow, case: str) -> str:
     """Read-only facts for staff: rounds used, latest note, sign-offs, questions and answers."""
     status = flow.status(case)
     rounds = ", ".join(f"{k} {status.get(k, 0)}" for k in ("internal", "client", "qa", "ops"))
-    out = [f"<p>Rounds used: {escape(rounds)}</p>"]
+    chips = "".join(f'<span class="b b-n">{escape(k)} {status.get(k, 0)}</span> ' for k in ("internal", "client", "qa", "ops"))
+    out = [f"<p class=chips>Rounds used: {chips}</p>"]
     if status.get("note"):
         out.append(f"<p>Latest note: {escape(status['note'])}</p>")
     with connect(flow.db_path) as db:
@@ -113,7 +114,9 @@ def extras(flow, case: str) -> str:
         rejected = _rows(db, "SELECT id FROM approvals WHERE action = 'approve_handoff'"
                              " AND case_id = ? AND status = 'rejected'", (case,))
     if signs:
-        out.append("<h3>Sign-offs</h3>" + _table(["Version", "Kind", "By", "At"], signs))
+        from services.dashboard.pages import fold, short_time
+        signs = [(v, k, b, short_time(a)) for v, k, b, a in signs]
+        out.append(fold(f"Sign-offs ({len(signs)})", _table(["Version", "Kind", "By", "At"], signs)))
     if questions:
         out.append("<h3>Questions</h3>" + _table(["Version", "To", "Question", "Status", "Answer"],
                                                   questions))
@@ -138,11 +141,10 @@ def routes(dash, flow) -> list[Route]:
     async def listing(request):
         if signed_in(request) is None:
             return dash._show(request)
-        items = "".join(f'<li><a href="/srs/{escape(c)}">{escape(c)}</a>: {escape(s)}'
-                        f" (version {v})</li>" for c, s, v in cases(flow))
-        return HTMLResponse(pages.page("SRS cases", (f"<ul>{items}</ul>" if items else
-                                                     "<p>No SRS yet.</p>")
-                                       + '<p><a href="/">Back</a></p>'))
+        rows = [[f'<a href="/srs/{escape(c)}">{escape(c)}</a>', pages.badge(s), str(v)]
+                for c, s, v in cases(flow)]
+        body = pages.table(["Case", "State", "Version"], rows) if rows else "<p>No SRS yet.</p>"
+        return HTMLResponse(pages.page("SRS cases", body + '<p><a href="/">Back</a></p>'))
 
     async def show(request):
         token, case = signed_in(request), request.path_params["case"]
@@ -156,9 +158,9 @@ def routes(dash, flow) -> list[Route]:
         csrf = csrf_for(token)
         forms = "".join(pages.form(f"/srs/{case}/{name}", csrf, fields, label)
                         for name, label, fields in BUTTONS.get(state, []))
-        return HTMLResponse(pages.page(f"SRS {case}", f"<p>State: {escape(state)}</p>"
+        return HTMLResponse(pages.page(f"SRS {case}", ""
                                        f"{extras(flow, case)}<pre>{escape(text)}</pre>{forms}"
-                                       '<p><a href="/srs">Back</a></p>'))
+                                       '<p><a href="/srs">Back</a></p>', lead=pages.badge(state)))
 
     def act(name):
         async def handler(request):
