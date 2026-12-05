@@ -430,4 +430,7 @@ Test one file: .\.venv\Scripts\python.exe -m pytest -q --tb=short <file>. Full: 
 - NEXT: look at those three places (excerpts needed), then control panel gaps, docs, live run (Gemini key: ask Ayan), real accounts.- DONE alerts part 2c (5 Dec 2026): loop.py FrontDesk.alert_outcome() runs on every intake outcome in read_mail: quarantined = alert kind
   "attacks"; needs_human / stopped / paused = kind "needs_human" (detail "<case>: email <status>: <reason>"). Test: test_intake_alerts.py.
 - STILL NOT ALERTING (Back Office): work.py answer_brief "matching labels" (None result, handler at work.py ~132) and build_srs result
-  (work.py ~114: text "needs human..."). Need work.py lines ~105-140 for indentation. office.results.db_path is main.db.
+  (work.py ~114: text "needs human..."). Need work.py lines ~105-140 for indentation. office.results.db_path is main.db.- DONE alerts part 2d (5 Dec 2026): work.py handler raises an alert when build_srs returns "needs human..." (flow.db_path) and when
+  answer_brief returns None for a brief (office.results.db_path). Both skip the alert if a test stand-in has no db_path (getattr guard).
+  All known "needs human" places now alert. No test of those two calls themselves yet.
+- NEXT: full suite (.\scripts\test.ps1), then control panel gaps, docs, live run (Gemini key: ask Ayan), real accounts (RealGitHub / RealCalendar).

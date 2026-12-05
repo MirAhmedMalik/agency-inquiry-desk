@@ -24,7 +24,7 @@ from shared.a2a.envelope import seal
 from shared.a2a.messages import BACK, FRONT
 from shared.a2a.results import encode_items, encode_rows
 from shared.a2a.transport import deliver
-from shared.alerts import raise_alert
+from shared.alerts import alert_if_needs_human, raise_alert
 from shared.auth.agents import AgentAuth
 from shared.auth.approvals import Approvals
 from shared.auth.staff import StaffAuth
@@ -113,6 +113,9 @@ def make_handler(private_key, front_url: str, office: BackOffice, send=deliver, 
             case = content["case_id"]
             result = await asyncio.to_thread(build_srs, office, flow, inbox_db, case)
             office.audit.append("back_office", "build_srs", result[:100], case_id=case)
+            main_db = getattr(flow, "db_path", None)
+            if main_db is not None:
+                alert_if_needs_human(main_db, case, result, "SRS build")
             version = flow.status(case)["version"]
             if version < 1:
                 return  # a human must look (logged above)
@@ -132,6 +135,10 @@ def make_handler(private_key, front_url: str, office: BackOffice, send=deliver, 
         reply = await asyncio.to_thread(answer_brief, office, key, body["summary"],
                                         body["needs"])
         if reply is None:
+            main_db = getattr(office.results, "db_path", None)
+            if main_db is not None:
+                raise_alert(main_db, "needs_human",
+                            f"{case}: brief {version}: matching or labels need a human")
             return
         wire = seal(private_key, message_type="matching_result", sender=BACK, recipient=FRONT,
                     case_id=case, clock=clock, body=reply)
