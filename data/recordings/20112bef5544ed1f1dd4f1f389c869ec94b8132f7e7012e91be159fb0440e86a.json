@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client is answering project questions regarding a food ordering system. They specify that customers and kitchen staff will use the system, payments should include menu features with photos and prices, support pick-up and delivery, and display new orders to the kitchen with a nice-to-have sold-out button. The rough budget fits the catalog price, and the desired timeline is about two months.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}
