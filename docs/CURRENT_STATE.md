@@ -1,7 +1,7 @@
 # Current state (read this first in a new Claude chat; it replaces WIRING_NOTES.md for handoff)
 
 Last updated: 5 Dec 2026 (Ayan with Claude, free chat, no Claude Code). Full history: docs\WIRING_NOTES.md (49 KB, read only if asked).
-Branch step-14-final-testing, last pushed commit e8c6b5f. 615+ tests pass (scripts\test.ps1, about 4.5 min).
+Branch step-14-final-testing, last pushed commit dc8a827 (docs update). 615+ tests pass (scripts\test.ps1, about 4.5 min).
 
 ## Working rules for the chat
 - Ayan works by hand in PowerShell on D:\agency-inquiry-desk. Venv: .\.venv\Scripts\python.exe. Files use CRLF, UTF8 no BOM.
@@ -32,6 +32,14 @@ Branch step-14-final-testing, last pushed commit e8c6b5f. 615+ tests pass (scrip
 - Human-held case (on_hold) is released by any client email. Front Desk imports retry from services.back_office (move to shared/ later).
 - Change Log entries for change_quote / srs_client_approved / offer_accepted say "for Ayan to review".
 - Budgets in test clients are words, not amounts. Not written: public attack list, attacks made by a different LLM, runner for the 20 dev clients.
+
+## Where we stopped (5 Dec 2026)
+- Docs are done. Ayan is creating the free Gemini key (Google AI Studio, free tier, no billing) and puts it in .env after GEMINI_API_KEY=
+  (never in chat). Nothing has run with the key yet. The new chat must NOT run anything with the key until Ayan says "go".
+- Claude had asked Ayan to run a read-only block and send the output, so the record run can be estimated: whether .env has the key (value hidden),
+  the modes in shared\llm\layer.py (record / replay / live), the LLM limits in config\*.toml, how scripts\run_discovery_check.py asks for --yes,
+  and the top of scripts\run_demo.py. After that: work out the number of LLM calls per client, give a cost / free-tier estimate, then write a
+  runner for the 20 dev clients with a dry run first.
 
 ## Next steps (in order)
 1. Docs: STEP_LOG / PROGRESS_HANDOFF / README updated 5 Dec (check if anything is still stale).
