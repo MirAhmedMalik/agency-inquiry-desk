@@ -8,6 +8,7 @@ from services.back_office.review_runner import _load
 from services.back_office.srs import model
 from services.back_office.brief_key import newest_key
 from services.back_office.srs_build import _facts, _quote
+from shared.alerts import raise_alert
 from shared.auth import Denied
 from shared.database import connect
 
@@ -50,6 +51,7 @@ def _rebuild(office, flow, inbox_db, case, version, write) -> str:
     reason = flow.status(case).get("note") or "the reviewers asked for changes"
     words, why = write(office.strong_llm, case, business, goal, quote, [reason])
     if words is None:
+        raise_alert(flow.db_path, "needs_human", f"{case}: SRS rebuild: writer: {why}")
         return f"needs human: writer: {why}"
     reply = office.results.latest(newest_key(office, case)[0], "reply") or {}
     flags = (office.results.latest(newest_key(office, case)[0], "risk2") or {}).get("flags", [])
@@ -59,6 +61,8 @@ def _rebuild(office, flow, inbox_db, case, version, write) -> str:
                            "" if solution == "none" else solution)
     problems = qa_reviewer.code_checks(document, quote, office.catalog)
     if problems:
-        return "needs human: " + "; ".join(p.text for p in problems)[:150]
+        message = "needs human: " + "; ".join(p.text for p in problems)[:150]
+        raise_alert(flow.db_path, "needs_human", f"{case}: SRS rebuild: {message}")
+        return message
     changed = flow.submit(case, document, old)
     return f"version {version + 1} submitted ({len(changed)} changed)"

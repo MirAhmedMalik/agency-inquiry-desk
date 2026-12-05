@@ -7,6 +7,7 @@ Front Desk rebuilds them. A change that cannot be priced goes to a human, not re
 from services.back_office.srs_build import _quote
 from services.back_office.work import answer_brief
 from shared.a2a import messages
+from shared.alerts import raise_alert
 from shared.database import connect
 from shared.pricing import BadPrice
 
@@ -61,6 +62,7 @@ def price_open_changes(office, deal, stopped=lambda case: False, answer=answer_b
             continue
         if result.startswith("needs human"):
             _mark(deal.db_path, "runs", number, "needs_human")
+            raise_alert(deal.db_path, "needs_human", f"{case}: change {number}: {result}")
         office.audit.append("back_office", "change_pricing", result[:100], case_id=case)
         done.append((case, result))
     return done
@@ -83,6 +85,8 @@ async def send_change_quotes(office, deal, send) -> list[tuple[str, str]]:
             messages.check_body("change_quote", body)
         except messages.Rejected as problem:  # a human must look; never sent
             _mark(deal.db_path, "sent", number, "needs_human")
+            raise_alert(deal.db_path, "needs_human",
+                        f"{case}: change {number}: the change quote was refused and not sent")
             office.audit.append("back_office", "change_quote", "needs human", case_id=case,
                                 details={"reason": str(problem)[:100]})
             done.append((case, "change quote needs a human"))

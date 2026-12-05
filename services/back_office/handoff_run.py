@@ -4,6 +4,7 @@ item "handoff"), the Handoff drives the tool server. Nothing is rolled back; a f
 means a human looks. The welcome message is a draft: a human approves it before it is sent.
 """
 
+from shared.alerts import raise_alert
 from shared.auth import Denied
 from shared.database import connect
 
@@ -59,8 +60,12 @@ async def run_handoff(handoff, make_client, agents, case: str, body: dict) -> st
         result = await _drive(handoff, make_client, agents.issue("handoff", case), plan,
                               body["approval_token"])
     except Denied as problem:
+        raise_alert(handoff.flow.db_path, "needs_human",
+                    f"{case}: handoff refused: {str(problem)[:100]}")
         return f"needs human: refused: {str(problem)[:100]}"
     if not result["finished"]:
-        return "needs human: failed: " + ", ".join(sorted(result["failed"]))[:100]
+        failed = ", ".join(sorted(result["failed"]))[:100]
+        raise_alert(handoff.flow.db_path, "needs_human", f"{case}: handoff failed: {failed}")
+        return "needs human: failed: " + failed
     handoff.welcome_draft(case)
     return "finished"

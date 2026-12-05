@@ -1,4 +1,7 @@
-"""Free tests: raise_alert writes one row, skips an unseen duplicate, and writes again once seen."""
+"""Free tests: raise_alert writes one row, skips an unseen duplicate, writes again once seen,
+and never raises when the database has no alerts table."""
+
+import sqlite3
 
 from shared.alerts import raise_alert
 from shared.database import connect, create_database
@@ -27,3 +30,9 @@ def test_long_detail_is_cut(tmp_path):
     create_database(path)
     raise_alert(path, "needs_human", "x" * 1000)
     assert len(rows(path)[0][1]) == 300
+
+
+def test_missing_table_does_not_stop_the_caller(tmp_path):
+    path = tmp_path / "empty.db"
+    sqlite3.connect(path).close()
+    assert raise_alert(path, "needs_human", "C-1: something") is False

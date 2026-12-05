@@ -24,6 +24,7 @@ from shared.a2a.envelope import seal
 from shared.a2a.messages import BACK, FRONT
 from shared.a2a.results import encode_items, encode_rows
 from shared.a2a.transport import deliver
+from shared.alerts import raise_alert
 from shared.auth.agents import AgentAuth
 from shared.auth.approvals import Approvals
 from shared.auth.staff import StaffAuth
@@ -89,6 +90,7 @@ def make_handler(private_key, front_url: str, office: BackOffice, send=deliver, 
             if flow.status(case)["state"] == "client_approval":
                 body = await asyncio.to_thread(plain_body, flow, case)
                 if body is None:
+                    raise_alert(flow.db_path, "needs_human", f"{case}: the plain SRS is too long to send")
                     office.audit.append("back_office", "srs_plain", "needs human: too long",
                                         case_id=case)
                     return
