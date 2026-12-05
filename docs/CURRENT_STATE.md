@@ -1,7 +1,7 @@
 # Current state (read this first in a new Claude chat; it replaces WIRING_NOTES.md for handoff)
 
 Last updated: Sat 5 Dec 2026, evening (Ayan with Claude, free chat, no Claude Code). Full history: docs\WIRING_NOTES.md (49 KB, read only if asked).
-Branch step-14-final-testing, last pushed code commit 4f9e3da (record run batch 1). 620 tests pass (scripts\test.ps1, about 2.8 min).
+Branch step-14-final-testing, last pushed code commit 4f9e3da (record run batch 1). 621 tests pass (scripts\test.ps1, about 3 min).
 
 ## DEADLINE
 Everything is due TUESDAY 8 Dec 2026: code, report, demo, slides, all of it. There is also a proper front end to show the professor:
@@ -31,6 +31,9 @@ how the whole system works, and what the output is at each step and at the end. 
 - Demo page for the professor: scripts\build_demo.py builds docs\demo\journey.html (17-step Journey + Results tab) from docs\results
   and data\recordings, no key. Open: Start-Process msedge ([Uri](Resolve-Path docs\demo\journey.html).Path).AbsoluteUri
   (.html opens VS Code on Ayan's PC). Rebuild after every record run: build_demo.py --tests <count>.
+- Demo dashboard: scripts\demo_dashboard.py build | start | code <user>. Own folder var\demo (git-ignored), fake staff
+  (password fake-demo-password-1), C-1 READY with 5 sign-offs, C-2 waiting in the queue (approve live). The approval does not
+  move C-2 on because the Back Office is not running (say so in the demo). Close the dashboard window before a rebuild.
 - Case states: shared/case_state.py. Tests: 30 hidden test clients tests/clients/*.json (20 dev, 10 sealed), 57 attack scripts tests/clients/attacks/.
 
 ## LLM setup and free limits (seen in AI Studio, 5 Dec)
