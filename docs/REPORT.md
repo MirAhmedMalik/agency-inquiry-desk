@@ -110,7 +110,8 @@ tests\services\test_kill_recovery.py: a message whose handling crashed stays "ne
 - Salesperson outreach was replaced by inbound email. Outreach is future work.
 - WhatsApp was checked and not built. Multi-agency support, Roman Urdu and Urdu are future work.
 - Free-tier LLM limits may change. The project costs 0 USD (free Gemini tier only), so fewer LLM test runs were chosen and most answers came from the small model (section 4).
-- Pakistan has no complete data protection law yet. The design follows the principles of the draft bill. This was not re-checked for the final report (to do before the viva).
+- Pakistan has no complete data protection law yet. The design follows the principles of the draft bill (Personal Data Protection Bill 2023, approved by the cabinet, not passed by Parliament). Re-checked on 6 Dec 2026 from legal summaries and news (Chambers 2026 guide, Express Tribune 24 Aug 2026); the official text was not found and this is not legal advice. PECA 2016 is a criminal law, not a privacy law.
+- National CERT advisory NCA-40.082025 (Aug 2025, guidance for organisations handling personal data) was found in the re-check. Compared with it: data classification partly (docs\DATA_REGISTER.md); retention rules written, automatic cleanup not built; incident plan written (runbook section 12), not rehearsed; third-party provider listed (policy 5); encrypted backups not built (backups are copied unencrypted, BitLocker advised, runbook section 11).
 - Claude (chat) was used to design and build the project. See docs\AI_USAGE_AND_SOURCES.md.
 - The old Demo Builder and Demo Checker were dropped, because the real process reuses existing solutions.
 - Library facts, free-tier limits and the Gmail test-mode login expiry were to be checked at install; Gmail is not connected (section 5).
@@ -140,3 +141,6 @@ tests\services\test_kill_recovery.py: a message whose handling crashed stays "ne
 | Runbook (setup, start, emergency, backup, incident) | docs\RUNBOOK.md |
 | Questions and answers for the viva | docs\QA_CHEAT_SHEET.md |
 | Demo rehearsal | docs\REHEARSAL.md |
+| Project proposal (PDF) | docs\PROPOSAL.pdf (source PROPOSAL.md, built by scripts\make_docs_pdf.py) |
+| Literature review and gap statement (PDF) | docs\LITERATURE_REVIEW.pdf (source LITERATURE_REVIEW.md) |
+| AI usage declaration and sources | docs\AI_USAGE_AND_SOURCES.md |
