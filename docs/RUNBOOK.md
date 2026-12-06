@@ -74,3 +74,15 @@ Restore (stop Front Desk, Back Office and the dashboard first):
     3. Run .\.venv\Scripts\python.exe scripts\check_audit.py to check the audit chain.
     4. Start the services again.
 Limits: the copies are not encrypted (spec asks for encrypted backups), so keep them on the USB drive and use BitLocker. Retention (spec 16.2): backups follow the same rules as the data. Check a backup with: .\.venv\Scripts\python.exe scripts\verify_backup.py (file hashes plus the audit chain on the copy).
+
+## 12. Incident (spec 21.7, policy 5)
+1. Stop it: EMERGENCY STOP (section 7). Not during a planned live run unless it is a real incident: agent keys stay cancelled afterwards. For a smaller problem set Mode to safe.
+2. Limit the damage: open Alerts and use Take over on the case; stop the services (section 4). If a key leaked: delete the key in Google AI Studio, change the key (section 8), run .\.venv\Scripts\python.exe scripts\secret_scan.py.
+3. Record it: write what happened, the time and who decided in the decision log (spec 33).
+4. Find the cause: the /audit page and .\.venv\Scripts\python.exe scripts\check_audit.py (checks the audit chain).
+5. Fix it, then restore from a backup if data was damaged (section 11).
+6. Add a test for it and run scripts\test.ps1. The fix is only done when the test is green.
+
+## 13. Retire an agent or delete data (spec 21.15, policy 5)
+- Agent: follow "Retirement plan" in docs\policies\5_providers_incidents_retirement.md and update docs\AGENT_LIST.md.
+- Data: back up first (section 11). Per-case deletion and automatic cleanup are not built (docs\DATA_REGISTER.md); deleting a whole environment by hand is possible.

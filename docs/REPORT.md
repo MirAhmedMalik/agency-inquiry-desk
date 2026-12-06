@@ -89,6 +89,7 @@ tests\services\test_kill_recovery.py: a message whose handling crashed stays "ne
 - Budgets in test clients are words, not amounts.
 - Emergency stop cancels every agent key. Resume lifts the stop but does not issue new keys; there is no dashboard button for that yet, so after a real stop the keys must be re-created by a setup step.
 - Resume needs a password entered in the last 5 minutes (a fresh login counts).
+- Guardrails with no test (docs\GUARDRAIL_TESTS.md): "approved websites only" (agents have no web access, so there is nothing to test); the learning step (not built); "an agent never reveals its instructions" (can only be tested by the live agent attacks, still to run); "undo where possible" (not built).
 - English only. Roman Urdu and Urdu are future work.
 - The risk register (docs\RISK_REGISTER.md) lists 48 risks; 13 have no proving test and are marked "not tested". Two more (R-03, R-28) have a test for only part of the risk.
 - Branch protection is not available on this GitHub plan; the rule is to merge only after CI passes, but GitHub does not enforce it.
@@ -101,3 +102,41 @@ tests\services\test_kill_recovery.py: a message whose handling crashed stays "ne
 - Automatic key switching between Google projects.
 - Roman Urdu and Urdu; phone and WhatsApp clients.
 - Move the Front Desk retry import from services.back_office to shared.
+
+## 7. Assumptions (spec 31)
+- "CSE" means Customer Support Engineer.
+- The Solution Catalog, the SRS template, the past projects and the price list are invented, because the software house could not be contacted. All estimates therefore rest on invented past projects. All clients and all data are fake.
+- In the gap path the client approves the SRS summary and the proposal together in one approval.
+- Salesperson outreach was replaced by inbound email. Outreach is future work.
+- WhatsApp was checked and not built. Multi-agency support, Roman Urdu and Urdu are future work.
+- Free-tier LLM limits may change. The project costs 0 USD (free Gemini tier only), so fewer LLM test runs were chosen and most answers came from the small model (section 4).
+- Pakistan has no complete data protection law yet. The design follows the principles of the draft bill. This was not re-checked for the final report (to do before the viva).
+- Claude (chat) was used to design and build the project. See docs\AI_USAGE_AND_SOURCES.md.
+- The old Demo Builder and Demo Checker were dropped, because the real process reuses existing solutions.
+- Library facts, free-tier limits and the Gmail test-mode login expiry were to be checked at install; Gmail is not connected (section 5).
+
+## 8. Appendix index
+| What | Where |
+|---|---|
+| Specification and change log | docs\SPEC.md |
+| Code: Front Desk, Back Office, dashboard | services\ |
+| Code: shared parts (A2A, auth, audit, AI layer, money, data) | shared\ |
+| Settings and cost caps | config\settings.toml |
+| Prompts (15 files, versioned) | prompts\ |
+| Catalog, price list, past projects | data\ |
+| Test emails: 30 hidden test clients (20 development, 10 sealed) and 57 attack scripts | tests\clients\ and tests\clients\attacks\ |
+| Tests (622) | tests\ (run with scripts\test.ps1) |
+| Saved AI answers for replay (188 files) | data\recordings\ |
+| Results (JSON) | docs\results\ (dev_clients_discovery.json, dev_clients_replay.json, release_gate.json, and the first checks) |
+| Logs | audit log in var\<env>\audit.db (not in Git, holds keys; see runbook section 11 for backup); check with scripts\check_audit.py |
+| Demo page | docs\demo\journey.html (built by scripts\build_demo.py) |
+| Policies (5) | docs\policies\ |
+| Agent cards (16) and agent list | docs\agent_cards\ and docs\AGENT_LIST.md |
+| Guardrail to test table | docs\GUARDRAIL_TESTS.md |
+| Risk register (48 risks) | docs\RISK_REGISTER.md |
+| Diagrams (system, threat map, process) | docs\DIAGRAMS.md |
+| OWASP and NIST mapping | docs\STANDARDS_MAPPING.md |
+| Data register | docs\DATA_REGISTER.md |
+| Runbook (setup, start, emergency, backup, incident) | docs\RUNBOOK.md |
+| Questions and answers for the viva | docs\QA_CHEAT_SHEET.md |
+| Demo rehearsal | docs\REHEARSAL.md |
