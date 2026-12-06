@@ -6,6 +6,7 @@ saved reply). Stopped cases are skipped. Nothing is ever deleted.
 import json
 from datetime import datetime, timezone
 
+from shared.a2a.transport import IN_FLIGHT
 from shared.database import connect
 
 RETRY_TYPES = {"new_case_brief", "offer_accepted", "approval_result", "srs_client_approved",
@@ -25,7 +26,8 @@ async def retry_new(db_path, handler, control, audit, now=None, min_age: float =
         when = datetime.fromisoformat(at)
         if when.tzinfo is None:
             when = when.replace(tzinfo=timezone.utc)
-        if kind not in types or (now - when).total_seconds() < min_age \
+        if kind not in types or message_id in IN_FLIGHT \
+                or (now - when).total_seconds() < min_age \
                 or control.stopped(case):
             continue
         content = {"id": message_id, "case_id": case, "type": kind, "sender": sender,

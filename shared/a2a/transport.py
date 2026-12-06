@@ -63,9 +63,25 @@ class SizeLimit:
         await self.app(scope, replay, send)
 
 
+IN_FLIGHT: set[str] = set()  # message ids being worked on now; the retry loop skips them
+
+
 class Receiver(AgentExecutor):
     def __init__(self, inbox, on_accepted, control):
         self.inbox, self.on_accepted, self.control = inbox, on_accepted, control
+        self.tasks: set = set()
+
+    async def _handle(self, content):
+        IN_FLIGHT.add(content["id"])
+        try:
+            await self.on_accepted(content)
+            self.inbox.done(content["id"])
+        except Exception as error:  # the message stays 'new' in the queue
+            self.inbox.audit.append(self.inbox.me, "a2a.handle", "failed",
+                                    case_id=content["case_id"],
+                                    details={"error": type(error).__name__})
+        finally:
+            IN_FLIGHT.discard(content["id"])
 
     async def execute(self, context, event_queue):
         parts = get_data_parts(context.message.parts)
@@ -84,13 +100,11 @@ class Receiver(AgentExecutor):
             self.inbox.audit.append(self.inbox.me, "a2a.handle", "held: stopped",
                                     case_id=content["case_id"])
         elif content is not None and self.on_accepted is not None:
-            try:
-                await self.on_accepted(content)
-                self.inbox.done(content["id"])
-            except Exception as error:  # the message stays 'new' in the queue
-                self.inbox.audit.append(self.inbox.me, "a2a.handle", "failed",
-                                        case_id=content["case_id"],
-                                        details={"error": type(error).__name__})
+            # Answer "accepted" at once. Slow AI work runs in the background.
+            import asyncio
+            task = asyncio.ensure_future(self._handle(content))
+            self.tasks.add(task)
+            task.add_done_callback(self.tasks.discard)
         await event_queue.enqueue_event(new_data_message({"result": result}, role=Role.ROLE_AGENT))
 
     async def cancel(self, context, event_queue):
