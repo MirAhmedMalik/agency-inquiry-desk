@@ -112,7 +112,7 @@ Needs a decision or a key:
 - Merge to main: all work is on step-14-final-testing; ci.yml runs only on pull requests and pushes to main, so CI has probably never run on this work. Ayan decides when.
 - Human tests (spec 26.1 item 7).
 - Live run (needs "go" and a time after about 1 pm Pakistan time): E01 first, then the 32 agent-layer attacks, baseline, sealed clients, kill a real service. Do NOT press EMERGENCY STOP during a live run (agent keys are cancelled and nothing re-issues them; AgentAuth.issue in shared\auth\agents.py exists but is not wired to the dashboard).
-Last (Mon 7 Dec): slides (.pptx, about 10), screenshots in docs\demo\shots, demo video, full tests (622), build_demo.py --tests 622, final push, package.
+Last (Mon 7 Dec): slides (.pptx, about 10), screenshots in docs\demo\shots, demo video, full tests (625), build_demo.py --tests 625, final push, package.
 
 ## PowerShell helpers (paste at the start of every new PowerShell window)
 function Patch($f, $old, $new) {

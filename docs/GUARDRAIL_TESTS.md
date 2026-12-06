@@ -1,6 +1,6 @@
 # Guardrail to test table (spec 19 and 30)
 
-Spec 30 asks that every guardrail has a passing test. Test names are from the test files (622 tests green on 6 Dec 2026). Status: covered = a test named for it; partly = a test touches it, not the whole rule; no test found = no test with a matching name (to be added or accepted as a known gap). Tests are in tests\services and tests\shared.
+Spec 30 asks that every guardrail has a passing test. Test names are from the test files (625 tests green on 6 Dec 2026). Status: covered = a test named for it; partly = a test touches it, not the whole rule; no test found = no test with a matching name (to be added or accepted as a known gap). Tests are in tests\services and tests\shared.
 
 ## 1. Input
 | Guardrail | Tests (file: test) | Status |

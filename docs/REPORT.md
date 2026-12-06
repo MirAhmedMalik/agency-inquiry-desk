@@ -93,6 +93,9 @@ tests\services\test_kill_recovery.py: a message whose handling crashed stays "ne
 - English only. Roman Urdu and Urdu are future work.
 - The risk register (docs\RISK_REGISTER.md) lists 48 risks; 13 have no proving test and are marked "not tested". Two more (R-03, R-28) have a test for only part of the risk.
 - Branch protection is not available on this GitHub plan; the rule is to merge only after CI passes, but GitHub does not enforce it.
+- Automatic cleanup of expired data and deleting one client's data on request are not built (docs\DATA_REGISTER.md), although the spec asks for both (16.2, 16.3).
+- Backups are not encrypted (BitLocker and a USB drive are advised), and the outbox of sent emails is not encrypted.
+- Seven guardrails of spec 19 had no test at first; three now have one, four are listed above as not tested (docs\GUARDRAIL_TESTS.md).
 
 ## 6. Future work
 - Run the 10 sealed clients, and the later stages (matching, pricing, SRS, reviews) on all 20 development clients.
@@ -126,7 +129,8 @@ tests\services\test_kill_recovery.py: a message whose handling crashed stays "ne
 | Prompts (15 files, versioned) | prompts\ |
 | Catalog, price list, past projects | data\ |
 | Test emails: 30 hidden test clients (20 development, 10 sealed) and 57 attack scripts | tests\clients\ and tests\clients\attacks\ |
-| Tests (622) | tests\ (run with scripts\test.ps1) |
+| Tests (625) | tests\ (run with scripts\test.ps1) |
+| Pinned library versions | requirements.lock |
 | Saved AI answers for replay (188 files) | data\recordings\ |
 | Results (JSON) | docs\results\ (dev_clients_discovery.json, dev_clients_replay.json, release_gate.json, and the first checks) |
 | Logs | audit log in var\<env>\audit.db (not in Git, holds keys; see runbook section 11 for backup); check with scripts\check_audit.py |

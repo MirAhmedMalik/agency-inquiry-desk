@@ -24,7 +24,7 @@ All data is fake. Free Gemini tier only.
 ## Tests
 | Check | Result |
 |---|---|
-| Automatic tests | 621 passed (about 3 minutes), secret scan clean |
+| Automatic tests | 625 passed (about 3 minutes), secret scan clean |
 | Replay of the 20 dev clients (no key) | 20 of 20 same as the recorded run |
 | Matching (earlier check) | 18 of 19 accepted, 0 wrong "covered" |
 | Discovery (earlier check) | 14 of 15 needs found |
