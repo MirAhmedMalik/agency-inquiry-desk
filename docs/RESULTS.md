@@ -24,13 +24,22 @@ All data is fake. Free Gemini tier only.
 ## Tests
 | Check | Result |
 |---|---|
-| Automatic tests | 625 passed (about 3 minutes), secret scan clean |
+| Automatic tests | 628 passed (about 3 minutes), secret scan clean |
 | Replay of the 20 dev clients (no key) | 20 of 20 same as the recorded run |
 | Matching (earlier check) | 18 of 19 accepted, 0 wrong "covered" |
 | Discovery (earlier check) | 14 of 15 needs found |
 | QA Reviewer (earlier check) | 3 of 3 planted errors caught, 2 false alarms |
 
-Not yet measured: sealed clients, later stages on the 20 dev clients, baseline and final runs, frozen quality numbers.
+## Live run (both services, real AI)
+| Item | Value |
+|---|---|
+| Client | E01 only (6 Dec 2026) |
+| Run 1 | 15 AI calls, 3 provider errors, matching sent "mobile phones" to a human (weak proof) |
+| Run 2 | 20 AI calls, 5 provider errors, brief re-sent 7 times, offer never accepted (bug, fixed) |
+| Final run | reached handed_off, sign-offs by test script |
+| Money spent | 0 USD |
+
+Not yet measured: sealed clients, later stages on the other 19 dev clients, baseline and final runs, frozen quality numbers.
 
 ## Charts
 docs\demo\shots\chart_rounds.png (Discovery rounds per client) and docs\demo\shots\chart_needs.png (needs known and assumed per client). Both come from docs\results\dev_clients_discovery.json (scripts\make_charts.py, no key). Bars below 10: S01 went silent as scripted; M02 went to a human after round 1. More charts (cost per model, quality numbers) follow after the live run.

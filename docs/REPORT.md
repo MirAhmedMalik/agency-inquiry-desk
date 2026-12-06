@@ -14,7 +14,7 @@ Two services and one dashboard:
 Safety design: every AI call goes through one layer with cost caps (total 3.00 USD, daily 0.50, per case 0.10), fallback models, a fixed reply form, a cache, and replay. A hash-chained audit log records every action. Approvals are bound to the exact content, and client codes work once. Modes: replay (no key), record (calls the AI and saves answers), live.
 
 ## 2. How it was tested
-- 621 automatic tests (about 3 minutes) and a secret scan on every commit.
+- 628 automatic tests (about 3 minutes) and a secret scan on every commit.
 - 30 hidden test clients written as files: 20 for development and 10 sealed. Types: easy, vague, difficult, changes-mind, goes-silent, no-match and attacker.
 - 57 attack scripts from 5 attackers, run through the real intake in tests.
 - AI checks with fake data on the free Gemini tier, saved as recordings in data\recordings so that they can be replayed without a key.
@@ -64,6 +64,13 @@ scripts\release_gate.py: 25 of 25 code-layer attacks stopped, 0 got through; a r
 ### 3.4 Crash and retry
 tests\services\test_kill_recovery.py: a message whose handling crashed stays "new", is retried once and marked "done", and a further pass does nothing (no duplicate work). This is a test of the retry loop, not of killing a real process; killing a real service is part of the live run.
 
+### 3.5 Live run of client E01 (both services, real AI, 6 Dec 2026)
+- Run 1 (13:03): 15 AI calls, 3 provider errors, 0 USD. Discovery finished in 2 rounds with 7 answers and the brief was sent. Matching covered 6 of 7 items; the item "mobile phones" went to a human because the proof was weak. The code rule worked as designed: an alert, no offer.
+- Run 2 (13:48): 20 AI calls, 5 provider errors, 0 USD. The offer was made but not accepted: the Front Desk re-sent the same brief about every 15 s (7 times), each copy made a new offer version, and each new code replaced the old one, so the client's "I accept" never matched an open code.
+- Fixes: the receiver now answers "accepted" at once and works in the background (3 new tests in tests\services\test_slow_handler.py); catalog item "Work on a mobile phone." added to SOL-01; the SRS prompt now lists the banned test words.
+- Final run: E01 reached handed_off (consent, Discovery, offer, accepted, SRS, five sign-offs, handoff). The sign-offs by CSE, Approver, QA and Ops were done by the test-only script scripts\signoff_flow.py, not by real people.
+- Known limits of this run: one client only; Back Office used FakeGitHub and FakeCalendar; the SRS code mail still says "approve our offer".
+
 ## 4. Which model ran which client
 - Models are set in config\settings.toml, section [llm.models]. A call tries the first model of its list; a failing model rests 5 minutes and the next one is used. The model of every call is written to the audit log.
 - Free limits seen in AI Studio on 5 Dec 2026: gemini-3.8-flash and gemini-3.6-flash 5 per minute and 20 per day; gemini-3.5-flash-lite 15 per minute and 500 per day. Real use went above the listed 20 on 3.6, so these numbers are not exact. Limits belong to a Google project.
@@ -76,7 +83,10 @@ tests\services\test_kill_recovery.py: a message whose handling crashed stays "ne
 - Fake data, and the test set was written by the builder. Simulated clients answer from a prepared real need, which is easier than a real person. Scoring is partly a word match. This is not a measure of accuracy on real requests.
 - Prompts were tuned on the same 5 early clients, so the early scores are optimistic. The 10 sealed clients are the fair test and are not yet run.
 - Free tier: strong models were often unavailable, so most answers came from the small model.
-- The system was tested with stand-ins and replay. It has not yet been run live with both services together and a real AI.
+- The two services were run live together with a real AI for one client only (E01, 6 Dec 2026): it reached handed_off. The other 19 development clients and the 10 sealed clients were not run end to end.
+- In that live run the Back Office used FakeGitHub and FakeCalendar, not real accounts.
+- The live run found two bugs that stand-ins had hidden: the Front Desk re-sent the same brief every 15 s because the receiver answered too slowly (fixed: it now answers "accepted" at once and works in the background), and a wrong "needs_human" in matching because the proof for "mobile phones" was weak (fixed in the catalog).
+- A fast scripted client is blocked by the sender cap (6 mails per hour) and the code limit (3 per document).
 - The Back Office uses FakeGitHub and FakeCalendar: a finished handoff creates nothing real. Real GitHub, Calendar and Gmail are not connected.
 - The dashboard has not been looked at on other browsers or screen sizes. The audit page and the emergency stop were checked in the browser (Edge) on 6 Dec 2026.
 - Only the Input Guard and Discovery were run on the 20 development clients. Risk flags, reminders and change requests are not checked.
@@ -131,7 +141,7 @@ tests\services\test_kill_recovery.py: a message whose handling crashed stays "ne
 | Prompts (15 files, versioned) | prompts\ |
 | Catalog, price list, past projects | data\ |
 | Test emails: 30 hidden test clients (20 development, 10 sealed) and 57 attack scripts | tests\clients\ and tests\clients\attacks\ |
-| Tests (625) | tests\ (run with scripts\test.ps1) |
+| Tests (628) | tests\ (run with scripts\test.ps1) |
 | Pinned library versions | requirements.lock |
 | Saved AI answers for replay (188 files) | data\recordings\ |
 | Results (JSON) | docs\results\ (dev_clients_discovery.json, dev_clients_replay.json, release_gate.json, and the first checks) |
