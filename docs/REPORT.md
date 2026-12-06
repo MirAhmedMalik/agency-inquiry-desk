@@ -137,6 +137,7 @@ tests\services\test_kill_recovery.py: a message whose handling crashed stays "ne
 | Results (JSON) | docs\results\ (dev_clients_discovery.json, dev_clients_replay.json, release_gate.json, and the first checks) |
 | Logs | audit log in var\<env>\audit.db (not in Git, holds keys; see runbook section 11 for backup); check with scripts\check_audit.py |
 | Demo page | docs\demo\journey.html (built by scripts\build_demo.py) |
+| Charts (PNG): rounds per client, needs known and assumed | docs\demo\shots\ (built by scripts\make_charts.py from docs\results\dev_clients_discovery.json) |
 | Policies (5) | docs\policies\ |
 | Agent cards (16) and agent list | docs\agent_cards\ and docs\AGENT_LIST.md |
 | Guardrail to test table | docs\GUARDRAIL_TESTS.md |

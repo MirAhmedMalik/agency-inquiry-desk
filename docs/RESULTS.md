@@ -31,3 +31,6 @@ All data is fake. Free Gemini tier only.
 | QA Reviewer (earlier check) | 3 of 3 planted errors caught, 2 false alarms |
 
 Not yet measured: sealed clients, later stages on the 20 dev clients, baseline and final runs, frozen quality numbers.
+
+## Charts
+docs\demo\shots\chart_rounds.png (Discovery rounds per client) and docs\demo\shots\chart_needs.png (needs known and assumed per client). Both come from docs\results\dev_clients_discovery.json (scripts\make_charts.py, no key). Bars below 10: S01 went silent as scripted; M02 went to a human after round 1. More charts (cost per model, quality numbers) follow after the live run.
