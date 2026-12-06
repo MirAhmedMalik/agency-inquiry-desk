@@ -98,6 +98,21 @@ how the whole system works, and what the output is at each step and at the end. 
    Quota: strong models 20 per day per Google project; plan the live run for the time after the daily reset (about 1 pm), use spare keys.
 6. Final: tests green, push, package for submission.
 
+## OPEN LIST (checked Sun 6 Dec 2026, about 02:00, against spec 29.1, 29.2, 30, 31). Latest push: 35f837f plus this note.
+Writing only, no key:
+- Incident handling, approved model providers, retirement plan (spec 21.6, 21.7, 21.15): add to docs\RUNBOOK.md and docs\policies\.
+- Agent list with version, owner, live status (spec 21.2). 16 cards exist in docs\agent_cards (demo_guide, discovery, estimator, follow_up, handoff, input_guard, matching, negotiator, ops_review, output_reviewer, proposal_writer, qa_reviewer, requirements_translator, risk_spotter, scope_watcher, srs_writer).
+- Guardrail-to-test table (spec 30: every guardrail has a passing test): map spec 19 to test files.
+- Report: add an Assumptions section (spec 31: CSE = Customer Support Engineer, invented catalog and past projects, no complete Pakistan data law, inbound email instead of outreach). Add an appendix index (code, test emails, logs, results).
+- Re-check Pakistan law (spec 16.4) before the report and viva. docs\DATA_REGISTER.md says automatic cleanup is not built.
+- Proposal and literature review (spec 29.1, line 1012): Ayan has not said if the course gives a fixed format. Ask.
+- OWASP 2026 list: optional, Ayan opens genai.owasp.org and sends the ten names to update docs\STANDARDS_MAPPING.md.
+Needs a decision or a key:
+- Merge to main: all work is on step-14-final-testing; ci.yml runs only on pull requests and pushes to main, so CI has probably never run on this work. Ayan decides when.
+- Human tests (spec 26.1 item 7).
+- Live run (needs "go" and a time after about 1 pm Pakistan time): E01 first, then the 32 agent-layer attacks, baseline, sealed clients, kill a real service. Do NOT press EMERGENCY STOP during a live run (agent keys are cancelled and nothing re-issues them; AgentAuth.issue in shared\auth\agents.py exists but is not wired to the dashboard).
+Last (Mon 7 Dec): slides (.pptx, about 10), screenshots in docs\demo\shots, demo video, full tests (622), build_demo.py --tests 622, final push, package.
+
 ## PowerShell helpers (paste at the start of every new PowerShell window)
 function Patch($f, $old, $new) {
   $p = (Resolve-Path $f).Path; $t = [IO.File]::ReadAllText($p)

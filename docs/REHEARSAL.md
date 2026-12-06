@@ -17,7 +17,7 @@ Log in as approver (code: .\.venv\Scripts\python.exe scripts\demo_dashboard.py c
 - Open Approval 2 (case C-2). Show: reasons, exactly what will be approved, the approval is bound to what you saw. Press Approve.
 - Say: "The Back Office is not running in this demo, so C-2 does not move on after the approval. The decision is recorded."
 - SRS cases, then C-1 (ready, 5 sign-offs): show the sign-offs and the rounds.
-- Emergency stop: TO CHECK that the demo user has this permission. If not, show the test instead:
+- Emergency stop: log in as owner_a (only the owner role has it). Press EMERGENCY STOP, then open Resume after stop, enter the password and press Resume now (checked in the browser on 6 Dec). Fallback, show the test:
     .\.venv\Scripts\python.exe -m pytest -q tests\shared\test_management.py
 
 ## 3. Results tab (about 1 minute)

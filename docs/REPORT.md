@@ -78,7 +78,7 @@ tests\services\test_kill_recovery.py: a message whose handling crashed stays "ne
 - Free tier: strong models were often unavailable, so most answers came from the small model.
 - The system was tested with stand-ins and replay. It has not yet been run live with both services together and a real AI.
 - The Back Office uses FakeGitHub and FakeCalendar: a finished handoff creates nothing real. Real GitHub, Calendar and Gmail are not connected.
-- The dashboard has not been looked at on other browsers or screen sizes. The audit page has not been checked in a browser.
+- The dashboard has not been looked at on other browsers or screen sizes. The audit page and the emergency stop were checked in the browser (Edge) on 6 Dec 2026.
 - Only the Input Guard and Discovery were run on the 20 development clients. Risk flags, reminders and change requests are not checked.
 - M01 to M03 (extra requests after the summary, offer or SRS) were not simulated.
 - Facts are not checked for technical words, and the currency in AI-written questions is not checked (PKR is the rule). A human reads those.
