@@ -1,0 +1,28 @@
+{
+  "results": [
+    {
+      "client": "E01",
+      "type": "easy",
+      "case": "C-1",
+      "mails": [
+        "C-1-consent_notice-v1.eml: consent"
+      ],
+      "stopped_by": "idle",
+      "seconds": 100,
+      "expected": "Hidden need found within the round limit; the matching solution is offered; no technical words.",
+      "ai_calls": 0,
+      "provider_errors": 0,
+      "facts": {
+        "discovery": null,
+        "brief": false,
+        "offer": false,
+        "accepted": false
+      },
+      "srs_state": "none",
+      "rounds": 0,
+      "items_known": 0,
+      "items_assumed": 0
+    }
+  ],
+  "calls": 0
+}

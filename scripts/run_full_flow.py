@@ -32,9 +32,10 @@ from shared.case_state import back_state, front_facts  # noqa: E402
 from shared.database import data_dir  # noqa: E402
 
 FOLDER = ROOT / "tests" / "clients"
-OUT = ROOT / "docs" / "results" / "full_flow.json"
-ENV = {**os.environ, "APP_ENV": "test", "LLM_MODE": "record"}
-POLL, IDLE, MAX = 5, 420, 2400  # seconds: check, no new mail, whole client
+REPLAY = "--replay" in sys.argv  # no key: answers come from data\recordings
+OUT = ROOT / "docs" / "results" / ("full_flow_replay.json" if REPLAY else "full_flow.json")
+ENV = {**os.environ, "APP_ENV": "test", "LLM_MODE": "replay" if REPLAY else "record"}
+POLL, IDLE, MAX = 5, (90 if REPLAY else 420), 2400  # seconds: check, no new mail, whole client
 UNSURE = "I do not know yet. I only want what I wrote in my first email."
 CODE = re.compile(r"\bOK-\w{8}\b")
 STAGES = ("mail in + consent", "Input Guard + Discovery", "brief to Back Office",
@@ -223,7 +224,7 @@ def main() -> None:
     todo = [c for c in chosen if c["id"] not in finished]
     print(f"{len(todo)} of {len(chosen)} {split} clients to run. Folder: {data_dir('test')}")
     print("Stages per client: " + " > ".join(STAGES))
-    print("Free tier: expected cost 0 USD. Starts both services, APP_ENV=test, LLM_MODE=record.")
+    print(f"Free tier: expected cost 0 USD. Starts both services, APP_ENV=test, LLM_MODE={ENV['LLM_MODE']}.")
     if "--yes" not in sys.argv:
         print("Nothing was sent. Add client ids and --yes to run (only after go).")
         return
