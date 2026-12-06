@@ -23,10 +23,17 @@
         "offer": true,
         "accepted": true
       },
-      "srs_state": "cse_review",
+      "srs_state": "handed_off",
       "rounds": 2,
       "items_known": 9,
-      "items_assumed": 1
+      "items_assumed": 1,
+      "signoffs_by_script": [
+        "approver",
+        "client_code",
+        "cse",
+        "ops",
+        "qa"
+      ]
     }
   ],
   "calls": 2

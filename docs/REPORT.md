@@ -69,7 +69,7 @@ tests\services\test_kill_recovery.py: a message whose handling crashed stays "ne
 - Run 2 (13:48): 20 AI calls, 5 provider errors, 0 USD. The offer was made but not accepted: the Front Desk re-sent the same brief about every 15 s (7 times), each copy made a new offer version, and each new code replaced the old one, so the client's "I accept" never matched an open code.
 - Fixes: the receiver now answers "accepted" at once and works in the background (3 new tests in tests\services\test_slow_handler.py); catalog item "Work on a mobile phone." added to SOL-01; the SRS prompt now lists the banned test words.
 - Final run: E01 reached handed_off (consent, Discovery, offer, accepted, SRS, five sign-offs, handoff). The sign-offs by CSE, Approver, QA and Ops were done by the test-only script scripts\signoff_flow.py, not by real people.
-- Known limits of this run: one client only; Back Office used FakeGitHub and FakeCalendar; the SRS code mail still says "approve our offer".
+- Known limits of this run: one client only; Back Office used FakeGitHub and FakeCalendar; the SRS code mail now says "requirements document" (fixed after this run).
 
 ## 4. Which model ran which client
 - Models are set in config\settings.toml, section [llm.models]. A call tries the first model of its list; a failing model rests 5 minutes and the next one is used. The model of every call is written to the audit log.

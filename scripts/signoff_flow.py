@@ -54,6 +54,19 @@ def open_code(flow, case):
                           (case, flow.auth.clock.now().isoformat())).fetchone() is not None
 
 
+def record(folder, case, signed):
+    path = ROOT / "docs" / "results" / "full_flow.json"
+    if not path.exists():
+        return
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    for row in saved["results"]:
+        if row["client"] == "E01":
+            row["srs_state"] = rf.srs_state(folder, case)
+            row["signoffs_by_script"] = sorted(signed)
+    path.write_text(json.dumps(saved, indent=2) + "\n", encoding="utf-8")
+    print("full_flow.json updated")
+
+
 def main():
     if rf.ENV.get("APP_ENV") != "test":
         raise SystemExit("test mode only")
@@ -132,6 +145,8 @@ def main():
                     shown[state] = text
                     print(f"  waiting at {state}: {text}")
         print(f"Stopped. Last state: {state}. Signed: {sorted(done)}")
+        if done:
+            record(folder, case, done)
     finally:
         for process in services.values():
             process.terminate()

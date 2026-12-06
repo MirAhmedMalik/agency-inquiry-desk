@@ -43,6 +43,27 @@ This message was written by an AI assistant, reviewed by our team.
 Sample Software House (Karachi)
 """
 
+[approval_code_srs]
+subject = "Your code to approve the requirements document"
+body = """
+Hello,
+
+Thank you. We sent you our requirements document in a separate email. It lists, in plain words, what we will build for you.
+
+If you agree with that document, reply to this email with this code:
+
+{code}
+
+The code works one time. It stops working after {minutes} minutes.
+If you do not agree, do not send the code. Reply with your questions or the changes you want.
+
+Next step: read the document, then reply with the code or with your questions.
+To reach a person, reply and write "I want to talk to a person".
+
+This message was written by an AI assistant, reviewed by our team.
+Sample Software House (Karachi)
+"""
+
 [welcome]
 subject = "Welcome: we are starting your project"
 body = """
