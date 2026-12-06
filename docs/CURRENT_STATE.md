@@ -117,6 +117,15 @@ Needs a decision or a key:
 - Live run (needs "go" and a time after about 1 pm Pakistan time): E01 first, then the 32 agent-layer attacks, baseline, sealed clients, kill a real service. Do NOT press EMERGENCY STOP during a live run (agent keys are cancelled and nothing re-issues them; AgentAuth.issue in shared\auth\agents.py exists but is not wired to the dashboard).
 Last (Mon 7 Dec): slides (.pptx, about 10), screenshots in docs\demo\shots, demo video, full tests (625), build_demo.py --tests 625, final push, package.
 
+## HANDOFF (Sun 6 Dec 2026, about 11:30, chat 3 ended here)
+- PR #14 (step-14-final-testing to main) is open, NOT merged. CI run #33 on e31c13b was green (7m19s, limit 10 min). Later pushes 7c1bb88, 221d380, 02f0fbe each re-run CI: ask Ayan for the result. If a run says "timed out", it is the 10-minute limit, not a failed test.
+- Built this chat: scripts\run_full_flow.py. It starts Front Desk and Back Office itself (APP_ENV=test, LLM_MODE=record) and plays one client by email: first mail, "I agree.", answers from real_need, "Yes, that is right.", returns the OK-code. Dry run by default; --yes needs "go"; --replay uses no key (results in docs\results\full_flow_replay.json); live results go to docs\results\full_flow.json; finished clients are skipped. Mail kinds it does not know are logged as "unhandled": add reply rules for offer, SRS and client-question mails after seeing the real names.
+- Replay smoke test result: mail, consent, the "I agree" reply and the Discovery trigger work; it stops at MissingRecording, as expected. var\test was deleted afterwards. Delete it again before the live run: Remove-Item var\test -Recurse -Force
+- NOT built (ask Ayan before building): AI judge, runner for the 32 agent attacks, sealed clients, baseline and final runs.
+- Dashboard screenshots are DONE and pushed (02f0fbe): docs\demo\shots\dash_01 to dash_09 (11 files). Short times and state badges were already done. dash_06_scope shows "Nothing waiting": retake after the live run. Demo: user approver can open the C-2 approval; owner_a gets "role not allowed" (dash_09, good for the demo).
+- NEXT: (1) CI result, (2) after "go" and about 1 pm PKT: python scripts\run_full_flow.py E01 --yes (close the demo dashboard first, no EMERGENCY STOP during the run), read the result, add the missing reply rules, then ask Ayan about the other clients, (3) human tests plan (spec 26.1 item 7; Ayan continues it in the new chat), (4) slides outline later, (5) after the live run: REPORT sections 3 to 5, RESULTS.md, build_demo.py --tests 625, final tests, package.
+- Q&A to prepare: the home page shows C-1 as "open" while the SRS list shows "ready" (two different columns; code not checked).
+
 ## PowerShell helpers (paste at the start of every new PowerShell window)
 function Patch($f, $old, $new) {
   $p = (Resolve-Path $f).Path; $t = [IO.File]::ReadAllText($p)
