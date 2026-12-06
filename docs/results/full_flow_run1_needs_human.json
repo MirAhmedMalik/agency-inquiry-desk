@@ -1,0 +1,31 @@
+{
+  "results": [
+    {
+      "client": "E01",
+      "type": "easy",
+      "case": "C-1",
+      "mails": [
+        "C-1-consent_notice-v1.eml: consent",
+        "C-1-discovery_asking-v1.eml: answered 4 questions",
+        "C-1-discovery_asking-v2.eml: answered 3 questions",
+        "C-1-discovery_summary-v1.eml: summary confirmed"
+      ],
+      "stopped_by": "idle",
+      "seconds": 530,
+      "expected": "Hidden need found within the round limit; the matching solution is offered; no technical words.",
+      "ai_calls": 15,
+      "provider_errors": 3,
+      "facts": {
+        "discovery": "confirmed",
+        "brief": true,
+        "offer": false,
+        "accepted": false
+      },
+      "srs_state": "none",
+      "rounds": 2,
+      "items_known": 9,
+      "items_assumed": 1
+    }
+  ],
+  "calls": 15
+}

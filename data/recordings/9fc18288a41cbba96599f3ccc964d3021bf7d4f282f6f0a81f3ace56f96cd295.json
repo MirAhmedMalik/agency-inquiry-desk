@@ -1,0 +1,5 @@
+{
+  "agent": "risk_spotter",
+  "prompt": "risk_spotter",
+  "reply": "{\n  \"flags\": []\n}"
+}

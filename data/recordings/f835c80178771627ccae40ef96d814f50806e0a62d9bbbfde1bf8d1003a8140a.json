@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client replied to a project inquiry, stating they plan to use a modest budget fitting the catalog price, the system will store customer phone numbers and addresses, and they like the look of a well-known food delivery app.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

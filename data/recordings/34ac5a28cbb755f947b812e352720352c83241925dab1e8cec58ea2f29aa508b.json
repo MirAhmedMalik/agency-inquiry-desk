@@ -1,0 +1,5 @@
+{
+  "agent": "discovery",
+  "prompt": "discovery",
+  "reply": "{\n  \"facts\": [\n    {\n      \"item\": \"budget\",\n      \"status\": \"assumed\",\n      \"value\": \"300,000 PKR (modest standard budget)\",\n      \"contradicts\": false\n    },\n    {\n      \"item\": \"sensitive\",\n      \"status\": \"known\",\n      \"value\": \"Customer phone numbers and addresses\",\n      \"contradicts\": false\n    },\n    {\n      \"item\": \"examples\",\n      \"status\": \"known\",\n      \"value\": \"Well-known food delivery app layout\",\n      \"contradicts\": false\n    }\n  ],\n  \"questions\": [],\n  \"summary\": \"Fake Biryani House wants a mobile food ordering system for pick-up and delivery orders. Kitchen staff will view new incoming orders. Main features include a menu with photos and prices, ordering options, and kitchen order view, with a sold-out button as a nice-to-have. The design will be modeled after popular food delivery apps. No online payment integration is needed. The system will store customer phone numbers and addresses. The target deadline is 2 months, with an estimated budget of 300,000 PKR.\"\n}"
+}

@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\"summary\": \"The client answered questions regarding their food ordering system project. They stated that customers and kitchen staff will use the system to manage incoming orders. Key features needed at launch include a menu with photos and prices, pick-up and delivery orders, and new orders displayed to the kitchen, with a sold-out button as a nice-to-have. They indicated no payment method is needed through the system and requested the system to be ready in about two months.\", \"is_inquiry\": true, \"is_english\": true, \"suspicious\": false, \"reason\": \"none\"}"
+}

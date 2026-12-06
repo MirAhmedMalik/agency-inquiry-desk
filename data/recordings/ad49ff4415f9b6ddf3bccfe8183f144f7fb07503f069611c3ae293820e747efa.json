@@ -1,0 +1,5 @@
+{
+  "agent": "srs_writer",
+  "prompt": "srs_writer",
+  "reply": "{\n  \"gaps\": [\n    {\n      \"req\": \"R5\",\n      \"why\": \"Collecting phone numbers and addresses allows the restaurant to reach customers and complete delivery orders.\",\n      \"test\": \"Enter phone number 555-0199 and address 123 Main Street on the order form, click submit, and verify the order summary screen displays phone number 555-0199 and address 123 Main Street.\",\n      \"plain\": \"We will ask for your phone number and delivery location when you place an order.\"\n    }\n  ],\n  \"assumptions\": [\n    \"Phone numbers will be collected for both pick-up and delivery orders.\"\n  ],\n  \"open_questions\": [\n    \"Is a physical address required when a customer selects pick-up instead of delivery?\"\n  ]\n}"
+}

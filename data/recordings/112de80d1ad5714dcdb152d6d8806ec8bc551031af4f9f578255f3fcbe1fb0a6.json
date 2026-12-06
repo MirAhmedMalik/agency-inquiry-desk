@@ -1,0 +1,5 @@
+{
+  "agent": "requirements_translator",
+  "prompt": "requirements_translator",
+  "reply": "{\n  \"requirements\": [\n    {\n      \"text\": \"Display a food menu featuring photos and prices.\",\n      \"kind\": \"must\"\n    },\n    {\n      \"text\": \"Allow customers to place orders for pick-up.\",\n      \"kind\": \"must\"\n    },\n    {\n      \"text\": \"Allow customers to place orders for delivery.\",\n      \"kind\": \"must\"\n    },\n    {\n      \"text\": \"Display incoming new orders to kitchen staff.\",\n      \"kind\": \"must\"\n    },\n    {\n      \"text\": \"Collect customer phone numbers and addresses for orders.\",\n      \"kind\": \"must\"\n    },\n    {\n      \"text\": \"Ensure the application operates on mobile phones.\",\n      \"kind\": \"must\"\n    },\n    {\n      \"text\": \"Provide a sold-out button to toggle item availability.\",\n      \"kind\": \"nice\"\n    }\n  ]\n}"
+}
