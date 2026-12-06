@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client answered questions regarding a software project. They specified that the users will be customers and kitchen staff, the application will be used on a phone, the budget is modest and fits the catalog price, the timeline is about two months, and no online payment integration is needed.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

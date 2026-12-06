@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client is answering project questionnaire items regarding their target users (customers and owner), essential initial features (products with photos and prices, a basket, cash on delivery, and a new orders list), their timeline (ready in about two months), and noting that they have no favorite shopping apps or websites.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

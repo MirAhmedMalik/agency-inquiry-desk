@@ -1,0 +1,5 @@
+{
+  "agent": "srs_writer",
+  "prompt": "srs_writer",
+  "reply": "{\n  \"gaps\": [\n    {\n      \"req\": \"R2\",\n      \"why\": \"The client operates multiple locations that require individual representation in the application.\",\n      \"test\": \"Select a branch from the selection list and verify that the screen displays the chosen location name.\",\n      \"plain\": \"Customers can pick their location when placing an order.\"\n    },\n    {\n      \"req\": \"R7\",\n      \"why\": \"The client needs customer contact information and destination details to fulfill delivery orders.\",\n      \"test\": \"Enter phone number 555-0123 and address 100 Main Street into the order form and verify both text strings appear on the final summary page.\",\n      \"plain\": \"Customers can enter their contact info and location for delivery.\"\n    }\n  ],\n  \"assumptions\": [\n    \"Delivery addresses are required only for delivery orders and not for pickup orders.\"\n  ],\n  \"open_questions\": [\n    \"Should phone numbers be verified using text messages before an order is accepted?\"\n  ]\n}"
+}

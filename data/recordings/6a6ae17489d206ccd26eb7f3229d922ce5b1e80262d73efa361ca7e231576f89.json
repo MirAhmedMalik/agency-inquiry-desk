@@ -1,0 +1,5 @@
+{
+  "agent": "requirements_translator",
+  "prompt": "requirements_translator",
+  "reply": "{\n  \"requirements\": [\n    {\n      \"text\": \"The system must allow customers to order food directly from mobile phones.\",\n      \"kind\": \"must\"\n    },\n    {\n      \"text\": \"The system must support operations for five distinct branches.\",\n      \"kind\": \"must\"\n    },\n    {\n      \"text\": \"The system must display food menus complete with photos and prices.\",\n      \"kind\": \"must\"\n    },\n    {\n      \"text\": \"The system must support food pickup ordering.\",\n      \"kind\": \"must\"\n    },\n    {\n      \"text\": \"The system must support food delivery ordering.\",\n      \"kind\": \"must\"\n    },\n    {\n      \"text\": \"The system must include a kitchen display screen for kitchen staff.\",\n      \"kind\": \"must\"\n    },\n    {\n      \"text\": \"The system must collect customer phone numbers and delivery addresses for orders.\",\n      \"kind\": \"must\"\n    },\n    {\n      \"text\": \"The system should provide a sold-out button for menu items.\",\n      \"kind\": \"nice\"\n    }\n  ]\n}"
+}

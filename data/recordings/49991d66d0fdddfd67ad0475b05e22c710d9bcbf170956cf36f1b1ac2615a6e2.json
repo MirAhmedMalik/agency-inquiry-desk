@@ -1,0 +1,5 @@
+{
+  "agent": "requirements_translator",
+  "prompt": "requirements_translator",
+  "reply": "{\"requirements\": [{\"text\": \"The system must be developed as a custom mobile application.\", \"kind\": \"must\"}, {\"text\": \"The application must display products with photos and prices.\", \"kind\": \"must\"}, {\"text\": \"The application must include a shopping basket for selecting items.\", \"kind\": \"must\"}, {\"text\": \"The system must support card payments.\", \"kind\": \"must\"}, {\"text\": \"The system must support cash on delivery as a payment option.\", \"kind\": \"must\"}, {\"text\": \"The application must display a list of new orders for the shop owner.\", \"kind\": \"must\"}, {\"text\": \"The system must securely store customer addresses.\", \"kind\": \"must\"}]}"
+}
