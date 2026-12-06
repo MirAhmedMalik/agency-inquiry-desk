@@ -96,6 +96,8 @@ tests\services\test_kill_recovery.py: a message whose handling crashed stays "ne
 - Automatic cleanup of expired data and deleting one client's data on request are not built (docs\DATA_REGISTER.md), although the spec asks for both (16.2, 16.3).
 - Backups are not encrypted (BitLocker and a USB drive are advised), and the outbox of sent emails is not encrypted.
 - Seven guardrails of spec 19 had no test at first; three now have one, four are listed above as not tested (docs\GUARDRAIL_TESTS.md).
+- Change control (spec 21.3) is by Git, not from the screen: prompts are versioned files (prompts\name.vN.txt), models and caps are in config files, and the rule is tests green before merge. Editing settings, prices, catalog and prompts from the dashboard with four-eyes and rollback is not built (docs\REPORT_NOTES.md, written 4 Dec; confirm before submitting). Rolling back means a Git revert.
+- Also not built from spec 23 (same note): a block-list button, case search by agent or date, "explain a decision", replay and export of a case, and a daily integrity check on a timer (the check runs inside each Watchdog pass).
 
 ## 6. Future work
 - Run the 10 sealed clients, and the later stages (matching, pricing, SRS, reviews) on all 20 development clients.
