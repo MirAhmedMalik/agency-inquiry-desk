@@ -86,3 +86,11 @@ Limits: the copies are not encrypted (spec asks for encrypted backups), so keep 
 ## 13. Retire an agent or delete data (spec 21.15, policy 5)
 - Agent: follow "Retirement plan" in docs\policies\5_providers_incidents_retirement.md and update docs\AGENT_LIST.md.
 - Data: back up first (section 11). Per-case deletion and automatic cleanup are not built (docs\DATA_REGISTER.md); deleting a whole environment by hand is possible.
+
+## 14. Guest Viewer for the supervisor (spec 29.3)
+The demo dashboard (fake data only, folder var\demo, not the real environment) has a fake user named viewer with the Viewer role: it can open the dashboard, the audit page and the reports, and has no buttons (config\permissions.toml).
+1. Build the demo data once: .\.venv\Scripts\python.exe scripts\demo_dashboard.py build
+2. Start it: .\.venv\Scripts\python.exe scripts\demo_dashboard.py start (opens http://127.0.0.1:8703/)
+3. Name: viewer. Password: fake-demo-password-1 (a fake password, valid only for the demo data).
+4. The phone code: .\.venv\Scripts\python.exe scripts\demo_dashboard.py code viewer (valid for about 30 seconds; run it again for a new one).
+5. Close the dashboard window before a rebuild.

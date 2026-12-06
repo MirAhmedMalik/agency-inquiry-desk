@@ -1,6 +1,6 @@
 # Rehearsal script (about 10 minutes)
 
-Before you start: plug in the laptop, close other programs, and use replay mode (no key, no internet needed).
+Before you start: plug in the laptop, close other programs, and use replay mode (no key, no internet needed). Run the whole rehearsal once the day before. Keep the recorded video and docs\demo\journey.html as the last resort. Give the supervisor a guest Viewer account (see the runbook).
 Stop old dashboards, then build and start the demo dashboard (see the runbook, section 4). Open the Journey page:
     Start-Process msedge ([Uri](Resolve-Path docs\demo\journey.html).Path).AbsoluteUri
 
