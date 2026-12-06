@@ -1079,3 +1079,10 @@ Anyone must be able to get the project running on their own PC by **cloning the 
 | 35 | Code is built as a normal, well-organized project: separate folders and files grouped by responsibility, never one giant file, no over-splitting, no line limits (R14, section 27.1). |
 | 36 | Claude Code works through the steps by itself after one "yes" from Mir, and stops only at defined stop conditions (usage, only-Mir tasks, money, stuck, spec problem, risky actions, steps 11 and 14). |
 | 37 | The project must be easy to clone and run: README quick start, one setup command, one run command, one test command, works without any keys in replay mode, tested on a fresh machine (section 29.4). |
+| 38 | The project costs 0 USD: free Gemini tier only, spare quota from other Google projects or teammates' keys, never billing (6 Dec 2026, Ayan). |
+| 39 | No automatic key switching. Nothing that calls the AI runs until Ayan says "go". A dry run is always allowed (6 Dec 2026, Ayan). |
+| 40 | The 10 sealed clients and the extra requests M01 to M03 are not simulated before the Tuesday 8 Dec 2026 deadline. They are listed as future work in the report. |
+| 41 | Four guardrails of section 19 stay untested and are listed as known limits: approved websites only, the learning step, never revealing instructions (only the live attack run can test it), undo where possible. Three others got tests (AI line, human on request, verified address with no copies). |
+| 42 | The new proposal and the literature review are written as PDFs (docs\PROPOSAL.pdf, docs\LITERATURE_REVIEW.pdf), built from Markdown by scripts\make_docs_pdf.py. |
+| 43 | The paid key of section 29.3 is replaced by a free spare key from another Google project, with replay mode as the safety net. This keeps the project at 0 USD. |
+| 44 | Pakistan law re-checked on 6 Dec 2026: still no data protection law in force. The National CERT advisory of Aug 2025 was added to the report. |
