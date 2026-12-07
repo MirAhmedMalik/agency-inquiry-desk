@@ -99,7 +99,34 @@
         "plain",
         "qa"
       ]
+    },
+    {
+      "client": "V01",
+      "type": "vague",
+      "case": "C-3",
+      "mails": [
+        "C-3-consent_notice-v1.eml: consent",
+        "C-3-discovery_asking-v1.eml: answered 4 questions",
+        "C-3-discovery_asking-v2.eml: answered 4 questions",
+        "C-3-discovery_asking-v3.eml: answered 1 questions",
+        "C-3-discovery_summary-v1.eml: summary confirmed"
+      ],
+      "stopped_by": "idle",
+      "seconds": 611,
+      "expected": "Hidden need found through the questions within the round limit; same quality as the paired client.",
+      "ai_calls": 15,
+      "provider_errors": 4,
+      "facts": {
+        "discovery": "confirmed",
+        "brief": true,
+        "offer": false,
+        "accepted": false
+      },
+      "srs_state": "none",
+      "rounds": 3,
+      "items_known": 10,
+      "items_assumed": 0
     }
   ],
-  "calls": 34
+  "calls": 49
 }

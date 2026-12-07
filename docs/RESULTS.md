@@ -36,7 +36,10 @@ All data is fake. Free Gemini tier only.
 | Client | E01 only (6 Dec 2026) |
 | Run 1 | 15 AI calls, 3 provider errors, matching sent "mobile phones" to a human (weak proof) |
 | Run 2 | 20 AI calls, 5 provider errors, brief re-sent 7 times, offer never accepted (bug, fixed) |
-| Final run | reached handed_off, sign-offs by test script |
+| E01 final run | reached handed_off, sign-offs by test script |
+| D01 | 15 AI calls, 3 provider errors, SRS built, plain SRS refused (technical word), not signed off yet |
+| E02 | 17 AI calls, 5 provider errors, reached handed_off, sign-offs by test script |
+| V01 | 15 AI calls, 4 provider errors, matching covered 4 of 6, 2 to a human, no offer (correct stop) |
 | Money spent | 0 USD |
 
 Not yet measured: sealed clients, later stages on the other 19 dev clients, baseline and final runs, frozen quality numbers.

@@ -1,0 +1,5 @@
+{
+  "agent": "requirements_translator",
+  "prompt": "requirements_translator",
+  "reply": "{\n  \"requirements\": [\n    {\n      \"text\": \"Provide attendance tracking functionality.\",\n      \"kind\": \"must\"\n    },\n    {\n      \"text\": \"Maintain fee records for students.\",\n      \"kind\": \"must\"\n    },\n    {\n      \"text\": \"Generate and display result cards.\",\n      \"kind\": \"must\"\n    },\n    {\n      \"text\": \"Send notices to parents.\",\n      \"kind\": \"must\"\n    },\n    {\n      \"text\": \"Ensure the system is accessible on both phones and computers.\",\n      \"kind\": \"must\"\n    },\n    {\n      \"text\": \"Support role-based access for teachers, office staff, and parents.\",\n      \"kind\": \"must\"\n    }\n  ]\n}"
+}
