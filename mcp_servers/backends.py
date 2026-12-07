@@ -181,3 +181,60 @@ class RealCalendar:
             raise Refused(f"Calendar said {response.status_code}")
         items = response.json().get("items", [])
         return items[0]["id"] if items else None
+
+
+class RefreshingCalendar(RealCalendar):
+    """RealCalendar that gets a fresh access token from the saved refresh token
+    (Google access tokens last about one hour). Nothing secret appears in logs."""
+
+    def __init__(self, client_file, token_file, http=None, auth_http=None):
+        super().__init__("", http)
+        self._client_file, self._token_file = client_file, token_file
+        self._auth_http = auth_http or httpx.Client(timeout=30)
+        self._access, self._expires = "", 0.0
+
+    def __repr__(self):
+        return "RefreshingCalendar()"
+
+    def _fresh_token(self) -> str:
+        import json
+        import time
+        from pathlib import Path
+        if self._access and time.monotonic() < self._expires:
+            return self._access
+        try:
+            client = json.loads(Path(self._client_file).read_text(encoding="utf-8"))["installed"]
+            refresh = json.loads(Path(self._token_file).read_text(encoding="utf-8"))["refresh_token"]
+            response = self._auth_http.post(client["token_uri"], data={
+                "client_id": client["client_id"], "client_secret": client["client_secret"],
+                "refresh_token": refresh, "grant_type": "refresh_token"})
+            data = response.json() if response.status_code == 200 else {}
+        except (OSError, KeyError, ValueError, httpx.HTTPError) as error:
+            raise Refused(f"calendar login: {type(error).__name__}") from None
+        if "access_token" not in data:
+            raise Refused(f"calendar login said {response.status_code}")
+        self._access = data["access_token"]
+        self._expires = time.monotonic() + max(60, int(data.get("expires_in", 3600)) - 120)
+        return self._access
+
+    def _call(self, method: str, path: str, **kwargs) -> httpx.Response:
+        self._headers = {"Authorization": f"Bearer {self._fresh_token()}"}
+        return super()._call(method, path, **kwargs)
+
+
+def pick_backends(secrets_dir=None, env_file=".env", environ=None):
+    """Real GitHub / Calendar only when their credentials exist; otherwise the fakes."""
+    import os
+    from pathlib import Path
+    values = dict(os.environ if environ is None else environ)
+    if environ is None and Path(env_file).exists():
+        for line in Path(env_file).read_text(encoding="utf-8").splitlines():
+            name, _, value = line.partition("=")
+            if name.strip() == "GITHUB_TOKEN" and value.strip():
+                values.setdefault("GITHUB_TOKEN", value.strip())
+    secrets = Path(secrets_dir or os.environ.get("AID_SECRETS_DIR", r"D:\aid-secrets"))
+    client, token = secrets / "google_client.json", secrets / "google_token.json"
+    github = RealGitHub(values["GITHUB_TOKEN"]) if values.get("GITHUB_TOKEN") else FakeGitHub()
+    calendar = (RefreshingCalendar(client, token) if client.exists() and token.exists()
+                else FakeCalendar())
+    return github, calendar
