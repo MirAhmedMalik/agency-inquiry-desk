@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\"summary\": \"The client wants an application developed for their coaching center.\", \"is_inquiry\": true, \"is_english\": true, \"suspicious\": false, \"reason\": \"none\"}"
+}

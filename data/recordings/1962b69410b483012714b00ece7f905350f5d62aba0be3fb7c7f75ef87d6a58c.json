@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client is answering questions about a food ordering application project. They specified required features such as a photo and price menu, pick-up and delivery orders, a kitchen display for new orders, and a nice-to-have sold-out button. The main goal is to let customers order food from their phones, referencing a well-known food delivery app as inspiration. The app will need to save customer phone numbers and addresses safely.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client responded to project clarification questions by stating they do not know the answers yet and simply want what they requested in their initial email.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

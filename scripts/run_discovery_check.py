@@ -112,8 +112,7 @@ def main() -> None:
     saved["last_run_calls"] = guard.calls + strong.calls
     latest = {r["client"]: r for r in [*saved["results"], *results]}
     saved["results"] = [latest[k] for k in sorted(latest)]
-    path.write_text(json.dumps(saved, indent=2) + "
-", encoding="utf-8")
+    path.write_text(json.dumps(saved, indent=2) + "\n", encoding="utf-8")
     reasons = [r for r in audit.read(viewer="check") if r["result"] == "provider error"]
     print(f"AI calls: {guard.calls + strong.calls}. Provider errors: {len(reasons)}",
           sorted({r["versions"] + " " + r["details"] for r in reasons}))

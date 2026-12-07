@@ -5,6 +5,8 @@ from types import SimpleNamespace
 import uvicorn
 from cryptography.fernet import Fernet
 
+from services.back_office.srs.flow import SrsFlow
+from services.front_desk.agents.scope_watcher import ScopeDesk
 from services.dashboard.app import build_app
 from shared.approval_queue import ApprovalQueue
 from shared.audit import AuditLog
@@ -23,5 +25,6 @@ if __name__ == "__main__":
     auth = StaffAuth(folder / "main.db", folder / "field.key", audit)
     queue = ApprovalQueue(Approvals(auth), Fernet((folder / "field.key").read_bytes()))
     ctx = SimpleNamespace(auth=auth, panel=Panel(auth), overview=Overview(folder / "main.db", audit),
-                          queue=queue, audit=audit)
+                          queue=queue, audit=audit, srs=SrsFlow(folder / "main.db", auth, queue),
+                          scope=ScopeDesk(folder / "main.db", auth))
     uvicorn.run(build_app(ctx), host="127.0.0.1", port=PORT, log_level="warning")

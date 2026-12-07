@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client owns a dental clinic and wants an online appointment booking system for patients that also includes automated reminders.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

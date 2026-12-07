@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client submitted answers to project scoping questions. They have a modest budget fitting catalog pricing, need the system ready before the next school year, do not require SMS or online bank payment integrations, and the system will store private information including children's records and fees.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

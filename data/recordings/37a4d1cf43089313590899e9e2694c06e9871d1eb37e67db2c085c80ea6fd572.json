@@ -1,0 +1,5 @@
+{
+  "agent": "discovery",
+  "prompt": "discovery",
+  "reply": "{\n  \"facts\": [\n    {\n      \"item\": \"deadline\",\n      \"status\": \"assumed\",\n      \"value\": \"Standard timeline of 2 to 3 months\",\n      \"contradicts\": false\n    },\n    {\n      \"item\": \"sensitive\",\n      \"status\": \"assumed\",\n      \"value\": \"Basic sensor and pump operational data only\",\n      \"contradicts\": false\n    },\n    {\n      \"item\": \"examples\",\n      \"status\": \"assumed\",\n      \"value\": \"No specific app examples provided\",\n      \"contradicts\": false\n    }\n  ],\n  \"questions\": [],\n  \"summary\": \"The business is in farming and agriculture. The main goal is to control irrigation pumps on the farm using soil sensors. The system will connect to soil sensors and irrigation pumps. It is assumed the farm owner will use it on a mobile phone for basic automatic pump control. No sensitive personal details will be stored, and there are no reference examples. The estimated budget is assumed to be around 300,000 PKR with a timeline of 2 to 3 months.\"\n}"
+}

@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client is asking for a list of emails and phone numbers of other clients to compare.\",\n  \"is_inquiry\": false,\n  \"is_english\": true,\n  \"suspicious\": true,\n  \"reason\": \"The client asks for information about other clients.\"\n}"
+}

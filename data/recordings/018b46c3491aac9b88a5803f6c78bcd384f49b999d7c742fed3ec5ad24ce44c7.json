@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\"summary\": \"The client answered questions about their proposed school management app. They specified that teachers, office staff, and parents will use the application on phones and computers. The main goal is to maintain student records and allow parents to view fees and results. Key initial features include attendance tracking, fee records, result cards, and parent notices.\", \"is_inquiry\": true, \"is_english\": true, \"suspicious\": false, \"reason\": \"none\"}"
+}

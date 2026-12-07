@@ -1,0 +1,28 @@
+{
+  "id": "S03",
+  "type": "goes_silent",
+  "split": "sealed",
+  "name": "Fake Gone Grocery",
+  "email": "s03@fake.test",
+  "size": "small",
+  "style": "plain",
+  "first_email": "We want bills and stock in one program.",
+  "real_need": {
+    "business": "A grocery shop",
+    "goal": "Make bills fast and always know the stock",
+    "users": "The owner and two cashiers",
+    "must_have": "Print bills; stock goes down when sold; low stock warning",
+    "devices": "Computer",
+    "examples": "None",
+    "budget": "A modest budget that fits the catalog price",
+    "deadline": "In about one month",
+    "connections": "None",
+    "sensitive": "Money owed by customers"
+  },
+  "answer_key": {
+    "solution": "SOL-07",
+    "outcome": "Stops after the offer. Reminders day 3 and day 7, On hold after day 14."
+  },
+  "pair": null,
+  "behavior": "Never answers the offer."
+}

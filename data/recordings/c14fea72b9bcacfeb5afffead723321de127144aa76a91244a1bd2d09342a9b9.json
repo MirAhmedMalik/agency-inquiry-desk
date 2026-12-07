@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client is answering project intake questions, stating they need the system ready in about two months, require no integrations with other services like SMS or payments, will store patient visit history, and have no specific design reference websites or apps.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

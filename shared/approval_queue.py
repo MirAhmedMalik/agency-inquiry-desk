@@ -29,6 +29,9 @@ class ApprovalQueue:
         self.db_path, self.audit, self.clock = (approvals.db_path, approvals.audit,
                                                 approvals.clock)
         self.rules = config or _load("approvals.toml")["queue"]
+        with connect(self.db_path) as db:  # approved tokens waiting for the Front Desk
+            db.execute("CREATE TABLE IF NOT EXISTS ready_actions (approval_id INTEGER PRIMARY KEY,"
+                       " token TEXT NOT NULL, at TEXT NOT NULL)")  # token is encrypted
 
     def next_version(self, case_id: str | None, item: str) -> int:
         with connect(self.db_path) as db:
@@ -121,6 +124,10 @@ class ApprovalQueue:
                                 or done % self.rules["spot_check_every"] == 0)
             db.execute("UPDATE approval_info SET seconds = ?, spot_check = ?"
                        " WHERE approval_id = ?", (seconds, int(spot), number))
+            if token:  # parked, encrypted, for the Front Desk to use once (Change Log 4 Dec)
+                db.execute("INSERT OR REPLACE INTO ready_actions VALUES (?,?,?)",
+                           (number, self.box.encrypt(token.encode()).decode(),
+                            self.clock.now().isoformat()))
         return token
 
     def spot_checks(self) -> list[tuple[int, float]]:
@@ -128,6 +135,20 @@ class ApprovalQueue:
         with connect(self.db_path) as db:
             return db.execute("SELECT approval_id, seconds FROM approval_info"
                               " WHERE spot_check = 1 ORDER BY approval_id").fetchall()
+
+    def ready(self) -> list[tuple[int, Target, str]]:
+        """Approved items waiting to be acted on: (request, target, one-use token)."""
+        with connect(self.db_path) as db:
+            rows = db.execute(
+                "SELECT r.approval_id, r.token, a.action, a.case_id, a.item, a.version,"
+                " a.content_hash FROM ready_actions r JOIN approvals a ON a.id = r.approval_id"
+                " ORDER BY r.approval_id").fetchall()
+        return [(r[0], Target(*r[2:7]), self.box.decrypt(r[1].encode()).decode()) for r in rows]
+
+    def clear(self, number: int) -> None:
+        """Forget a parked token once it is used, expired, or void."""
+        with connect(self.db_path) as db:
+            db.execute("DELETE FROM ready_actions WHERE approval_id = ?", (number,))
 
     def check_timeouts(self) -> list[tuple[str, int]]:
         """Reminds, then escalates to the Owner, once each. It never approves."""

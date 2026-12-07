@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\"summary\": \"The client responds 'None' to a question regarding how customers should pay for their meals.\", \"is_inquiry\": true, \"is_english\": true, \"suspicious\": false, \"reason\": \"none\"}"
+}

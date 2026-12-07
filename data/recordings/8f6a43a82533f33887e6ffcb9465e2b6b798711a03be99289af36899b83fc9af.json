@@ -1,0 +1,5 @@
+{
+  "agent": "discovery",
+  "prompt": "discovery",
+  "reply": "{\n  \"facts\": [\n    {\n      \"item\": \"examples\",\n      \"status\": \"known\",\n      \"value\": \"No examples of other websites or apps provided.\",\n      \"contradicts\": false\n    }\n  ],\n  \"questions\": [],\n  \"summary\": \"A school looking to modernise operations needs a system for teachers, office staff, and parents to track attendance, fees, result cards, and notices. It will be used on both phones and computers before the next school year, with a modest budget. It handles sensitive children's records and fees, with no connections to external payment or messaging tools, and no specific reference examples.\"\n}"
+}

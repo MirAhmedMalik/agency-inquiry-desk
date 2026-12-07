@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client is answering questions about a software project, specifying that patients, doctors, and reception staff will use the app to book appointments by doctor and time, receive visit reminders, and view today's patient list. They plan for the app to be used on phones and computers, have a modest budget fitting the catalog price, and want the project completed in about two months.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

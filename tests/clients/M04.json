@@ -1,0 +1,28 @@
+{
+  "id": "M04",
+  "type": "changes_mind",
+  "split": "sealed",
+  "name": "Fake School Gate",
+  "email": "m04@fake.test",
+  "size": "medium",
+  "style": "plain",
+  "first_email": "We need school records and fee tracking.",
+  "real_need": {
+    "business": "A private school",
+    "goal": "Keep student records and let parents see fees and results",
+    "users": "Teachers, office staff and parents",
+    "must_have": "Attendance; fee records; result cards; notices to parents",
+    "devices": "Phone and computer",
+    "examples": "None",
+    "budget": "A modest budget that fits the catalog price",
+    "deadline": "Before the next school year",
+    "connections": "None",
+    "sensitive": "Children's records and fees"
+  },
+  "answer_key": {
+    "solution": "SOL-03",
+    "outcome": "The demo changes the need (adds bus tracking): Discovery reopens once, 5 rounds at most."
+  },
+  "pair": null,
+  "behavior": "After seeing the offer, asks for school bus tracking."
+}

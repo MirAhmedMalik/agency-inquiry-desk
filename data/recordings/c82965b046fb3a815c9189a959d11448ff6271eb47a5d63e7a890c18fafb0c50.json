@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\"summary\": \"The client responded to follow-up questions regarding the completion timeline, external service connections, private player data collection, and reference games for their software project, stating they do not know yet for each item and refer back to their initial email.\", \"is_inquiry\": true, \"is_english\": true, \"suspicious\": false, \"reason\": \"none\"}"
+}

@@ -1,0 +1,5 @@
+{
+  "agent": "discovery",
+  "prompt": "discovery",
+  "reply": "{\n  \"facts\": [\n    {\n      \"item\": \"examples\",\n      \"status\": \"known\",\n      \"value\": \"None\",\n      \"contradicts\": false\n    }\n  ],\n  \"questions\": [],\n  \"summary\": \"The client runs a coaching center for students. The goal is to keep student records and allow parents to view fee status and results. Users will be teachers, office staff, and parents accessing the system via both phones and computers. Key features needed are attendance tracking, fee records, report cards, and notices for parents. No external connections like SMS or bank gateways are required. Sensitive items include children's personal details and fee records. The client has no reference apps in mind. The budget is modest, and the project is needed before the next school year.\"\n}"
+}

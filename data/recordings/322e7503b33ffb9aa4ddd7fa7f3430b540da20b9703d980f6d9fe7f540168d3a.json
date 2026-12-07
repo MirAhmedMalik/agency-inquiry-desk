@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\"summary\": \"The client answered questions regarding a software project, stating they do not have a preference for how customers pay, want to collect customer phone numbers and addresses, and reference a well-known food delivery app for design inspiration.\", \"is_inquiry\": true, \"is_english\": true, \"suspicious\": false, \"reason\": \"none\"}"
+}

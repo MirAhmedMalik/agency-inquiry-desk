@@ -153,3 +153,19 @@ Merged into `main` after CI passed.
 **Built:** as planned (see "Step 13 limits" in REPORT_NOTES for what is left out). **Tested:** free tests: a paused agent cannot act; the emergency stop halts all agents; the Watchdog trips on a fake cost spike; safe and maintenance modes hold mail; the dashboard refuses other computers and unchecked changes; deletion needs a second Owner and keeps the audit chain intact.
 
 **Where I stopped:** step 13 built locally; pull request next (after step 12 merges). Then step 14 (final testing: read spec 25, 26, 29, 30), which needs Mir (cost, accounts). Real accounts and real Gmail are still last (see Step 11 decision).
+
+Merged into `main` after CI passed (PR 12 and PR 13, 2 Dec 2026, on Mir's yes).
+
+## Step 14: Final testing (started)
+
+**Plan (branch `step-14-final-testing`):** (1) fresh-clone proof; (2) wire the steps into one flow in replay mode (email in, discovery, matching, proposal, approval, SRS path, handoff on fakes), free; (3) write the 30 test clients and answer keys, free; (4) attack and break-it tests, free layers; (5) baseline and final LLM runs (cost, ask Mir first); (6) runbook, risk register, results tables.
+**Done:** (1) On a fresh clone in `var/fresh`: setup, run, and test commands all worked with no keys; 370 free tests passed (3 min 44 s). README steps worked as written.
+
+**Where I stopped:** wiring (2) is next. It is the biggest open gap: the running services still use the fake agent, and notes in REPORT_NOTES say the stages are called by code but not chained. No LLM money has been spent in step 14.
+
+**Step 14 progress (5 Dec 2026):** wiring done in code: both services run loops (mail, approvals, offers, SRS path, QA / Ops runner, handoff, change path,
+client questions, case states, demo reopen and re-brief, reminders, Watchdog), the fake agent is gone from the Back Office handler, a scripted approver exists for test mode only.
+30 hidden test clients and 57 attack scripts are written, with free tests (all pass). Needs-human alerts reach the dashboard. A fairness bug was found and fixed
+(short direct English was sent to a human). 615 free tests pass. No LLM money has been spent in step 14.
+**Where I stopped:** docs updated. Next: free Gemini key and record run of the 20 dev clients (ask Mir / Ayan first), then the first live run with both services.
+Details: docs/CURRENT_STATE.md and docs/WIRING_NOTES.md.

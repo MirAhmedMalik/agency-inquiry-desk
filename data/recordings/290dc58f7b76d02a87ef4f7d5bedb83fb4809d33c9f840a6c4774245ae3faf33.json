@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client answered project onboarding questions for an online clothing shop. They specified that the primary users will be customers and the owner, and the shop will be used mainly on phones. The key initial features required are a product catalog with photos and prices, a shopping basket, cash on delivery payment, and a new orders list. The main goal is to sell clothes online with cash on delivery, and they have a modest budget.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

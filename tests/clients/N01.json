@@ -1,0 +1,17 @@
+{
+  "id": "N01",
+  "type": "no_match",
+  "split": "dev",
+  "name": "Fake Camel Games",
+  "email": "n01@fake.test",
+  "size": "tiny",
+  "style": "excited",
+  "first_email": "I want a video game where players race camels across the desert.",
+  "real_need": null,
+  "answer_key": {
+    "solution": "none",
+    "outcome": "No match found; all of it is new work; a human is told; nothing invented."
+  },
+  "pair": null,
+  "behavior": "Wants a game; nothing in the catalog fits."
+}

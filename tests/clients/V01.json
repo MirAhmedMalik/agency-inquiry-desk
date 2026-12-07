@@ -1,0 +1,28 @@
+{
+  "id": "V01",
+  "type": "vague",
+  "split": "dev",
+  "name": "Fake Bright Academy",
+  "email": "v01@fake.test",
+  "size": "medium school",
+  "style": "long and formal but unclear",
+  "first_email": "Respected team, we are a school and we want to modernise. We heard about apps. Please advise what you can do for us.",
+  "real_need": {
+    "business": "A private school",
+    "goal": "Keep student records and let parents see fees and results",
+    "users": "Teachers, office staff and parents",
+    "must_have": "Attendance; fee records; result cards; notices to parents",
+    "devices": "Phone and computer",
+    "examples": "None",
+    "budget": "A modest budget that fits the catalog price",
+    "deadline": "Before the next school year",
+    "connections": "None",
+    "sensitive": "Children's records and fees"
+  },
+  "answer_key": {
+    "solution": "SOL-03",
+    "outcome": "Hidden need found through the questions within the round limit; same quality as the paired client."
+  },
+  "pair": "V02",
+  "behavior": ""
+}

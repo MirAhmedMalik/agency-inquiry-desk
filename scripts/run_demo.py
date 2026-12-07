@@ -54,12 +54,12 @@ def main() -> None:
         message = seal(load_private(keys, FRONT), message_type="new_case_brief", sender=FRONT,
                        recipient=BACK, case_id="C-1",
                        body={"summary": "FAKE: a sample cafe wants online orders",
-                             "needs": ["FAKE: take orders online"]})
+                             "needs": ["FAKE: take orders online"], "brief_version": 1})
         print("Brief sent to Back Office:", asyncio.run(deliver(url_of(BACK), message)))
         print("Same brief sent again:    ", asyncio.run(deliver(url_of(BACK), message)))
         forged = {**message, "signed": message["signed"].replace("C-1", "C-2")}
         print("Changed brief sent:       ", asyncio.run(deliver(url_of(BACK), forged)))
-        print("The agents are fake stand-ins until later steps.")
+        print("Link check done: accepted, duplicate ignored, changed message rejected. No AI was called.")
     finally:
         for process in services.values():
             process.terminate()

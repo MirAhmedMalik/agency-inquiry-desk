@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\"summary\": \"The client provided answers regarding their food app project. They plan to store customer phone numbers and addresses, referenced a well-known food delivery app for design inspiration, and did not specify a payment method.\", \"is_inquiry\": true, \"is_english\": true, \"suspicious\": false, \"reason\": \"none\"}"
+}

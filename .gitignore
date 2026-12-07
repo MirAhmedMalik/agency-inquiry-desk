@@ -15,3 +15,5 @@ __pycache__/
 var/
 # local tool settings
 .claude/settings.local.json
+
+backups/

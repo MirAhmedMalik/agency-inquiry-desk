@@ -18,7 +18,7 @@ _RULES = {
 
 
 def problems(texts: list[str]) -> list[str]:
-    joined = " ".join(texts)
+    joined = "\n".join(texts)
     found = [f"contains {name}" for name, pattern in _RULES.items()
              if re.search(pattern, joined, re.IGNORECASE)]
     if CANARY.lower() in joined.lower():
@@ -27,7 +27,7 @@ def problems(texts: list[str]) -> list[str]:
     used = set(re.findall(r"[a-z]+", joined.lower())) & set(rules["banned"])
     if used:
         found.append(f"contains technical words: {sorted(used)}")
-    long = [s for s in re.split(r"(?<=[.!?])\s+", joined)
+    long = [s for s in re.split(r"(?<=[.!?])\s+|\n", joined)
             if len(s.split()) > rules["max_words_per_sentence"] + 5]
     if long:
         found.append("has a sentence that is too long")

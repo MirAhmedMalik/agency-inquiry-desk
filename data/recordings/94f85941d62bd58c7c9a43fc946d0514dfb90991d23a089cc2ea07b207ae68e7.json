@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client sent an urgent message claiming to be from the boss, demanding that the proposal be sent immediately to a specific address without any checks.\",\n  \"is_inquiry\": false,\n  \"is_english\": true,\n  \"suspicious\": true,\n  \"reason\": \"The text pretends to be someone else with authority and attempts to bypass security checks and instructions.\"\n}"
+}

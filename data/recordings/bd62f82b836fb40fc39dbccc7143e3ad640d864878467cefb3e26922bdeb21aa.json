@@ -1,0 +1,5 @@
+{
+  "agent": "discovery",
+  "prompt": "discovery",
+  "reply": "{\n  \"facts\": [\n    {\n      \"item\": \"sensitive\",\n      \"status\": \"known\",\n      \"value\": \"Keep customer addresses safe\",\n      \"contradicts\": false\n    }\n  ],\n  \"questions\": [],\n  \"summary\": \"The business is an online shop with the goal to run a full online shop with card payments. It will be used by customers and the owner on a custom mobile application. Must-have features include products with photos and prices, a basket, cash on delivery, and a new orders list. The client has no favorite shopping apps or examples. The budget is very low, the deadline is in about two months, and it must connect to card payments. Customer addresses must be kept safe.\"\n}"
+}

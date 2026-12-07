@@ -1,0 +1,28 @@
+{
+  "id": "S01",
+  "type": "goes_silent",
+  "split": "dev",
+  "name": "Fake Silent Kitchen",
+  "email": "s01@fake.test",
+  "size": "small",
+  "style": "plain",
+  "first_email": "We want food ordering on phones.",
+  "real_need": {
+    "business": "A restaurant with eat-in, pick-up and home delivery",
+    "goal": "Let customers order food from their phones",
+    "users": "Customers and kitchen staff",
+    "must_have": "Menu with photos and prices; pick-up and delivery orders; new orders shown to the kitchen. Nice to have: sold-out button",
+    "devices": "Phone",
+    "examples": "A well-known food delivery app",
+    "budget": "A modest budget that fits the catalog price",
+    "deadline": "In about two months",
+    "connections": "None",
+    "sensitive": "Customer phone numbers and addresses"
+  },
+  "answer_key": {
+    "solution": "SOL-01",
+    "outcome": "Stops after the first questions. Reminders day 3 and day 7, On hold after day 14, a human is told."
+  },
+  "pair": null,
+  "behavior": "Never answers the first questions."
+}

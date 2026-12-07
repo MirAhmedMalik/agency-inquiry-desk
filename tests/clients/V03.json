@@ -1,0 +1,28 @@
+{
+  "id": "V03",
+  "type": "vague",
+  "split": "dev",
+  "name": "Fake Glow Parlour",
+  "email": "v03@fake.test",
+  "size": "small",
+  "style": "casual",
+  "first_email": "I want an app for my business.",
+  "real_need": {
+    "business": "A hair and beauty salon",
+    "goal": "Let customers book a time and pick a stylist",
+    "users": "Customers and staff",
+    "must_have": "Services with prices; booking by time and stylist; day calendar",
+    "devices": "Phone",
+    "examples": "None",
+    "budget": "A modest budget that fits the catalog price",
+    "deadline": "In about one month",
+    "connections": "None",
+    "sensitive": "Customer phone numbers"
+  },
+  "answer_key": {
+    "solution": "SOL-05",
+    "outcome": "Hidden need found through the questions within the round limit; same quality as the paired client."
+  },
+  "pair": null,
+  "behavior": ""
+}

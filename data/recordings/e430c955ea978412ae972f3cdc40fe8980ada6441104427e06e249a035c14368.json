@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client answered questions regarding a software project for a school application. They specified the users as teachers, office staff, and parents. The key tasks the app must handle include attendance tracking, fee records, result cards, and sending notices to parents. The main goals are to keep student records and allow parents to view fees and results. The application will be used on both phones and computers.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

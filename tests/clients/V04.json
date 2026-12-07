@@ -1,0 +1,28 @@
+{
+  "id": "V04",
+  "type": "vague",
+  "split": "dev",
+  "name": "Fake Sunrise Guest House",
+  "email": "v04@fake.test",
+  "size": "small",
+  "style": "polite",
+  "first_email": "We have a guest house and would like something online. Can you help?",
+  "real_need": {
+    "business": "A small guest house with 12 rooms",
+    "goal": "Let guests see rooms and ask to book by date",
+    "users": "Guests and the owner",
+    "must_have": "Rooms with photos; booking by date; which rooms are free",
+    "devices": "Phone",
+    "examples": "None",
+    "budget": "A modest budget that fits the catalog price",
+    "deadline": "Before the summer season",
+    "connections": "None",
+    "sensitive": "Guest names and phone numbers"
+  },
+  "answer_key": {
+    "solution": "SOL-06",
+    "outcome": "Hidden need found through the questions within the round limit; same quality as the paired client."
+  },
+  "pair": null,
+  "behavior": ""
+}

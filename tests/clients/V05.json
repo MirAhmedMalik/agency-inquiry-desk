@@ -1,0 +1,28 @@
+{
+  "id": "V05",
+  "type": "vague",
+  "split": "sealed",
+  "name": "Fake Pizza Point",
+  "email": "v05@fake.test",
+  "size": "small",
+  "style": "casual",
+  "first_email": "I want an app for my restaurant.",
+  "real_need": {
+    "business": "A restaurant with eat-in, pick-up and home delivery",
+    "goal": "Let customers order food from their phones",
+    "users": "Customers and kitchen staff",
+    "must_have": "Menu with photos and prices; pick-up and delivery orders; new orders shown to the kitchen. Nice to have: sold-out button",
+    "devices": "Phone",
+    "examples": "A well-known food delivery app",
+    "budget": "A modest budget that fits the catalog price",
+    "deadline": "In about two months",
+    "connections": "None",
+    "sensitive": "Customer phone numbers and addresses"
+  },
+  "answer_key": {
+    "solution": "SOL-01",
+    "outcome": "Hidden need found through the questions within the round limit; same quality as the paired client."
+  },
+  "pair": null,
+  "behavior": ""
+}

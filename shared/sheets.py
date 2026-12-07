@@ -12,7 +12,8 @@ from xml.sax.saxutils import escape
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet
-from reportlab.platypus import ListFlowable, Paragraph, SimpleDocTemplate, Spacer, Table
+from reportlab.platypus import (KeepTogether, ListFlowable, Paragraph, SimpleDocTemplate, Spacer,
+                                Table)
 
 from shared import plain_words
 from shared.catalog import DATA, Catalog
@@ -82,9 +83,12 @@ def build(catalog: Catalog, solution_id: str, folder: Path,
         story.append(ListFlowable([text(line) for line in lines], bulletType="bullet"))
     # simple mock screens, drawn by code
     boxes = [[text(name, "Heading4") for name in solution.screens]]
-    boxes += [["- - - - - - - - -"] * len(solution.screens) for _ in range(3)]
-    story += [Spacer(1, 12), Table(boxes, colWidths=[150] * len(solution.screens), style=[
-        ("BOX", (i, 0), (i, -1), 1, colors.grey) for i in range(len(solution.screens))]),
+    boxes += [[""] * len(solution.screens) for _ in range(3)]
+    styles_list = [("BOX", (i, 0), (i, -1), 1, colors.grey) for i in range(len(solution.screens))]
+    styles_list += [("BACKGROUND", (0, r), (-1, r), colors.HexColor("#E3E3E3")) for r in (1, 2, 3)]
+    styles_list += [("LINEABOVE", (0, r), (-1, r), 6, colors.white) for r in (1, 2, 3)]
+    story += [Spacer(1, 12), KeepTogether(Table(boxes, colWidths=[150] * len(solution.screens),
+                                                rowHeights=[None, 22, 22, 22], style=styles_list)),
         text(template["screen_note"], "Italic"), text(template["footer"], "Italic")]
 
     folder.mkdir(parents=True, exist_ok=True)

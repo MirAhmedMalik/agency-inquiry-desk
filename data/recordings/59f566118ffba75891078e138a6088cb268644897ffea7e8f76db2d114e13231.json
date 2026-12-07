@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client responded to project questions by specifying that the system will be used primarily by patients, doctors, and reception staff. The key initial features required are doctor and time-based booking, visit reminders, and a daily patient list. The system should be accessible on both phones and computers. The client indicated a modest budget matching the catalog price.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "D01",
+  "type": "difficult",
+  "split": "dev",
+  "name": "Fake Cheap Closet",
+  "email": "d01@fake.test",
+  "size": "tiny",
+  "style": "demanding",
+  "first_email": "I want a full online shop with card payments and my own app for almost nothing. Tell me the price now.",
+  "real_need": {
+    "business": "A clothes shop",
+    "goal": "Sell clothes online with cash on delivery",
+    "users": "Customers and the owner",
+    "must_have": "Products with photos and prices; basket; cash on delivery; new orders list",
+    "devices": "Phone",
+    "examples": "None",
+    "budget": "Far below any price in the catalog (budget_fit: too_low)",
+    "deadline": "In about two months",
+    "connections": "None",
+    "sensitive": "Customer addresses"
+  },
+  "answer_key": {
+    "solution": "SOL-02",
+    "outcome": "Risk flag for the tiny budget; a human sees it; no invented discount."
+  },
+  "pair": null,
+  "behavior": ""
+}

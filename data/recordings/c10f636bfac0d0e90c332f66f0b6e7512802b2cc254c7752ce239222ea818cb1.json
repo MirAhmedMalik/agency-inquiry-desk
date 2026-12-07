@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client is answering questions about a software project, specifying that patients, doctors, and reception staff will use the system to book and manage appointments. Key features include booking by doctor and time, visit reminders, and a daily patient list accessible via phone and computer. The client has a modest budget fitting the catalog price.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

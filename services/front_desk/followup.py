@@ -10,6 +10,7 @@ from pathlib import Path
 from services.front_desk import outbound
 from services.front_desk.intake.pipeline import Intake
 from services.front_desk.sent_log import SCHEMA, note_sent
+from shared import case_state
 from shared.clock import in_working_hours
 from shared.config import _load, app_config
 from shared.control import Control, is_stopped
@@ -55,6 +56,10 @@ class FollowUp:
             if days >= self.rules["on_hold_day"]:
                 with connect(self.db_path) as db:
                     db.execute("UPDATE cases SET status = 'on_hold' WHERE case_id = ?", (case_id,))
+                    db.execute("INSERT INTO alerts (at, kind, detail) VALUES (?,?,?)",
+                               (now.isoformat(), "on_hold",
+                                f"{case_id}: client silent for {days} days, a human must take over"))
+                case_state.mark(self.db_path, case_id, "On hold", f"client silent for {days} days")
                 self.intake.audit.append("followup", "case.on_hold", "human told", case_id=case_id,
                                          details={"silent_days": days})
                 done.append((case_id, "on_hold"))

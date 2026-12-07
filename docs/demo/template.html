@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inquiry Desk Journey</title>
+<style>
+:root {
+  --bg: #f5f6fa; --card: #ffffff; --ink: #1c2230; --muted: #5b6475; --line: #e2e5ec; --chip: #eef0f5;
+  --client: #0e7490; --front: #2563eb; --a2a: #b45309; --back: #7c3aed; --human: #15803d;
+  --good: #15803d; --bad: #c2410c; --shadow: 0 6px 24px rgba(20, 30, 60, .08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1218; --card: #161b24; --ink: #e7ebf2; --muted: #9aa3b4; --line: #2a303c; --chip: #212835;
+    --client: #22a3c4; --front: #5b8def; --a2a: #e0a040; --back: #a07ef5; --human: #3fbf6a;
+    --good: #3fbf6a; --bad: #f08a5d; --shadow: 0 6px 24px rgba(0, 0, 0, .45);
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px 40px; }
+header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 20px 0 6px; }
+h1 { font-size: 24px; margin: 0; }
+.sub { color: var(--muted); font-size: 14px; max-width: 700px; }
+.tabs { display: flex; gap: 6px; }
+.tabs button, .controls button { font: inherit; font-weight: 600; border: 2px solid var(--line); background: var(--card); color: var(--ink); border-radius: 10px; padding: 8px 16px; cursor: pointer; }
+.tabs button.on { border-color: var(--front); color: var(--front); }
+.controls button.main { background: var(--front); border-color: var(--front); color: #fff; min-width: 130px; }
+.map { display: flex; gap: 6px; margin: 12px 0; overflow-x: auto; padding: 6px 2px 10px; }
+.zone { flex: 1; min-width: 118px; text-align: center; background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 8px; opacity: .4; transition: all .35s; }
+.zone .i { font-size: 26px; }
+.zone .n { font-size: 13px; font-weight: 600; }
+.zone.on { opacity: 1; border-color: var(--z); transform: translateY(-3px); box-shadow: 0 6px 18px rgba(0, 0, 0, .12); }
+.arrow { align-self: center; color: var(--muted); font-size: 20px; }
+.rail { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.rail button { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); color: var(--muted); font-weight: 700; cursor: pointer; }
+.rail button.seen { color: var(--ink); background: var(--chip); }
+.rail button.cur { background: var(--z); border-color: var(--z); color: #fff; }
+.card { position: relative; overflow: hidden; background: var(--card); border-radius: 16px; box-shadow: var(--shadow); padding: 22px 22px 26px; border-top: 6px solid var(--z); min-height: 360px; }
+.who { display: flex; gap: 12px; align-items: center; }
+.avatar { font-size: 32px; width: 58px; height: 58px; border-radius: 14px; display: grid; place-items: center; background: var(--chip); flex: none; }
+.whoname { font-weight: 700; font-size: 17px; }
+.badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 3px; }
+.badge { font-size: 12px; padding: 2px 9px; border-radius: 99px; background: var(--chip); color: var(--muted); }
+.count { margin-left: auto; color: var(--muted); font-size: 14px; font-weight: 600; }
+h2 { margin: 16px 0 2px; font-size: 26px; }
+.plain { font-size: 18px; color: var(--muted); margin: 0 0 8px; }
+.block { margin: 16px 0; opacity: 0; transform: translateY(10px); animation: up .55s forwards; }
+@keyframes up { to { opacity: 1; transform: none; } }
+.label { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
+.email { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.email .head { background: var(--chip); padding: 8px 12px; font-size: 14px; }
+.email pre { margin: 0; padding: 12px; white-space: pre-wrap; font: inherit; }
+.pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.pill { padding: 5px 12px; border-radius: 99px; font-weight: 600; font-size: 14px; border: 2px solid; }
+.pill.good { color: var(--good); border-color: var(--good); }
+.pill.bad { color: var(--bad); border-color: var(--bad); }
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+td, th { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+.q { margin: 12px 0; }
+.bubble { display: inline-block; max-width: 85%; padding: 9px 14px; border-radius: 16px; background: var(--chip); }
+.bubble.ai { border-bottom-left-radius: 4px; }
+.bubble.me { background: var(--client); color: #fff; border-bottom-right-radius: 4px; }
+.right { text-align: right; margin-top: 4px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.chip { font-size: 13px; padding: 2px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+.big { font-size: 17px; margin: 0; }
+ul { margin: 0; padding-left: 20px; }
+li { margin: 4px 0; }
+.tone-warn { border-left: 4px solid var(--bad); padding-left: 30px; }
+.tone-ok { border-left: 4px solid var(--good); padding-left: 30px; }
+.tone-info { border-left: 4px solid var(--front); padding-left: 30px; }
+.env { border: 2px dashed var(--a2a); border-radius: 12px; padding: 12px 16px; display: flex; gap: 16px; align-items: center; }
+.seal { font-size: 40px; }
+.check { padding-left: 0; }
+.check li { list-style: none; opacity: .35; transition: opacity .4s; font-size: 17px; }
+.check li::before { content: "⬜ "; }
+.check li.done { opacity: 1; }
+.check li.done::before { content: "✅ "; }
+.doc { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--bg); }
+.doctitle { font-weight: 700; }
+.doc h3 { margin: 12px 0 2px; font-size: 15px; }
+.cast { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.castitem { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; gap: 10px; }
+.castitem .e { font-size: 26px; }
+.note { font-size: 13px; color: var(--muted); }
+.controls { display: flex; gap: 8px; justify-content: center; margin: 16px 0 4px; flex-wrap: wrap; }
+.hint { text-align: center; font-size: 13px; color: var(--muted); }
+.bar { position: absolute; left: 0; bottom: 0; height: 5px; width: 0; background: var(--z); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin: 14px 0 20px; }
+.tile { background: var(--card); border-radius: 14px; padding: 14px; box-shadow: var(--shadow); }
+.tile .v { font-size: 28px; font-weight: 800; }
+.tile .l { font-size: 13px; color: var(--muted); }
+section.tbl { background: var(--card); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
+section.tbl h3 { margin: 0 0 4px; }
+.hide { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>Agency Inquiry Desk</h1><div class="sub" id="subtitle"></div></div>
+  <div class="tabs"><button class="on" data-view="journey">Journey</button><button data-view="results">Results</button></div>
+</header>
+<div id="journey" class="view">
+  <div class="map" id="map"></div>
+  <div class="rail" id="rail"></div>
+  <div class="card" id="card"></div>
+  <div class="controls"><button id="prev">◀ Back</button><button id="play" class="main">▶ Play</button><button id="next">Next ▶</button></div>
+  <div class="hint">Keys: left and right arrows to move, Space to play or pause.</div>
+</div>
+<div id="results" class="view hide">
+  <div class="tiles" id="tiles"></div>
+  <div id="tables"></div>
+  <ul class="note" id="notes"></ul>
+</div>
+</div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById("data").textContent);
+const ZONES = [["client", "📧", "Client (email only)"], ["front", "🛎️", "Front Desk agents"], ["a2a", "🔏", "Signed messages"],
+  ["back", "🏢", "Back Office agents"], ["human", "🧑‍💼", "Staff dashboard"]];
+const KIND = { ai: "🤖 AI agent", code: "⚙️ Rule in code", human: "🧑 Human decision", client: "📧 Client" };
+let cur = 0, playing = false, timer = null;
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = text;
+  return e;
+}
+function pair(k, v) { const d = el("div"); d.append(el("b", null, k + ": "), document.createTextNode(v)); return d; }
+function table(head, rows) {
+  const t = el("table");
+  if (head) { const tr = el("tr"); head.forEach(h => tr.append(el("th", null, h))); t.append(tr); }
+  rows.forEach(r => { const tr = el("tr"); r.forEach(c => tr.append(el("td", null, String(c)))); t.append(tr); });
+  const w = el("div", "tablewrap"); w.append(t); return w;
+}
+function block(b, delay) {
+  const w = el("div", "block");
+  if (b.label) w.append(el("div", "label", b.label));
+  if (b.type === "email") {
+    const box = el("div", "email"), head = el("div", "head");
+    [["From", b.from], ["To", b.to], ["Subject", b.subject]].forEach(([k, v]) => { if (v) head.append(pair(k, v)); });
+    box.append(head, el("pre", null, b.body)); w.append(box);
+  } else if (b.type === "pills") {
+    const p = el("div", "pills");
+    b.items.forEach(([t, good]) => p.append(el("span", "pill " + (good ? "good" : "bad"), t)));
+    w.append(p);
+  } else if (b.type === "table") {
+    w.append(table(b.head, b.rows));
+  } else if (b.type === "questions") {
+    b.items.forEach(q => {
+      const d = el("div", "q");
+      d.append(el("div", "bubble ai", "🤖 " + q.text));
+      if (q.choices && q.choices.length) { const c = el("div", "chips"); q.choices.forEach(x => c.append(el("span", "chip", x))); d.append(c); }
+      const r = el("div", "right"); r.append(el("div", "bubble me", q.answer)); d.append(r);
+      w.append(d);
+    });
+  } else if (b.type === "text") {
+    w.append(el("p", "big", b.body));
+  } else if (b.type === "list") {
+    const u = el("ul", b.tone ? "tone-" + b.tone : null);
+    b.items.forEach(x => u.append(el("li", null, x))); w.append(u);
+  } else if (b.type === "envelope") {
+    const e = el("div", "env"), inner = el("div");
+    b.rows.forEach(([k, v]) => inner.append(pair(k, v)));
+    e.append(el("div", "seal", "🔏"), inner); w.append(e);
+  } else if (b.type === "check") {
+    const u = el("ul", "check");
+    b.items.forEach(x => u.append(el("li", null, x))); w.append(u);
+    [...u.children].forEach((li, i) => setTimeout(() => li.classList.add("done"), delay + 900 + i * 1100));
+  } else if (b.type === "doc") {
+    const d = el("div", "doc"); d.append(el("div", "doctitle", "📄 " + b.title));
+    b.sections.forEach(([h, t]) => d.append(el("h3", null, h), el("div", null, t)));
+    w.append(d);
+  } else if (b.type === "cast") {
+    const g = el("div", "cast");
+    b.items.forEach(([e, n, j]) => { const c = el("div", "castitem"), t = el("div"); t.append(el("b", null, n), el("div", "note", j)); c.append(el("div", "e", e), t); g.append(c); });
+    w.append(g);
+  }
+  return w;
+}
+function show(i) {
+  cur = Math.max(0, Math.min(D.steps.length - 1, i));
+  const s = D.steps[cur];
+  document.querySelectorAll(".zone").forEach(z => z.classList.toggle("on", s.zones.includes(z.dataset.id)));
+  document.querySelectorAll(".rail button").forEach((b, k) => { b.classList.toggle("cur", k === cur); if (k <= cur) b.classList.add("seen"); });
+  const card = document.getElementById("card");
+  card.replaceChildren();
+  card.style.setProperty("--z", "var(--" + s.zones[0] + ")");
+  const who = el("div", "who"), t = el("div"), badges = el("div", "badges");
+  if (s.kind) badges.append(el("span", "badge", KIND[s.kind]));
+  if (s.source) badges.append(el("span", "badge", s.source));
+  t.append(el("div", "whoname", s.who), badges);
+  who.append(el("div", "avatar", s.icon), t, el("div", "count", (cur + 1) + " / " + D.steps.length));
+  card.append(who, el("h2", null, s.title), el("p", "plain", s.plain));
+  s.blocks.forEach((b, k) => { const delay = 300 + k * 500; const e = block(b, delay); e.style.animationDelay = delay + "ms"; card.append(e); });
+  clearTimeout(timer);
+  const bar = el("div", "bar"); card.append(bar);
+  if (playing) {
+    const ms = s.seconds * 1000;
+    bar.animate([{ width: "0%" }, { width: "100%" }], { duration: ms, fill: "forwards" });
+    timer = setTimeout(() => { if (cur < D.steps.length - 1) { show(cur + 1); } else { setPlay(false); } }, ms);
+  }
+}
+function setPlay(p) {
+  playing = p;
+  document.getElementById("play").textContent = p ? "⏸ Pause" : "▶ Play";
+  clearTimeout(timer);
+  if (p) { show(cur === D.steps.length - 1 ? 0 : cur); return; }
+  document.querySelectorAll(".bar").forEach(b => b.getAnimations().forEach(a => a.pause()));
+}
+function init() {
+  document.getElementById("subtitle").textContent = D.subtitle;
+  const map = document.getElementById("map");
+  ZONES.forEach(([id, icon, name], k) => {
+    if (k) map.append(el("div", "arrow", "→"));
+    const z = el("div", "zone"); z.dataset.id = id; z.style.setProperty("--z", "var(--" + id + ")");
+    z.append(el("div", "i", icon), el("div", "n", name)); map.append(z);
+  });
+  const rail = document.getElementById("rail");
+  D.steps.forEach((s, k) => { const b = el("button", null, String(k + 1)); b.title = s.title; b.style.setProperty("--z", "var(--" + s.zones[0] + ")"); b.onclick = () => show(k); rail.append(b); });
+  document.getElementById("prev").onclick = () => show(cur - 1);
+  document.getElementById("next").onclick = () => show(cur + 1);
+  document.getElementById("play").onclick = () => setPlay(!playing);
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight") show(cur + 1);
+    if (e.key === "ArrowLeft") show(cur - 1);
+    if (e.key === " ") { e.preventDefault(); setPlay(!playing); }
+  });
+  document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+    document.querySelectorAll(".view").forEach(v => v.classList.toggle("hide", v.id !== b.dataset.view));
+  });
+  const tiles = document.getElementById("tiles");
+  D.tiles.forEach(([v, l]) => { const t = el("div", "tile"); t.append(el("div", "v", String(v)), el("div", "l", l)); tiles.append(t); });
+  const tables = document.getElementById("tables");
+  D.tables.forEach(tb => { const s = el("section", "tbl"); s.append(el("h3", null, tb.title)); if (tb.note) s.append(el("div", "note", tb.note)); s.append(table(tb.head, tb.rows)); tables.append(s); });
+  const notes = document.getElementById("notes");
+  D.notes.forEach(n => notes.append(el("li", null, n)));
+  show(0);
+}
+init();
+</script>
+</body>
+</html>

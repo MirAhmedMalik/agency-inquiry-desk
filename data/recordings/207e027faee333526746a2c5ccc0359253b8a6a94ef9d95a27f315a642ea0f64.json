@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client responded to project inquiry questions, stating they do not have any apps or websites they like the look of, do not need the system to connect to payments, delivery, or social media, and will keep children's records and fees as private details in the system.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

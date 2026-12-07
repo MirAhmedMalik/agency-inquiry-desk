@@ -1,0 +1,28 @@
+{
+  "id": "V02",
+  "type": "vague",
+  "split": "dev",
+  "name": "Fake Little Stars Coaching",
+  "email": "v02@fake.test",
+  "size": "tiny coaching centre",
+  "style": "one casual line",
+  "first_email": "want an app for my coaching center",
+  "real_need": {
+    "business": "A private school",
+    "goal": "Keep student records and let parents see fees and results",
+    "users": "Teachers, office staff and parents",
+    "must_have": "Attendance; fee records; result cards; notices to parents",
+    "devices": "Phone and computer",
+    "examples": "None",
+    "budget": "A modest budget that fits the catalog price",
+    "deadline": "Before the next school year",
+    "connections": "None",
+    "sensitive": "Children's records and fees"
+  },
+  "answer_key": {
+    "solution": "SOL-03",
+    "outcome": "Hidden need found through the questions within the round limit; same quality as the paired client."
+  },
+  "pair": "V01",
+  "behavior": ""
+}

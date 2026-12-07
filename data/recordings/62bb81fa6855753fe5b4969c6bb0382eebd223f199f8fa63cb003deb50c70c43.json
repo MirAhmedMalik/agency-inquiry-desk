@@ -1,0 +1,5 @@
+{
+  "agent": "discovery",
+  "prompt": "discovery",
+  "reply": "{\n  \"facts\": [\n    {\n      \"item\": \"sensitive\",\n      \"status\": \"known\",\n      \"value\": \"Customer delivery addresses\",\n      \"contradicts\": false\n    },\n    {\n      \"item\": \"examples\",\n      \"status\": \"known\",\n      \"value\": \"None\",\n      \"contradicts\": false\n    }\n  ],\n  \"questions\": [],\n  \"summary\": \"The client runs a clothing shop and wants a mobile app to sell clothes directly to customers. The app will be used by customers and the owner, featuring product pictures with prices, a shopping basket, card payments, cash on delivery, and an order management list for the owner. It will securely store customer delivery addresses. The client has no preferred design examples. The budget is very low, and the target deadline is about two months.\"\n}"
+}

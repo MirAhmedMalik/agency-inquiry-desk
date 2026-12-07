@@ -1,0 +1,5 @@
+{
+  "agent": "discovery",
+  "prompt": "discovery",
+  "reply": "{\n  \"facts\": [\n    {\n      \"item\": \"examples\",\n      \"status\": \"known\",\n      \"value\": \"No favorite apps or websites to model after\",\n      \"contradicts\": false\n    },\n    {\n      \"item\": \"sensitive\",\n      \"status\": \"known\",\n      \"value\": \"Customer phone numbers will be stored\",\n      \"contradicts\": false\n    }\n  ],\n  \"questions\": [],\n  \"summary\": \"The business is a hair and beauty salon. The main goal is to allow customers to book a time and pick a stylist. Users include customers and staff. Must-have features are services with prices, time and stylist booking, and a day calendar. It will be used on a phone. The budget is modest, and the deadline is about one month. No online payments are needed. The client has no favorite apps to model after, and customer phone numbers will be stored.\"\n}"
+}

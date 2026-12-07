@@ -198,3 +198,8 @@
 - **Client rights** (`shared/management/client_rights.py`): see the data (logged) and delete it (a second Owner approves, password re-entered). It blanks the address, held emails, discovery facts, drafts, SRS data, change text, and scope text, and stops the case. **Not covered:** raw email copies in the `processed` folder (not tied to a case number), the proposal PDFs on disk, and any data in the handoff GitHub repo. There is **no dashboard button yet** for client rights (code and tests only). "Stop" reply handling still needs a person to run this.
 - **Not built from spec section 23:** editing settings, price list, catalog, and prompts from the screen (versioned, four-eyes, rollback); model switch after tests; budget changes from the screen (caps are in `config/settings.toml`, the 80% warning and hard stop already work); block list screen (a method exists, no button); agent "version" on the status screen; case search by agent/date, "explain a decision", replay, and export; the weekly cleanup of expired data (16.2) and the daily automatic integrity check on a timer (the check runs inside each Watchdog pass); restart "from a saved step" only lifts the pause, so the case carries on where the existing records say (sent mail is recorded once, so nothing is sent twice). The screens are plain HTML and were not looked at by a person in a browser.
 - Staff 2FA uses the existing phone-code login. The dashboard talks over plain http on this computer only.
+
+## Handover (4 Dec 2026)
+- Mir handed the project to Ayan after step 13. Ayan continues by hand without Claude Code. Tested on Python 3.13.5 as well as 3.14.9.
+- Deadline: submit Tuesday, viva Wednesday. Remaining work is cut to fit; every cut is listed below.
+

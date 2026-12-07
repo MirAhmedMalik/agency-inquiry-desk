@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\"summary\": \"The client provided answers regarding their project details, stating they have a modest budget fitting catalog pricing, prefer a design similar to a well-known food delivery app, and confirm that the app will store private customer details such as phone numbers and addresses.\", \"is_inquiry\": true, \"is_english\": true, \"suspicious\": false, \"reason\": \"none\"}"
+}

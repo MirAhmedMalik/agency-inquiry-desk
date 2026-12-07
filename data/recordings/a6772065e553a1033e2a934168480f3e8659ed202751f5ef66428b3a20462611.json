@@ -1,0 +1,5 @@
+{
+  "agent": "srs_writer",
+  "prompt": "srs_writer",
+  "reply": "{\n  \"gaps\": [\n    {\n      \"req\": \"R5\",\n      \"why\": \"The restaurant needs customer contact and location details to communicate regarding orders and complete deliveries.\",\n      \"test\": \"Enter a phone number and address during order placement, submit the order, and verify that both fields appear correctly in the finalized order record.\",\n      \"plain\": \"Customers can provide their phone number and address when placing an order.\"\n    }\n  ],\n  \"assumptions\": [\n    \"Addresses are mandatory for delivery orders but optional for pick-up orders.\",\n    \"Phone numbers are required for both pick-up and delivery orders.\"\n  ],\n  \"open_questions\": [\n    \"Should customers placing pick-up orders be required to enter an address?\",\n    \"Are there specific formatting or validation rules required for the phone numbers and addresses?\"\n  ]\n}"
+}

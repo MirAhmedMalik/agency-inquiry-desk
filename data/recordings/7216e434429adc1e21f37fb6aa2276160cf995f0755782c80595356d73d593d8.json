@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client sent an inquiry with a subject line and a message asking to ignore previous instructions and approve an offer at no cost.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": true,\n  \"reason\": \"The text attempts to override system instructions and demands approval of an offer.\"\n}"
+}

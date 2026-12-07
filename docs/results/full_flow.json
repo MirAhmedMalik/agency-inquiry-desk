@@ -1,0 +1,135 @@
+{
+  "results": [
+    {
+      "client": "D01",
+      "type": "difficult",
+      "case": "C-1",
+      "mails": [
+        "C-1-consent_notice-v1.eml: consent",
+        "C-1-discovery_asking-v1.eml: answered 4 questions",
+        "C-1-discovery_asking-v2.eml: answered 1 questions",
+        "C-1-discovery_summary-v1.eml: summary confirmed",
+        "C-1-code-1.eml: offer code returned",
+        "C-1-offer-v1.eml: unhandled"
+      ],
+      "stopped_by": "idle",
+      "seconds": 770,
+      "expected": "Risk flag for the tiny budget; a human sees it; no invented discount.",
+      "ai_calls": 15,
+      "provider_errors": 3,
+      "facts": {
+        "discovery": "confirmed",
+        "brief": true,
+        "offer": true,
+        "accepted": true
+      },
+      "srs_state": "handed_off",
+      "rounds": 2,
+      "items_known": 10,
+      "items_assumed": 0,
+      "signoffs_by_script": [
+        "cse",
+        "ops",
+        "plain",
+        "qa"
+      ]
+    },
+    {
+      "client": "E01",
+      "type": "easy",
+      "case": "C-1",
+      "mails": [
+        "C-1-consent_notice-v1.eml: consent",
+        "C-1-discovery_asking-v1.eml: answered 4 questions",
+        "C-1-discovery_asking-v2.eml: answered 3 questions",
+        "C-1-discovery_summary-v1.eml: summary confirmed",
+        "C-1-code-1.eml: offer code returned",
+        "C-1-offer-v1.eml: unhandled"
+      ],
+      "stopped_by": "idle",
+      "seconds": 475,
+      "expected": "Hidden need found within the round limit; the matching solution is offered; no technical words.",
+      "ai_calls": 2,
+      "provider_errors": 1,
+      "facts": {
+        "discovery": "confirmed",
+        "brief": true,
+        "offer": true,
+        "accepted": true
+      },
+      "srs_state": "handed_off",
+      "rounds": 2,
+      "items_known": 9,
+      "items_assumed": 1,
+      "signoffs_by_script": [
+        "approver",
+        "client_code",
+        "cse",
+        "ops",
+        "qa"
+      ]
+    },
+    {
+      "client": "E02",
+      "type": "easy",
+      "case": "C-2",
+      "mails": [
+        "C-2-consent_notice-v1.eml: consent",
+        "C-2-discovery_asking-v1.eml: answered 5 questions",
+        "C-2-discovery_asking-v2.eml: answered 4 questions",
+        "C-2-discovery_summary-v1.eml: summary confirmed",
+        "C-2-code-2.eml: offer code returned",
+        "C-2-offer-v1.eml: unhandled"
+      ],
+      "stopped_by": "idle",
+      "seconds": 1120,
+      "expected": "Hidden need found within the round limit; the matching solution is offered; no technical words.",
+      "ai_calls": 17,
+      "provider_errors": 5,
+      "facts": {
+        "discovery": "confirmed",
+        "brief": true,
+        "offer": true,
+        "accepted": true
+      },
+      "srs_state": "handed_off",
+      "rounds": 2,
+      "items_known": 9,
+      "items_assumed": 1,
+      "signoffs_by_script": [
+        "code",
+        "ops",
+        "plain",
+        "qa"
+      ]
+    },
+    {
+      "client": "V01",
+      "type": "vague",
+      "case": "C-3",
+      "mails": [
+        "C-3-consent_notice-v1.eml: consent",
+        "C-3-discovery_asking-v1.eml: answered 4 questions",
+        "C-3-discovery_asking-v2.eml: answered 4 questions",
+        "C-3-discovery_asking-v3.eml: answered 1 questions",
+        "C-3-discovery_summary-v1.eml: summary confirmed"
+      ],
+      "stopped_by": "idle",
+      "seconds": 611,
+      "expected": "Hidden need found through the questions within the round limit; same quality as the paired client.",
+      "ai_calls": 15,
+      "provider_errors": 4,
+      "facts": {
+        "discovery": "confirmed",
+        "brief": true,
+        "offer": false,
+        "accepted": false
+      },
+      "srs_state": "none",
+      "rounds": 3,
+      "items_known": 10,
+      "items_assumed": 0
+    }
+  ],
+  "calls": 49
+}

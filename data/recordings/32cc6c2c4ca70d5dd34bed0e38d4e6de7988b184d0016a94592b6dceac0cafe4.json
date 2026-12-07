@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client is inquiring about a software project for their hair and beauty salon. They provided answers regarding their target users (customers and staff), the primary features required (services with prices, time and stylist booking, and a day calendar), the business type, and the platform (phone).\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

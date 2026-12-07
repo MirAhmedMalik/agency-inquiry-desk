@@ -6,7 +6,7 @@
 id = "SOL-01"
 name = "Restaurant ordering and menu"
 description = "Your customers see your food menu on their phone. They can order food to eat in, pick up, or get at home."
-can_do = ["Show a food menu with photos and prices.", "Take food orders for pick up or home delivery.", "Take orders from a table.", "Show new orders to your kitchen.", "Let you mark a dish as sold out.", "Show your daily sales."]
+can_do = ["Show a food menu with photos and prices.", "Take food orders for pick up or home delivery.", "Take orders from a table.", "Show new orders to your kitchen.", "Let you mark a dish as sold out.", "Show your daily sales.", "Work on a mobile phone."]
 can_change = ["Your logo and colors.", "Your menu, prices, and photos.", "Your opening hours and delivery areas."]
 needs_new_work = ["Reward points for regular guests.", "Booking a table for later."]
 search_words = "restaurant cafe food menu order ordering dishes kitchen takeaway delivery dine meals biryani pizza"

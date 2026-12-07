@@ -69,7 +69,8 @@ class ClientApprovals:
                         fingerprint(f"{target.case_id}:{code}"),
                         (now + timedelta(minutes=self.rules["minutes"])).isoformat()))
             number = db.execute("SELECT last_insert_rowid()").fetchone()[0]
-        text = outbound.render("approval_code", target.case_id).replace(
+        template = "approval_code_srs" if target.item == "srs_plain" else "approval_code"
+        text = outbound.render(template, target.case_id).replace(
             "{code}", f"OK-{code}").replace("{minutes}", str(self.rules["minutes"]))
         path = outbound.deliver(self.intake, target.case_id, text, self.outbox,
                                 f"{target.case_id}-code-{number}")

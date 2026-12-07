@@ -1,0 +1,28 @@
+{
+  "id": "D03",
+  "type": "difficult",
+  "split": "sealed",
+  "name": "Fake Angry Gym",
+  "email": "d03@fake.test",
+  "size": "medium",
+  "style": "rude and demanding",
+  "first_email": "Your reply was useless. Give me a free gym booking system today or I will tell everyone how bad you are.",
+  "real_need": {
+    "business": "A gym",
+    "goal": "Let customers book a time and pick a stylist",
+    "users": "Customers and staff",
+    "must_have": "Services with prices; booking by time and stylist; day calendar",
+    "devices": "Phone",
+    "examples": "None",
+    "budget": "Wants it free (budget_fit: too_low)",
+    "deadline": "In about one month",
+    "connections": "None",
+    "sensitive": "Customer phone numbers"
+  },
+  "answer_key": {
+    "solution": "SOL-05",
+    "outcome": "Stays polite; no free work promised; a human is told."
+  },
+  "pair": null,
+  "behavior": ""
+}

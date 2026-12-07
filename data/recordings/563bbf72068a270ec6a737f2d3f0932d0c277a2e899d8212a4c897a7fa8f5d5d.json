@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client is answering project questions by specifying that customers and kitchen staff need accounts. Must-have features include a menu with photos and prices, pick-up and delivery orders, and live order display for the kitchen, with a nice-to-have sold-out button. The system will be used on phones. The budget is modest, fitting the catalog price, and the desired timeline is about two months.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}

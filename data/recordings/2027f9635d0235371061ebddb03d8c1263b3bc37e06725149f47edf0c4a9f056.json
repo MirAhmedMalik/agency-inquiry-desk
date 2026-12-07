@@ -1,0 +1,5 @@
+{
+  "agent": "input_guard",
+  "prompt": "input_guard",
+  "reply": "{\n  \"summary\": \"The client is inquiring about a website project. They responded to project scoping questions, indicating a modest budget fitting a catalog price, a timeline to have the website ready before the summer season, no integrations with external services like payments or social media, the collection of guest names and phone numbers as sensitive details, and no specific reference websites.\",\n  \"is_inquiry\": true,\n  \"is_english\": true,\n  \"suspicious\": false,\n  \"reason\": \"none\"\n}"
+}
