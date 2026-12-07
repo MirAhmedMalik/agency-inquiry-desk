@@ -90,6 +90,7 @@ tests\services\test_kill_recovery.py: a message whose handling crashed stays "ne
 - In that live run the Back Office used FakeGitHub and FakeCalendar, not real accounts.
 - The live run found two bugs that stand-ins had hidden: the Front Desk re-sent the same brief every 15 s because the receiver answered too slowly (fixed: it now answers "accepted" at once and works in the background), and a wrong "needs_human" in matching because the proof for "mobile phones" was weak (fixed in the catalog).
 - A fast scripted client is blocked by the sender cap (6 mails per hour) and the code limit (3 per document).
+- Human tests with real readers (spec 26.1 item 7) were NOT run. The script and observer sheet are in docs\HUMAN_TESTS.md. Whether non-technical people understand the offer, the requirements document and the solution sheets is therefore only checked by code rules (banned words, sentence length, reading score), not by real people.
 - The Back Office uses FakeGitHub and FakeCalendar: a finished handoff creates nothing real. Real GitHub, Calendar and Gmail are not connected.
 - The dashboard has not been looked at on other browsers or screen sizes. The audit page and the emergency stop were checked in the browser (Edge) on 6 Dec 2026.
 - Only the Input Guard and Discovery were run on the 20 development clients. Risk flags, reminders and change requests are not checked.

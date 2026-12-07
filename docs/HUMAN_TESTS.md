@@ -1,6 +1,6 @@
 # Human tests (spec 26.1 item 7)
 
-Status: script and sheet ready. Results are filled in after the sessions.
+Status: NOT RUN. The script and sheet are ready, but no sessions were held (decision of the student, 7 Dec 2026, because of the deadline). No results exist.
 
 ## Rules
 - Fake data only. No names, phone numbers or emails of the testers are kept. Use T1, T2, T3.

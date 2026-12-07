@@ -42,7 +42,7 @@ All data is fake. Free Gemini tier only.
 | V01 | 15 AI calls, 4 provider errors, matching covered 4 of 6, 2 to a human, no offer (correct stop) |
 | Money spent | 0 USD |
 
-Not yet measured: sealed clients, later stages on the other 16 dev clients, baseline and final runs, frozen quality numbers.
+Not yet measured: human tests (not run), sealed clients, later stages on the other 16 dev clients, baseline and final runs, frozen quality numbers.
 
 ## Charts
 docs\demo\shots\chart_rounds.png (Discovery rounds per client) and docs\demo\shots\chart_needs.png (needs known and assumed per client). Both come from docs\results\dev_clients_discovery.json (scripts\make_charts.py, no key). Bars below 10: S01 went silent as scripted; M02 went to a human after round 1. More charts (cost per model, quality numbers) follow after the live run.
