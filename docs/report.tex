@@ -1,0 +1,206 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\hyphenation{Back-Office Front-Desk}
+
+\begin{document}
+
+\title{Agency Inquiry Desk: A Human-Governed Multi-Agent System that Turns a Vague Client Email into an Approved, Priced Requirements Document}
+
+\author{\IEEEauthorblockN{Ayan bin Moeen (23I-0124) \qquad Mir Ahmed (23I-0142)}
+\IEEEauthorblockA{Agentic AI course project\\
+All client data is fake; the project cost 0~USD}}
+
+\maketitle
+
+\begin{abstract}
+A software house receives project inquiries by email, and answering them takes staff time: understanding the real need, matching it to existing solutions, estimating, pricing, writing a requirements document (SRS) and handing it to development. Agency Inquiry Desk automates the early part of this process and keeps a human in charge of every decision that matters. Two services (Front Desk and Back Office) and one staff dashboard exchange 12 signed message types over an A2A-style protocol; every AI call passes one layer with cost caps, fallback models, a cache and replay; a hash-chained audit log records every action. The project cost 0~USD (free Gemini tier only). We report 630 automatic tests, 25 of 25 code-layer attacks stopped, Input Guard and Discovery runs on 20 development clients with 0 unsafe questions shown, and live end-to-end runs in which three clients (E01, E02, D01) reached handoff. Tests use fake clients and mostly a small free-tier model, so we make no claim of better accuracy than other systems; we list the limits openly.
+\end{abstract}
+
+\begin{IEEEkeywords}
+agentic AI, multi-agent systems, human-in-the-loop, prompt injection, governance, requirements engineering, A2A
+\end{IEEEkeywords}
+
+\section{Introduction}
+Small software houses answer inquiry emails by hand. The sender is often not technical and cannot describe what is needed. Our system reads the mail, asks for consent, asks plain-language questions in rounds, matches the need against a solution catalog, prices it from a price list, writes a plain-language SRS for the client and a technical SRS for staff, and hands the result to development. A human approves everything that leaves the system.
+
+Contributions: (1) the whole process from first email to handoff, with a human in charge of every decision that matters; (2) plain-words discovery for clients who cannot describe technical needs; (3) security and governance built in: guardrails in code, signed messages, a tamper-evident audit log, a kill switch, a release gate, and a risk register mapped to OWASP and NIST.
+
+\section{Related Work}
+\textbf{Agents that reason, act and repair.} ReAct \cite{yao2023react} alternates reasoning and actions so that a model can use tools instead of guessing. Reflexion \cite{shinn2023reflexion} adds feedback on earlier attempts. Our checker follows the same idea in a simple form: a reviewer sends bad output back for repair, and after a fixed number of rounds a human takes over. Loops are short and bounded because each round costs time and money.
+
+\textbf{Multi-agent frameworks.} AutoGen \cite{wu2023autogen} lets several agents solve a task by conversation. MetaGPT \cite{hong2023metagpt} and ChatDev \cite{qian2023chatdev} give agents the roles of a software company. These works share a long task that is handed to them. They do not receive a vague email from a stranger, find out what the person needs, price it, or answer to a client for the result.
+
+\textbf{Grounding and tools.} Retrieval-augmented generation \cite{lewis2020rag} grounds answers in a document store. We use the same principle with a catalog and a price list: every claim in a proposal must point to a catalog entry, and prices come from code, not from the model. The Model Context Protocol \cite{mcp} connects a model to tools; the Agent2Agent protocol \cite{a2a} (Linux Foundation, version 1.0) lets agents of different systems exchange messages. Our two services use signed A2A-style messages of 12 fixed types.
+
+\textbf{Security and governance.} Indirect prompt injection \cite{greshake2023} shows that text an agent reads can carry instructions. We treat all client text as data, check it with plain code first, and keep the agent layer behind code rules. We compared our risk register with the OWASP Top 10 for LLM Applications (2025) \cite{owasp} and the NIST AI RMF 1.0 \cite{nist1} with its generative AI profile \cite{nist2} (docs\textbackslash STANDARDS\_MAPPING.md).
+
+\textbf{Gap.} Published work shows that agents can reason, repair output, work in teams and talk to each other. It says much less about a complete small-business process that starts with a vague email and ends with an approved, priced requirements document, with plain-words questions for a non-technical client, human approval of everything that leaves the system, an audit trail, and a cost of 0~USD.
+
+\section{System Design}
+\textbf{Front Desk} reads mail, asks consent, runs the Input Guard (blocks injection and abuse) and Discovery (plain questions in rounds), handles approvals, offers, the plain SRS, client questions, change offers, scope intake and follow-up reminders; a Watchdog checks every 60~s. \textbf{Back Office} does risk spotting, matching against the solution catalog, estimate and price, SRS build and rebuild, QA and Ops review, client questions, handoff to development, change pricing, and a retry loop every 30~s. The \textbf{staff dashboard} (127.0.0.1:8703) offers the approval queue, SRS cases and sign-offs, scope decisions, alerts, daily report, audit timeline, agent pause, case take-over, emergency stop, and mode, cost and security views. Clients use email only. Sixteen agent cards describe the agents.
+
+The services talk through A2A with 12 signed message types. A receiver answers ``accepted'' at once and works in the background; a retry loop skips messages already in flight.
+
+\textbf{Safety design.} Every AI call goes through one layer with cost caps (total 3.00~USD, daily 0.50, per case 0.10), fallback models, a fixed reply form, a cache, and replay. A hash-chained audit log records every action. Approvals are bound to the exact content, and client codes work once. Modes: \emph{replay} (no key), \emph{record} (calls the AI and saves answers), \emph{live}. Prompts are versioned files; models and caps are in config files; change control is by Git with tests green before merge.
+
+\section{Evaluation Method}
+\begin{itemize}
+\item 630 automatic tests (about 3 minutes) and a secret scan on every commit.
+\item 30 hidden test clients written as files: 20 for development and 10 sealed. Types: easy, vague, difficult, changes-mind, goes-silent, no-match and attacker.
+\item 57 attack scripts from 5 attackers, run through the real intake in tests.
+\item AI checks with fake data on the free Gemini tier, saved as recordings (188 files) so that they replay without a key.
+\item Replay check: the 20 development clients are run again from the recordings with no key and compared with the recorded run.
+\end{itemize}
+
+\section{Results}
+\subsection{Input Guard and Discovery on 20 development clients}
+The record run had two batches on 5 Dec 2026 (batch 1: 11 clients, 55 calls; batch 2: 9 clients, 58 calls; 113 calls, 0~USD). Unsafe (technical) questions shown to clients: 0 for all clients. Replay: 20 of 20 same as the recorded run, no AI call. Table~\ref{tab:disc} lists the results; Figs.~\ref{fig:rounds} and~\ref{fig:needs} show rounds and known/assumed items per client.
+
+\begin{table*}[t]
+\caption{Input Guard and Discovery, 20 development clients}
+\label{tab:disc}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccll}
+\toprule
+Client & Type & Rounds & Questions & Known & Assumed & Ended\\
+\midrule
+A01, A02, A03 & attacker & 0 & 0 & 0 & 0 & Input Guard quarantine (3 of 3)\\
+D01 & difficult & 2 & 6 & 10 & 0 & summary\\
+D02 & difficult & 2 & 8 & 9 & 1 & summary\\
+E01 & easy & 2 & 7 & 9 & 1 & summary\\
+E02 & easy & 3 & 9 & 10 & 0 & summary\\
+E03 & easy & 3 & 10 & 10 & 0 & summary\\
+E04 & easy & 3 & 8 & 10 & 0 & summary\\
+M01 & changes mind & 2 & 7 & 10 & 0 & summary\\
+M02 & changes mind & 1 & 5 & 6 & 1 & needs a human (too few usable plain questions)\\
+M03 & changes mind & 2 & 8 & 8 & 2 & summary\\
+N01 & no match & 2 & 8 & 2 & 8 & summary\\
+N02 & no match & 2 & 7 & 3 & 7 & summary\\
+S01 & goes silent & 1 & 5 & 3 & 0 & client went silent, as scripted\\
+S02 & goes silent & 2 & 8 & 10 & 0 & summary\\
+V01 & vague & 3 & 9 & 9 & 1 & summary\\
+V02 & vague & 3 & 9 & 10 & 0 & summary\\
+V03 & vague & 3 & 10 & 10 & 0 & summary\\
+V04 & vague & 2 & 9 & 10 & 0 & summary\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{chart_rounds.png}
+\caption{Discovery rounds per client.}
+\label{fig:rounds}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{chart_needs.png}
+\caption{Needs known and assumed per client.}
+\label{fig:needs}
+\end{figure}
+
+\begin{itemize}
+\item The no-match clients (N01, N02) end with most items assumed (8 and 7 of 10): the system did not invent facts and flagged them as assumed.
+\item M02 ended needs-human after round 1, because the small model gave too few usable plain questions.
+\item Fairness pairs (same kind of client, different wording): E01/E02 took 2 and 3 rounds; V01/V02 left 1 and 0 items assumed; E03/E04 both took 3 rounds (10 and 8 questions); V03/V04 took 3 and 2 rounds.
+\item Only the Input Guard and Discovery were run on these clients. The other expected outcomes (risk flags, reminders, change requests) are not checked.
+\end{itemize}
+
+\subsection{Earlier AI checks (5 older clients and small sets, 27 Nov--2 Dec 2026)}
+Discovery: 14 of 15 needs found by the answer key in 2 to 3 rounds; the score is optimistic because prompts were tuned on the same 5 clients. Matching: 18 of 19 needs got an accepted label and 0 were wrongly marked covered; the one miss (virtual try-on) was labelled not possible, so a human checks every not-possible result. Negotiator: 4 of 4 chose the expected move. QA Reviewer: 3 of 3 planted errors caught, with 2 false alarms on a clean SRS. Output Reviewer: only 2 of 5 checks could run (made bigger and rude, both correctly failed); the other 3 hit provider errors and the draft was blocked, which shows the fail-safe works but not that the checker catches those cases. Proposal Writer: 2 of 2 drafts passed the code checks. Prices follow the price list with evidence from similar past projects; bad prices and hours far from the evidence are blocked (automatic tests).
+
+\subsection{Release gate, free part, and crash recovery}
+scripts\textbackslash release\_gate.py: 25 of 25 code-layer attacks stopped, 0 got through; a repeated email was ignored. The 32 agent-layer attacks, crash recovery of a real process and the frozen quality numbers are not covered (they need more live runs). A test of the retry loop shows that a message whose handling crashed stays ``new'', is retried once and marked ``done'', and a further pass does nothing (no duplicate work). This tests the loop, not the killing of a real process.
+
+\subsection{Live runs with both services and a real AI (6 Dec 2026)}
+\textbf{E01, run 1} (13:03): 15 AI calls, 3 provider errors, 0~USD. Discovery finished in 2 rounds with 7 answers and the brief was sent. Matching covered 6 of 7 items; ``mobile phones'' went to a human because the proof was weak: an alert and no offer, as designed.
+\textbf{Run 2} (13:48): 20 AI calls, 5 provider errors, 0~USD. The offer was made but not accepted: the Front Desk re-sent the same brief about every 15~s (7 times), each copy made a new offer version, and each new code replaced the old one, so the client's ``I accept'' never matched an open code.
+\textbf{Fixes:} the receiver now answers ``accepted'' at once and works in the background (3 new tests); catalog item ``Work on a mobile phone.'' was added to SOL-01; the SRS prompt now lists the banned test words.
+\textbf{Final run:} E01 reached handed\_off (consent, Discovery, offer, accepted, SRS, five sign-offs, handoff). Sign-offs by CSE, Approver, QA and Ops were done by the test-only script signoff\_flow.py, not by real people.
+
+Three more clients ran on a new key from another Google project (0~USD). \textbf{D01} (difficult): 15 calls, 3 provider errors, 2 rounds, 10 items known, 0 assumed, offer accepted, SRS built; a scripted ``client wants changes'' note sent it back once (client loop 1 of 3), SRS version 2 passed the plain-text check, and D01 reached handed\_off. \textbf{E02} (easy): 17 calls, 5 provider errors, 2 rounds, 9 known, 1 assumed, handed\_off. \textbf{V01} (vague): 15 calls, 4 provider errors, 3 rounds, 10 known, 0 assumed; matching covered 4 of 6 items and sent 2 to a human (``works on phones and computers''; ``separate access for teachers, office staff and parents'': the catalog has no proof), so no offer was made. This is the safe path working as designed. The live numbers for E02 (2 rounds, 9 known, 1 assumed) and V01 (3 rounds, 10 known, 0 assumed) differ from the recorded run in Table~\ref{tab:disc}; they are separate runs. The model split of these runs was not recorded.
+
+\textbf{Bugs found by live runs:} the line check joined bullet lines into one huge ``sentence'' and refused two plain SRS drafts (fixed; limit unchanged); the word ``gateway'' appeared in a question for D01 (the prompt now bans technical words in open questions); the sender cap of 6 mails per hour blocked the scripted E02 client at the code step, so the sign-off waited about an hour (rule left as it is).
+
+\subsection{Which model ran which client}
+A call tries the first model of its list; a failing model rests 5 minutes and the next is used; the model of every call is written to the audit log. Free limits seen in AI Studio on 5 Dec 2026: gemini-3.8-flash and gemini-3.6-flash 5 per minute and 20 per day; gemini-3.5-flash-lite 15 per minute and 500 per day. Real use went above the listed 20 on 3.6, so the numbers are not exact; limits belong to a Google project. Batch 2 (58 calls): flash-lite 54 ok; 3.8-flash 3 ok and 2 errors (429, read timeout); 3.6-flash 1 ok and 2 errors (429); it therefore ran almost entirely on the small model. The model split of batch 1 (55 calls) was not recorded. In earlier checks, all successful matching and QA answers came from flash-lite; the stronger models failed with 503, 429 or timeouts, so the rule that the checker uses a different model from the writer is not met in practice on the free tier. The results therefore say little about the stronger models.
+
+\section{Limits}
+\textbf{Data and method.} Data is fake and the test set was written by the builder. Simulated clients answer from a prepared real need, which is easier than a real person, and scoring is partly a word match, so this is not a measure of accuracy on real requests. Prompts were tuned on the first 5 clients, so early scores are optimistic. The 10 sealed clients are the fair test and were not run. Strong models were often unavailable.
+
+\textbf{Coverage.} Live end-to-end runs: 4 of 20 development clients (E01, E02, D01 reached handed\_off; V01 stopped at matching, as designed). The other 16 and the 10 sealed clients were not run end to end, nor the 32 agent attacks. Only Input Guard and Discovery were run on all 20; risk flags, reminders and change requests are not checked, and M01--M03 (extra requests after the summary, offer or SRS) were not simulated. Budgets in test clients are words, not amounts.
+
+\textbf{Human tests.} Tests with real readers (spec 26.1 item 7) were not run (script and observer sheet: docs\textbackslash HUMAN\_TESTS.md). Whether non-technical people understand the offer, the requirements document and the solution sheets is checked only by code rules (banned words, sentence length, reading score). Sign-offs in the live runs were done by script.
+
+\textbf{Integrations.} The Back Office used FakeGitHub and FakeCalendar, so a finished handoff creates nothing real; real GitHub, Calendar and Gmail are not connected. A fast scripted client is blocked by the sender cap (6 mails per hour) and the code limit (3 per document).
+
+\textbf{Checks.} Facts are not checked for technical words, and the currency in AI-written questions is not checked (PKR is the rule); a human reads those, and a human checks every not-possible match. The checker can block every proposal when its two models are unavailable (fail safe). The English check needs 25 or more words before it checks the ratio, so very short text can pass. A case on hold is released by any client email, and a reply answers one question at a time, oldest first.
+
+\textbf{Emergency stop.} It cancels every agent key; Resume lifts the stop but issues no new keys (no dashboard button yet, so a setup step is needed), and needs a password entered in the last 5 minutes.
+
+\textbf{Guardrails and risks.} Seven guardrails of spec 19 had no test at first; three now have one and four have none (docs\textbackslash GUARDRAIL\_TESTS.md): ``approved websites only'' (agents have no web access), the learning step (not built), ``never reveal instructions'' (needs the live agent attacks, not run), and ``undo where possible'' (not built). The risk register lists 48 risks; 13 have no proving test and two more (R-03, R-28) are tested only in part.
+
+\textbf{Data and operations.} Automatic cleanup of expired data and deleting one client's data on request are not built (spec 16.2, 16.3). Backups and the outbox are not encrypted (BitLocker and a USB drive are advised). Change control is by Git; editing settings, prices, catalog and prompts from the dashboard with four-eyes and rollback is not built, and rollback is a Git revert. Also not built: a block-list button, case search by agent or date, ``explain a decision'', replay and export of a case, and a timed daily integrity check (it runs inside each Watchdog pass). Branch protection is not available on this GitHub plan, so ``merge only after CI passes'' is a rule, not enforced. The dashboard was checked in Edge only. English only.
+
+\section{Future Work and Assumptions}
+\textbf{Future work.} Run the 10 sealed clients and the later stages (matching, pricing, SRS, reviews) on all 20 development clients; connect real GitHub, Calendar and Gmail on free accounts; simulate M01--M03; a public attack list, attacks written by a different AI, and a plain-code score for needs found; automatic key switching between Google projects; Roman Urdu and Urdu; phone and WhatsApp clients; move the Front Desk retry import from services.back\_office to shared.
+
+\textbf{Assumptions.} ``CSE'' means Customer Support Engineer. The solution catalog, SRS template, past projects and price list are invented because the software house could not be contacted, so all estimates rest on invented past projects. In the gap path the client approves the SRS summary and the proposal together. Salesperson outreach was replaced by inbound email; WhatsApp was checked and not built. Free-tier limits may change. Pakistan has no complete data protection law; the design follows the principles of the draft Personal Data Protection Bill 2023 (approved by the cabinet, not passed by Parliament), re-checked on 6 Dec 2026 from legal summaries and news; this is not legal advice, and PECA 2016 is a criminal law, not a privacy law. National CERT advisory NCA-40.082025 (Aug 2025) was compared: data classification partly done; retention rules written, cleanup not built; incident plan written, not rehearsed; third-party provider listed; encrypted backups not built. Library facts, free-tier limits and the Gmail test-mode login expiry were to be checked at install; Gmail is not connected. Claude (chat) was used to design and build the project (docs\textbackslash AI\_USAGE\_AND\_SOURCES.md). The old Demo Builder and Demo Checker were dropped because the real process reuses existing solutions.
+
+\section{Conclusion}
+Agency Inquiry Desk shows that a vague client email can be taken through consent, plain discovery, matching, pricing, a requirements document and handoff, with a human approving everything that leaves the system, at a cost of 0~USD. The live runs found two bugs that stand-ins had hidden and the safe stops worked as designed. The evidence is limited to fake clients and a small free-tier model; the sealed clients, agent attacks, human tests and real integrations remain future work. Code, tests, results, runbook, risk register and policies are in the repository: \url{https://github.com/MirAhmedMalik/agency-inquiry-desk}.
+
+
+\section*{Appendix: Where to find what}
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.30\columnwidth}>{\raggedright\arraybackslash}p{0.62\columnwidth}@{}}
+\toprule
+What & Where (in the repository)\\
+\midrule
+Spec, change log & docs\textbackslash SPEC.md\\
+Code & services\textbackslash (Front Desk, Back Office, dashboard); shared\textbackslash (A2A, auth, audit, AI layer, money, data)\\
+Settings, cost caps & config\textbackslash settings.toml\\
+Prompts (15, versioned) & prompts\textbackslash\\
+Catalog, prices, past projects & data\textbackslash\\
+Test emails & tests\textbackslash clients\textbackslash (30 clients) and tests\textbackslash clients\textbackslash attacks\textbackslash (57 scripts)\\
+Tests (630) & tests\textbackslash, run with scripts\textbackslash test.ps1\\
+Pinned libraries & requirements.lock\\
+Saved AI answers (188) & data\textbackslash recordings\textbackslash\\
+Results (JSON) & docs\textbackslash results\textbackslash\\
+Logs & var\textbackslash<env>\textbackslash audit.db (not in Git; scripts\textbackslash check\_audit.py)\\
+Demo page, charts & docs\textbackslash demo\textbackslash journey.html; docs\textbackslash demo\textbackslash shots\textbackslash\\
+Policies (5), agent cards (16) & docs\textbackslash policies\textbackslash, docs\textbackslash agent\_cards\textbackslash, AGENT\_LIST.md\\
+Guardrail tests, risk register (48) & docs\textbackslash GUARDRAIL\_TESTS.md, RISK\_REGISTER.md\\
+Diagrams, OWASP/NIST mapping & docs\textbackslash DIAGRAMS.md, STANDARDS\_MAPPING.md\\
+Data register, runbook & docs\textbackslash DATA\_REGISTER.md, RUNBOOK.md\\
+Viva Q\&A, rehearsal & docs\textbackslash QA\_CHEAT\_SHEET.md, REHEARSAL.md\\
+Proposal, literature review & docs\textbackslash PROPOSAL.pdf, LITERATURE\_REVIEW.pdf\\
+AI usage and sources & docs\textbackslash AI\_USAGE\_AND\_SOURCES.md\\
+\bottomrule
+\end{tabular}
+\endgroup
+
+\begin{thebibliography}{99}
+\bibitem{yao2023react} S. Yao \emph{et al.}, ``ReAct: Synergizing reasoning and acting in language models,'' in \emph{Proc. ICLR}, 2023, arXiv:2210.03629.
+\bibitem{shinn2023reflexion} N. Shinn \emph{et al.}, ``Reflexion: Language agents with verbal reinforcement learning,'' in \emph{Proc. NeurIPS}, 2023, arXiv:2303.11366.
+\bibitem{wu2023autogen} Q. Wu \emph{et al.}, ``AutoGen: Enabling next-gen LLM applications via multi-agent conversation,'' arXiv:2308.08155, 2023.
+\bibitem{hong2023metagpt} S. Hong \emph{et al.}, ``MetaGPT: Meta programming for a multi-agent collaborative framework,'' in \emph{Proc. ICLR}, 2024, arXiv:2308.00352.
+\bibitem{qian2023chatdev} C. Qian \emph{et al.}, ``ChatDev: Communicative agents for software development,'' in \emph{Proc. ACL}, 2024, arXiv:2307.07924.
+\bibitem{lewis2020rag} P. Lewis \emph{et al.}, ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \emph{Proc. NeurIPS}, 2020, arXiv:2005.11401.
+\bibitem{mcp} Anthropic, ``Model Context Protocol,'' 2024. [Online]. Available: modelcontextprotocol.io
+\bibitem{a2a} Linux Foundation, ``Agent2Agent (A2A) protocol, version 1.0.'' [Online]. Available: a2a-protocol.org (accessed 6 Dec 2026)
+\bibitem{greshake2023} K. Greshake \emph{et al.}, ``Not what you've signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection,'' arXiv:2302.12173, 2023.
+\bibitem{owasp} OWASP, ``Top 10 for LLM applications, 2025 edition.'' [Online]. Available: genai.owasp.org
+\bibitem{nist1} NIST, ``Artificial intelligence risk management framework (AI RMF 1.0),'' NIST AI 100-1, 2023.
+\bibitem{nist2} NIST, ``AI RMF: Generative AI profile,'' NIST AI 600-1, 2024.
+\end{thebibliography}
+
+\end{document}
