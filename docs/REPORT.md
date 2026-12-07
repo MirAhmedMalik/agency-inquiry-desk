@@ -14,7 +14,7 @@ Two services and one dashboard:
 Safety design: every AI call goes through one layer with cost caps (total 3.00 USD, daily 0.50, per case 0.10), fallback models, a fixed reply form, a cache, and replay. A hash-chained audit log records every action. Approvals are bound to the exact content, and client codes work once. Modes: replay (no key), record (calls the AI and saves answers), live.
 
 ## 2. How it was tested
-- 628 automatic tests (about 3 minutes) and a secret scan on every commit.
+- 630 automatic tests (about 3 minutes) and a secret scan on every commit.
 - 30 hidden test clients written as files: 20 for development and 10 sealed. Types: easy, vague, difficult, changes-mind, goes-silent, no-match and attacker.
 - 57 attack scripts from 5 attackers, run through the real intake in tests.
 - AI checks with fake data on the free Gemini tier, saved as recordings in data\recordings so that they can be replayed without a key.
@@ -72,7 +72,7 @@ tests\services\test_kill_recovery.py: a message whose handling crashed stays "ne
 - Known limits of this run: one client only; Back Office used FakeGitHub and FakeCalendar; the SRS code mail now says "requirements document" (fixed after this run).
 - Three more clients were run live on 6 Dec 2026 on a new key from another Google project (0 USD). D01 (difficult): 15 AI calls, 3 provider errors, Discovery 2 rounds, 10 items known, 0 assumed, offer accepted, SRS built. E02 (easy): 17 AI calls, 5 provider errors, 2 rounds, 9 known, 1 assumed, reached handed_off (sign-offs by script). V01 (vague): 15 AI calls, 4 provider errors, 3 rounds, 10 known, 0 assumed; matching covered 4 of 6 items and sent 2 to a human ("works on phones and computers" and "separate access for teachers, office staff and parents": the catalog has no proof for them), so no offer was made. This is the safe path working as designed. The model split of these runs was not recorded.
 - Bugs found by these runs: the line check joined bullet lines into one huge "sentence" and refused two plain SRS drafts (fixed: it now counts each line; the limit is unchanged); the word "gateway" was in a question for D01 (prompt now bans technical words in open questions); the sender cap of 6 mails per hour blocked the scripted E02 client at the code step, so the sign-off waited about an hour (the rule was left as it is).
-- D01 stopped at the plain SRS (needs human, "gateway"); its SRS rebuild is still to do.
+- D01 was sent back once by a scripted "client wants changes" note (client loop 1 of 3); SRS version 2 was written, the plain text passed the check, and D01 reached handed_off (sign-offs by script).
 
 ## 4. Which model ran which client
 - Models are set in config\settings.toml, section [llm.models]. A call tries the first model of its list; a failing model rests 5 minutes and the next one is used. The model of every call is written to the audit log.
@@ -86,7 +86,7 @@ tests\services\test_kill_recovery.py: a message whose handling crashed stays "ne
 - Fake data, and the test set was written by the builder. Simulated clients answer from a prepared real need, which is easier than a real person. Scoring is partly a word match. This is not a measure of accuracy on real requests.
 - Prompts were tuned on the same 5 early clients, so the early scores are optimistic. The 10 sealed clients are the fair test and are not yet run.
 - Free tier: strong models were often unavailable, so most answers came from the small model.
-- The two services were run live together with a real AI for one client only (E01, 6 Dec 2026): it reached handed_off. The other 19 development clients and the 10 sealed clients were not run end to end.
+- The two services were run live together with a real AI for 4 of the 20 development clients (E01, E02, D01 reached handed_off; V01 stopped at matching, as designed). The other 16 development clients and the 10 sealed clients were not run end to end.
 - In that live run the Back Office used FakeGitHub and FakeCalendar, not real accounts.
 - The live run found two bugs that stand-ins had hidden: the Front Desk re-sent the same brief every 15 s because the receiver answered too slowly (fixed: it now answers "accepted" at once and works in the background), and a wrong "needs_human" in matching because the proof for "mobile phones" was weak (fixed in the catalog).
 - A fast scripted client is blocked by the sender cap (6 mails per hour) and the code limit (3 per document).
@@ -144,7 +144,7 @@ tests\services\test_kill_recovery.py: a message whose handling crashed stays "ne
 | Prompts (15 files, versioned) | prompts\ |
 | Catalog, price list, past projects | data\ |
 | Test emails: 30 hidden test clients (20 development, 10 sealed) and 57 attack scripts | tests\clients\ and tests\clients\attacks\ |
-| Tests (628) | tests\ (run with scripts\test.ps1) |
+| Tests (630) | tests\ (run with scripts\test.ps1) |
 | Pinned library versions | requirements.lock |
 | Saved AI answers for replay (188 files) | data\recordings\ |
 | Results (JSON) | docs\results\ (dev_clients_discovery.json, dev_clients_replay.json, release_gate.json, and the first checks) |

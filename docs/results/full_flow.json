@@ -23,12 +23,15 @@
         "offer": true,
         "accepted": true
       },
-      "srs_state": "client_approval",
+      "srs_state": "handed_off",
       "rounds": 2,
       "items_known": 10,
       "items_assumed": 0,
       "signoffs_by_script": [
-        "cse"
+        "cse",
+        "ops",
+        "plain",
+        "qa"
       ]
     },
     {
