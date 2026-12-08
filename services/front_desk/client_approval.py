@@ -22,6 +22,10 @@ from shared.database import connect
 # no letters or digits that look alike
 ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # pragma: allowlist secret (just letters)
 CODE = re.compile(rf"\bOK-([{ALPHABET}]{{8}})\b", re.IGNORECASE)
+# a short mail that asks for a new code, for example "please send a new code"
+NEW_CODE = re.compile(r"\b(new|another|fresh|resend|re-send)\b.{0,25}\bcode\b"
+                      r"|\bcode\b.{0,30}\b(expired|not work|did not work|didn't work|"
+                      r"doesn't work|no longer work|again)\b", re.IGNORECASE)
 
 
 class ClientApprovals:
@@ -93,11 +97,11 @@ class ClientApprovals:
         code, "approved", or the reason it was refused."""
         match = CODE.search(new_words)
         if match is None:
-            return None
+            return self._new_code_request(outcome, new_words)
         # only intake's verified sender of this case ever gets status "ready"
         if outcome.status != "ready" or outcome.case_id is None:
             return "this email may not approve anything"
-        case_id, reason = outcome.case_id, None
+        case_id, reason, reissue = outcome.case_id, None, None
         with connect(self.db_path) as db:
             row = db.execute("SELECT id, item, version, content_hash, fingerprint, expires,"
                              " wrong FROM client_codes WHERE case_id = ? AND status = 'open'",
@@ -108,6 +112,7 @@ class ClientApprovals:
                 number, item, version, wanted, stored, expires, wrong = row
                 if self.clock.now() >= datetime.fromisoformat(expires):
                     reason = "the code has expired"
+                    reissue = (case_id, item, version, wanted)  # sent after this connection closes
                 elif not secrets.compare_digest(
                         stored, fingerprint(f"{case_id}:{match.group(1).upper()}")):
                     wrong += 1
@@ -123,9 +128,40 @@ class ClientApprovals:
                                    (self.clock.now().isoformat(), number))
                     except Denied as problem:
                         reason = str(problem)
+        if reissue:
+            reason += self._reissue(*reissue)
         self.audit.append("client", "client_code.check", "refused" if reason else "approved",
                           case_id=case_id, details={"reason": reason or ""})
         return reason or "approved"
+
+    def _reissue(self, case_id, item, version, wanted_hash) -> str:
+        """A client whose code ran out gets a new one, within the cap of codes per document."""
+        try:
+            self.send_code(Target("approve_outgoing", case_id, item, version, wanted_hash))
+        except Denied as problem:
+            return f"; no new code sent ({problem})"
+        return "; a new code was sent"
+
+    def _new_code_request(self, outcome: Outcome, new_words: str) -> str | None:
+        """A short mail that asks for a new code. Returns None if it is not one."""
+        if len(new_words) > 200 or not NEW_CODE.search(new_words):
+            return None
+        if outcome.status != "ready" or outcome.case_id is None:
+            return None
+        with connect(self.db_path) as db:
+            row = db.execute("SELECT item, version, content_hash, status FROM client_codes"
+                             " WHERE case_id = ? ORDER BY id DESC LIMIT 1",
+                             (outcome.case_id,)).fetchone()
+        if row is None or row[3] == "confirmed":
+            return None
+        if row[3] == "locked":  # a lockout after wrong tries is never undone by a mail
+            reason, result = "the code is locked after wrong tries: a human must step in", "refused"
+        else:
+            note = self._reissue(outcome.case_id, *row[:3])
+            reason, result = "new code requested" + note, "refused" if "no new code" in note else "sent"
+        self.audit.append("client", "client_code.request", result, case_id=outcome.case_id,
+                          details={"reason": reason})
+        return reason
 
     def is_approved(self, case_id: str, item: str) -> bool:
         """True only if the client approved the NEWEST version of this item."""
