@@ -24,6 +24,14 @@ CREATE TABLE controls (key TEXT PRIMARY KEY, value TEXT);
 class FakeAudit:
     def __init__(self):
         self.rows = []
+        self.pruned = []
+        self.refuse = None
+
+    def prune(self, before):
+        if self.refuse:
+            raise ValueError(self.refuse)
+        self.pruned.append(before)
+        return 0
 
     def append(self, actor, action, result, **kw):
         self.rows.append((actor, action, result, kw))

@@ -14,6 +14,7 @@ import json
 import re
 import secrets
 import sqlite3
+from datetime import datetime, timezone
 from pathlib import Path
 
 from shared.clock import Clock
@@ -33,9 +34,17 @@ CREATE TABLE IF NOT EXISTS audit (
 );
 CREATE TRIGGER IF NOT EXISTS audit_no_update BEFORE UPDATE ON audit
     BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;
-CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit
-    BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;
 """
+DELETE_TRIGGER = """CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit
+    BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;"""
+# Remembers the last pruned record (number and hash), signed with the audit key.
+ANCHOR_TABLE = """CREATE TABLE IF NOT EXISTS audit_anchor (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    seq INTEGER NOT NULL,
+    hash TEXT NOT NULL,
+    sig TEXT NOT NULL
+);"""
+SCHEMA += "\n" + DELETE_TRIGGER + "\n" + ANCHOR_TABLE + "\n"
 FIELDS = "seq, at, case_id, actor, action, result, details, versions"
 START = "0" * 64
 
@@ -63,6 +72,14 @@ def hide_personal(value):
     if isinstance(value, (list, tuple)):
         return [hide_personal(v) for v in value]
     return value
+
+
+def _moment(text):
+    try:
+        moment = datetime.fromisoformat(str(text).replace("Z", "+00:00"))
+    except ValueError:
+        return None  # a time that cannot be read never causes a deletion
+    return moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
 
 
 def create_key(path: Path) -> None:
@@ -129,14 +146,29 @@ class AuditLog:
     def verify(self) -> list[str]:
         """Return the problems found. An empty list means the chain is intact."""
         with connect(self.db_path) as db:
-            rows = db.execute(f"SELECT {FIELDS}, hash FROM audit ORDER BY seq").fetchall()
-            # read under the same lock as the records
+            return self._problems(db)
+
+    def _problems(self, db) -> list[str]:
+        rows = db.execute(f"SELECT {FIELDS}, hash FROM audit ORDER BY seq").fetchall()
+        # read under the same lock as the records
+        try:
+            text = self.checkpoint_path.read_text(encoding="utf-8")
+        except OSError:
+            text = ""
+        db.execute(ANCHOR_TABLE)
+        anchor = db.execute("SELECT seq, hash, sig FROM audit_anchor WHERE id = 1").fetchone()
+        start, previous = 0, START
+        if anchor is not None:  # records before the anchor were pruned on purpose
+            start, anchor_hash, signature = anchor
             try:
-                text = self.checkpoint_path.read_text(encoding="utf-8")
-            except OSError:
-                text = ""
-        previous, hashes = START, {0: START}
-        for expected, (*row, stored) in enumerate(rows, start=1):
+                intact = hmac.compare_digest(self._sign("anchor", start, anchor_hash), signature)
+            except TypeError:
+                intact = False
+            if not intact:
+                return ["anchor was changed"]
+            previous = anchor_hash
+        hashes = {start: previous}
+        for expected, (*row, stored) in enumerate(rows, start=start + 1):
             if row[0] != expected:
                 return [f"record {expected} is missing"]
             if not hmac.compare_digest(self._sign(previous, *row), stored):
@@ -152,6 +184,35 @@ class AuditLog:
         if hashes.get(mark["seq"]) != mark["hash"]:
             return ["records were removed or replaced at the end of the log"]
         return []
+
+    def prune(self, before) -> int:
+        """Remove the oldest unbroken run of records older than `before` (a time or ISO text).
+        The newest record always stays. Refuses if the chain is not intact. The delete block is
+        lifted only inside this one transaction and put back before it ends. A signed anchor
+        keeps the last removed record's number and hash so verify() can start from it."""
+        limit = _moment(before.isoformat() if hasattr(before, "isoformat") else before)
+        if limit is None:
+            raise ValueError("prune needs a readable time")
+        with connect(self.db_path) as db:
+            problems = self._problems(db)
+            if problems:
+                raise ValueError("audit log is not intact, nothing pruned: " + problems[0])
+            rows = db.execute("SELECT seq, at, hash FROM audit ORDER BY seq").fetchall()
+            cut = None
+            for seq, at, stored in rows[:-1]:  # the newest record is never removed
+                moment = _moment(at)
+                if moment is None or moment >= limit:
+                    break
+                cut = (seq, stored)
+            if cut is None:
+                return 0
+            db.execute("DROP TRIGGER IF EXISTS audit_no_delete")
+            count = db.execute("DELETE FROM audit WHERE seq <= ?", (cut[0],)).rowcount
+            db.execute("INSERT OR REPLACE INTO audit_anchor (id, seq, hash, sig) VALUES (1, ?, ?, ?)",
+                       (cut[0], cut[1], self._sign("anchor", cut[0], cut[1])))
+            db.execute(DELETE_TRIGGER)
+        self.append("system", "audit.prune", "pruned", details={"records": count, "up_to": cut[0]})
+        return count
 
     def read(self, case_id: str | None = None, *, viewer: str) -> list[dict]:
         """Records in order. Looking at the log is itself recorded."""

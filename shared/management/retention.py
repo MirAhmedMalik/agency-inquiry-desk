@@ -1,7 +1,7 @@
 """Retention cleanup (spec 16.2), plain code, no LLM.
 Raw emails in mail/processed: 30 days. Case data: 90 days after the case is Closed, Declined or
 Cancelled, and 90 days after the last mail for a case that went cold. A project that is ready or
-handed off is never cold. The audit log is not touched here. Runs once a week."""
+handed off is never cold. The audit log is only pruned (AuditLog.prune keeps the chain valid). Runs once a week."""
 
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -12,6 +12,7 @@ from shared.management.client_rights import erase_rows
 MAIL_DAYS = 30
 CASE_DAYS = 90
 EVERY_DAYS = 7
+AUDIT_DAYS = 365  # audit records older than this are pruned (spec 16.2)
 FINISHED = ("Closed", "Declined", "Cancelled")
 RUNNING = ("ready", "handed_off")
 
@@ -88,6 +89,11 @@ def run(db_path, mail_folder, audit, now: datetime | None = None, apply: bool = 
             pass
     if mails:
         audit.append("system", "retention.mail", "deleted", details={"files": deleted})
+    if hasattr(audit, "prune"):
+        try:
+            audit.prune(now - timedelta(days=AUDIT_DAYS))
+        except ValueError as problem:  # a broken chain is never pruned; say so and go on
+            audit.append("system", "retention.audit", "refused", details={"why": str(problem)[:200]})
     return {"cases": cases, "mail_files": deleted}
 
 
