@@ -366,3 +366,82 @@ def test_the_block_button_shows_only_to_those_who_may_block(world):
     assert "Block this sender" not in client.get("/client/C-1").text
     client.cookies.set("session", world.login("owner"))
     assert "Block this sender" in client.get("/client/C-1").text
+
+# ---- using the audit log (spec 20): search, explain, step through, export ----
+
+def log_world(world):
+    world.audit.append("matching", "match", "saved", case_id="C-1", details={"labels": 3})
+    world.audit.append("estimator", "llm.call", "provider error", case_id="C-1", details={"usd": 0})
+    world.audit.append("input_guard", "email.in", "ready", case_id="C-2", details={"reason": "ok"})
+    return world.audit.append("estimator", "llm.call", "ok", case_id="C-1", details={"usd": 0})
+
+
+def test_log_search_by_agent_event_and_date(world):
+    from shared.management import log_tools
+    log_world(world)
+    rows = world.audit.read(None, viewer="staff:owner")
+    assert {r["actor"] for r in log_tools.search(rows, agent="estim")} == {"estimator"}
+    assert {r["action"] for r in log_tools.search(rows, event="the AI was asked")} == {"llm.call"}
+    assert log_tools.search(rows, start="2026-12-03") == []
+    assert len(log_tools.search(rows, start="2026-12-02", end="2026-12-02")) >= 4
+    with pytest.raises(ValueError):
+        log_tools.search(rows, start="yesterday")
+
+
+def test_log_explain_shows_the_record_and_what_came_before(world):
+    from shared.management import log_tools
+    seq = log_world(world)
+    info = log_tools.explain(world.audit.read(None, viewer="staff:owner"), seq)
+    assert info["row"]["seq"] == seq and info["row"]["case_id"] == "C-1"
+    assert info["before"] and all(b["case_id"] == "C-1" and b["seq"] < seq for b in info["before"])
+    with pytest.raises(ValueError):
+        log_tools.explain(world.audit.read(None, viewer="staff:owner"), 99999)
+
+
+def test_log_marks_problems_and_exports_valid_json(world):
+    import json
+    from shared.management import log_tools
+    log_world(world)
+    rows = [r for r in world.audit.read("C-1", viewer="staff:owner")]
+    assert [log_tools.problem(r) for r in rows if r["action"] == "llm.call"] == [True, False]
+    assert len(json.loads(log_tools.export_json(rows))) == len(rows)
+    assert log_tools.plain("some_new.action") == "some new: action"
+
+
+def log_client(world, who):
+    from starlette.testclient import TestClient
+    from services.dashboard.app import build_app
+    ctx = SimpleNamespace(auth=world.auth, panel=world.panel, overview=world.overview,
+                          audit=world.audit, queue=SimpleNamespace(waiting=lambda: []))
+    client = TestClient(build_app(ctx), base_url="http://127.0.0.1")
+    client.cookies.set("session", world.login(who))
+    return client
+
+
+def test_log_pages_work_for_the_owner(world):
+    seq = log_world(world)
+    client = log_client(world, "owner")
+    assert "estimator" in client.get("/audit?agent=estimator").text
+    assert client.get("/audit?from=yesterday").status_code == 400
+    assert "Why (what was logged)" in client.get(f"/audit/row/{seq}").text
+    assert client.get("/audit/row/99999").status_code == 404
+    page = client.get("/audit/replay/C-1")
+    assert page.status_code == 200 and "First problem" in page.text
+    export = client.get("/audit/export?case=C-1")
+    assert export.status_code == 200 and "attachment" in export.headers["content-disposition"]
+    assert export.json()[0]["case_id"] == "C-1"
+    assert client.get("/audit/export").status_code == 400
+
+
+def test_log_pages_are_closed_to_other_roles(world):
+    seq = log_world(world)
+    client = log_client(world, "cse")
+    for path in (f"/audit/row/{seq}", "/audit/replay/C-1", "/audit/export?case=C-1"):
+        assert client.get(path).status_code == 403, path
+
+
+def test_the_viewer_may_use_the_log_pages(world):
+    seq = log_world(world)
+    client = log_client(world, "viewer")
+    assert client.get(f"/audit/row/{seq}").status_code == 200
+    assert client.get("/audit/replay/C-1").status_code == 200
