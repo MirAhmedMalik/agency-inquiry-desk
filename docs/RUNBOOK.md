@@ -56,11 +56,11 @@ Run the hidden Read-Host block that rewrites the GEMINI_API_KEY line in .env. Ne
 ## 9. Checks
 - All tests (about 3 minutes, includes the secret scan): .\scripts\test.ps1
 - Replay check of the 20 dev clients (no key, no AI call): .\.venv\Scripts\python.exe scripts\run_dev_clients_replay.py
-- Demo page (no key): .\.venv\Scripts\python.exe scripts\build_demo.py --tests 621
+- Demo page (no key): .\.venv\Scripts\python.exe scripts\build_demo.py --tests 716
 - Demo dashboard: scripts\demo_dashboard.py with build, start or code <user>. Close the dashboard window before a rebuild.
 
 ## 10. Known limits (see the report)
-- The Back Office currently uses FakeGitHub and FakeCalendar: a finished handoff creates nothing real.
+- The Back Office uses the real GitHub and Calendar only when their credentials exist (section "Real accounts" at the end); otherwise it uses FakeGitHub and FakeCalendar and a finished handoff creates nothing real.
 - Clients use email only. English only.
 ## 11. Backup and restore (spec 21.12 and 16.2)
 What is backed up: audit.db, audit.checkpoint, audit.key, field.key, main.db and keys\*.key of the current environment (var\<env>). The checkpoint is needed: without it the audit chain check on the copy fails.
@@ -73,7 +73,7 @@ Restore (stop Front Desk, Back Office and the dashboard first):
     2. Copy the files from the chosen backups\ folder back into var\<env>, keeping the sub folder keys\.
     3. Run .\.venv\Scripts\python.exe scripts\check_audit.py to check the audit chain.
     4. Start the services again.
-Limits: the copies are not encrypted (spec asks for encrypted backups), so keep them on the USB drive and use BitLocker. Retention (spec 16.2): backups follow the same rules as the data. Check a backup with: .\.venv\Scripts\python.exe scripts\verify_backup.py (file hashes plus the audit chain on the copy).
+Encrypted copy: run backup.py --encrypt (it asks for a passphrase of at least 12 characters; the passphrase is never stored, so keep it safe). Restore it with scripts\restore_backup.py (same passphrase). Plain copies are not encrypted, so keep those on the USB drive and use BitLocker. Retention (spec 16.2): backups follow the same rules as the data. Check a backup with: .\.venv\Scripts\python.exe scripts\verify_backup.py (file hashes plus the audit chain on the copy).
 
 ## 12. Incident (spec 21.7, policy 5)
 1. Stop it: EMERGENCY STOP (section 7). Not during a planned live run unless it is a real incident: agent keys stay cancelled afterwards. For a smaller problem set Mode to safe.
@@ -94,3 +94,13 @@ The demo dashboard (fake data only, folder var\demo, not the real environment) h
 3. Name: viewer. Password: fake-demo-password-1 (a fake password, valid only for the demo data).
 4. The phone code: .\.venv\Scripts\python.exe scripts\demo_dashboard.py code viewer (valid for about 30 seconds; run it again for a new one).
 5. Close the dashboard window before a rebuild.
+
+## Real accounts (Gmail, GitHub, Google Calendar)
+
+Used for the live run of 7 to 8 Dec 2026 (fake client data only, free accounts, no billing). No secret is stored in Git. Values live in `.env` (git-ignored) and in `D:\aid-secrets` (outside the repository).
+
+- Gmail: two accounts, one for the agency and one that plays the client. `.env` holds GMAIL_ADDRESS, GMAIL_APP_PASSWORD and GMAIL_CLIENT_ADDRESS. `scripts\gmail_bridge.py` copies unread client mail into `var\<env>\mail\inbox` and sends new files from the outbox to the client (dry run by default; `--yes --loop` runs it every 15 seconds). It makes no AI call. `config\intake.toml` names the agency address and the mail server header it trusts (it is hidden from Git with skip-worktree).
+- GitHub: a machine account with a classic token that has only the `repo` scope and lasts 7 days. `.env` holds GITHUB_OWNER and GITHUB_TOKEN. `config\handoff.toml` allowed_owner must equal that account.
+- Google Calendar: a Google Cloud project with the Calendar API enabled, consent screen in Testing mode with the agency account as test user, and a Desktop OAuth client. `D:\aid-secrets\google_client.json` and `google_token.json` hold the client and the refresh token (Testing mode tokens may expire after about 7 days, not verified).
+- The Back Office reads these when it starts and prints `back office tools: github=... calendar=...`. It uses the real ones only when the credentials exist; otherwise it uses FakeGitHub and FakeCalendar. Restart the Back Office after any change.
+- Known traps: a PowerShell window with APP_ENV set overrides `.env`; every logged-out dashboard page load counts as a blocked item for the Watchdog (five in 60 minutes switch to safe mode, and the Watchdog never resumes by itself); a client code lasts 15 minutes; a handoff approval older than the sign-off day plan no longer matters since 8 Dec (the plan starts from the last sign-off day).

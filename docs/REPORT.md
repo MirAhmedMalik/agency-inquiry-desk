@@ -14,7 +14,7 @@ Two services and one dashboard:
 Safety design: every AI call goes through one layer with cost caps (total 3.00 USD, daily 0.50, per case 0.10), fallback models, a fixed reply form, a cache, and replay. A hash-chained audit log records every action. Approvals are bound to the exact content, and client codes work once. Modes: replay (no key), record (calls the AI and saves answers), live.
 
 ## 2. How it was tested
-- 630 automatic tests (about 3 minutes) and a secret scan on every commit.
+- 716 automatic tests (about 3 minutes) and a secret scan on every commit.
 - 30 hidden test clients written as files: 20 for development and 10 sealed. Types: easy, vague, difficult, changes-mind, goes-silent, no-match and attacker.
 - 57 attack scripts from 5 attackers, run through the real intake in tests.
 - AI checks with fake data on the free Gemini tier, saved as recordings in data\recordings so that they can be replayed without a key.
@@ -71,6 +71,8 @@ tests\services\test_kill_recovery.py: a message whose handling crashed stays "ne
 - Final run: E01 reached handed_off (consent, Discovery, offer, accepted, SRS, five sign-offs, handoff). The sign-offs by CSE, Approver, QA and Ops were done by the test-only script scripts\signoff_flow.py, not by real people.
 - Known limits of this run: one client only; Back Office used FakeGitHub and FakeCalendar; the SRS code mail now says "requirements document" (fixed after this run).
 - Three more clients were run live on 6 Dec 2026 on a new key from another Google project (0 USD). D01 (difficult): 15 AI calls, 3 provider errors, Discovery 2 rounds, 10 items known, 0 assumed, offer accepted, SRS built. E02 (easy): 17 AI calls, 5 provider errors, 2 rounds, 9 known, 1 assumed, reached handed_off (sign-offs by script). V01 (vague): 15 AI calls, 4 provider errors, 3 rounds, 10 known, 0 assumed; matching covered 4 of 6 items and sent 2 to a human ("works on phones and computers" and "separate access for teachers, office staff and parents": the catalog has no proof for them), so no offer was made. This is the safe path working as designed. The model split of these runs was not recorded.
+- Real accounts (7 to 8 Dec 2026): one client (C-1, a small online shop) ran through real Gmail, GitHub and Calendar, with fake client data. A new agency Gmail account and a second Gmail account playing the client exchanged mail through a bridge script (IMAP and SMTP with an app password, no AI). Both services and the dashboard ran together with the live AI (free tier, 0 USD). C-1 went from the first email through consent, four Discovery question mails, the offer, the client's code, the SRS, QA (0 problems), Ops (2 client questions, answered by email) and handoff. The handoff created a private repository with 3 files and 3 issues and 4 events in the real Google Calendar, and the client received the welcome email. The staff roles were played by hand in the dashboard by the builder, not by script. The three price tiers came out identical (PKR 859,100) and the three estimates identical (28.8, 52.8, 96.0 hours, low confidence): a weakness of the estimator.
+- Problems found in that run: (1) a handoff approval made on 7 Dec was refused on 8 Dec because the plan dates counted from the day the plan was built; nothing was created; fixed (the plan starts from the last sign-off day, with a test that fails on the old code; 716 tests). (2) The Watchdog counts every logged-out dashboard page load as a blocked item; five in 60 minutes switched the system to safe mode (client replies ignored); it never leaves safe mode by itself and it switched back silently while an alert was open; not fixed. (3) A client code lasts 15 minutes and the client cannot ask for a new one (new codes were issued with a one-off script); not fixed. (4) A question blocked by the plain-words rule was marked as sent and never sent again (reworded with a one-off script); not fixed. Provider timeouts were retried and succeeded. The number of AI calls and the model split of this run were not recorded.
 - Bugs found by these runs: the line check joined bullet lines into one huge "sentence" and refused two plain SRS drafts (fixed: it now counts each line; the limit is unchanged); the word "gateway" was in a question for D01 (prompt now bans technical words in open questions); the sender cap of 6 mails per hour blocked the scripted E02 client at the code step, so the sign-off waited about an hour (the rule was left as it is).
 - D01 was sent back once by a scripted "client wants changes" note (client loop 1 of 3); SRS version 2 was written, the plain text passed the check, and D01 reached handed_off (sign-offs by script).
 
@@ -91,11 +93,11 @@ tests\services\test_kill_recovery.py: a message whose handling crashed stays "ne
 - The live run found two bugs that stand-ins had hidden: the Front Desk re-sent the same brief every 15 s because the receiver answered too slowly (fixed: it now answers "accepted" at once and works in the background), and a wrong "needs_human" in matching because the proof for "mobile phones" was weak (fixed in the catalog).
 - A fast scripted client is blocked by the sender cap (6 mails per hour) and the code limit (3 per document).
 - Human tests with real readers (spec 26.1 item 7) were NOT run. The script and observer sheet are in docs\HUMAN_TESTS.md. Whether non-technical people understand the offer, the requirements document and the solution sheets is therefore only checked by code rules (banned words, sentence length, reading score), not by real people.
-- The Back Office uses FakeGitHub and FakeCalendar: a finished handoff creates nothing real. Real GitHub, Calendar and Gmail are not connected.
+- In the runs of 6 Dec the Back Office used FakeGitHub and FakeCalendar and mail was read from a folder. The run of 7 to 8 Dec used real Gmail, GitHub and Calendar for one client only. All other tests use the fakes.
 - The dashboard has not been looked at on other browsers or screen sizes. The audit page and the emergency stop were checked in the browser (Edge) on 6 Dec 2026.
 - Only the Input Guard and Discovery were run on the 20 development clients. Risk flags, reminders and change requests are not checked.
 - M01 to M03 (extra requests after the summary, offer or SRS) were not simulated.
-- Facts are not checked for technical words, and the currency in AI-written questions is not checked (PKR is the rule). A human reads those.
+- Client facts saved in a case (for example the business name) are reused in later mails and are not checked for technical words on their own, and the currency in AI-written questions is not checked (PKR is the rule). A human reads every outgoing mail before it is sent.
 - A human must check every not-possible match before the client is told.
 - The checker can block every proposal when the two checker models are unavailable (fail safe).
 - looks_english needs 25 or more words before it checks the ratio; very short or telegraphic text can pass.
@@ -103,19 +105,19 @@ tests\services\test_kill_recovery.py: a message whose handling crashed stays "ne
 - Budgets in test clients are words, not amounts.
 - Emergency stop cancels every agent key. Resume lifts the stop but does not issue new keys; there is no dashboard button for that yet, so after a real stop the keys must be re-created by a setup step.
 - Resume needs a password entered in the last 5 minutes (a fresh login counts).
-- Guardrails with no test (docs\GUARDRAIL_TESTS.md): "approved websites only" (agents have no web access, so there is nothing to test); the learning step (not built); "an agent never reveals its instructions" (can only be tested by the live agent attacks, still to run); "undo where possible" (not built).
+- Guardrails with a test gap (docs\GUARDRAIL_TESTS.md): only "undo where possible" is covered in part (it covers a sender block or unblock; sent mail, created GitHub repos and issues, and Calendar events cannot be undone). The other six now have a test, including "approved websites only" (code scan: only three files may import a network library), "an agent never reveals its instructions" (a canary marker is blocked in output; the live agent attacks are still to run) and the learning step.
 - English only. Roman Urdu and Urdu are future work.
 - The risk register (docs\RISK_REGISTER.md) lists 48 risks; 13 have no proving test and are marked "not tested". Two more (R-03, R-28) have a test for only part of the risk.
 - Branch protection is not available on this GitHub plan; the rule is to merge only after CI passes, but GitHub does not enforce it.
-- Automatic cleanup of expired data and deleting one client's data on request are not built (docs\DATA_REGISTER.md), although the spec asks for both (16.2, 16.3).
-- Backups are not encrypted (BitLocker and a USB drive are advised), and the outbox of sent emails is not encrypted.
+- Cleanup of expired data and deleting one client's data on request are built (spec 16.2, 16.3; docs\DATA_REGISTER.md): weekly cleanup of raw mail, old closed cases, case files and audit rows past 1 year, and a four-eyes erase page on the dashboard.
+- Backups can be encrypted with a passphrase (scripts\backup.py --encrypt; restore and verify scripts exist). The outbox of sent emails is not encrypted (BitLocker and a USB drive are advised).
 - Seven guardrails of spec 19 had no test at first; three now have one, four are listed above as not tested (docs\GUARDRAIL_TESTS.md).
 - Change control (spec 21.3) is by Git, not from the screen: prompts are versioned files (prompts\name.vN.txt), models and caps are in config files, and the rule is tests green before merge. Editing settings, prices, catalog and prompts from the dashboard with four-eyes and rollback is not built (docs\REPORT_NOTES.md, written 4 Dec; confirm before submitting). Rolling back means a Git revert.
-- Also not built from spec 23 (same note): a block-list button, case search by agent or date, "explain a decision", replay and export of a case, and a daily integrity check on a timer (the check runs inside each Watchdog pass).
+- Built since the first draft (spec 23): a block and unblock button, log search by agent, event or date, "explain a decision", case replay (a step-through of logged actions, not a re-run of the agents), JSON export, and an Hours page. Not built from spec 23: a daily integrity check on a timer (the check runs inside each Watchdog pass).
 
 ## 6. Future work
 - Run the 10 sealed clients, and the later stages (matching, pricing, SRS, reviews) on all 20 development clients.
-- Connect real GitHub, Google Calendar and Gmail on free accounts.
+- Run more clients through the real Gmail, GitHub and Google Calendar accounts (done for one client on 8 Dec).
 - Simulate the extra requests (M01 to M03).
 - A public attack list, attacks written by a different AI, and a plain-code score for needs found.
 - Automatic key switching between Google projects.
@@ -130,10 +132,10 @@ tests\services\test_kill_recovery.py: a message whose handling crashed stays "ne
 - WhatsApp was checked and not built. Multi-agency support, Roman Urdu and Urdu are future work.
 - Free-tier LLM limits may change. The project costs 0 USD (free Gemini tier only), so fewer LLM test runs were chosen and most answers came from the small model (section 4).
 - Pakistan has no complete data protection law yet. The design follows the principles of the draft bill (Personal Data Protection Bill 2023, approved by the cabinet, not passed by Parliament). Re-checked on 6 Dec 2026 from legal summaries and news (Chambers 2026 guide, Express Tribune 24 Aug 2026); the official text was not found and this is not legal advice. PECA 2016 is a criminal law, not a privacy law.
-- National CERT advisory NCA-40.082025 (Aug 2025, guidance for organisations handling personal data) was found in the re-check. Compared with it: data classification partly (docs\DATA_REGISTER.md); retention rules written, automatic cleanup not built; incident plan written (runbook section 12), not rehearsed; third-party provider listed (policy 5); encrypted backups not built (backups are copied unencrypted, BitLocker advised, runbook section 11).
+- National CERT advisory NCA-40.082025 (Aug 2025, guidance for organisations handling personal data) was found in the re-check. Compared with it: data classification partly (docs\DATA_REGISTER.md); retention rules written, weekly automatic cleanup built; incident plan written (runbook section 12), not rehearsed; third-party provider listed (policy 5); encrypted backups built (passphrase, scripts\backup.py --encrypt; unencrypted copies are still possible, BitLocker advised, runbook section 11).
 - Claude (chat) was used to design and build the project. See docs\AI_USAGE_AND_SOURCES.md.
 - The old Demo Builder and Demo Checker were dropped, because the real process reuses existing solutions.
-- Library facts, free-tier limits and the Gmail test-mode login expiry were to be checked at install; Gmail is not connected (section 5).
+- Library facts, free-tier limits and the Gmail test-mode login expiry were to be checked at install; The Gmail bridge uses an app password; the Calendar login is in Testing mode and its token may expire after about 7 days (not verified); the GitHub token lasts 7 days (section 5).
 
 ## 8. Appendix index
 | What | Where |
@@ -145,9 +147,9 @@ tests\services\test_kill_recovery.py: a message whose handling crashed stays "ne
 | Prompts (15 files, versioned) | prompts\ |
 | Catalog, price list, past projects | data\ |
 | Test emails: 30 hidden test clients (20 development, 10 sealed) and 57 attack scripts | tests\clients\ and tests\clients\attacks\ |
-| Tests (630) | tests\ (run with scripts\test.ps1) |
+| Tests (716) | tests\ (run with scripts\test.ps1) |
 | Pinned library versions | requirements.lock |
-| Saved AI answers for replay (188 files) | data\recordings\ |
+| Saved AI answers for replay (241 files) | data\recordings\ |
 | Results (JSON) | docs\results\ (dev_clients_discovery.json, dev_clients_replay.json, release_gate.json, and the first checks) |
 | Logs | audit log in var\<env>\audit.db (not in Git, holds keys; see runbook section 11 for backup); check with scripts\check_audit.py |
 | Demo page | docs\demo\journey.html (built by scripts\build_demo.py) |

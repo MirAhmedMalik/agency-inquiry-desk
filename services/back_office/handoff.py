@@ -97,7 +97,10 @@ class Handoff:
                    f"Priority: {g.priority}\n\nWhy: {g.why}\n\nHow we will know it works: {g.test}"
                    f"\n\nEstimate: {expected(g.hours):.1f} hours (confidence {g.confidence})")
                   for g in srs.gaps]
-        start = self.clock.now().date()
+        # The start is the day of the last sign-off, not today: the plan text stays the same
+        # whenever it is rebuilt, so an approval does not go stale overnight.
+        start = (date.fromisoformat(max(at for _, _, at in signoffs)[:10]) if signoffs
+                 else self.clock.now().date())
         kickoff = _working_day(start, self.settings["kickoff_after_working_days"])
         total_days = max(1, round(sum(expected(g.hours) for g in srs.gaps)
                                   / self.settings["hours_per_working_day"]))

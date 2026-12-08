@@ -218,3 +218,20 @@ def test_maintenance_mode_keeps_new_mail_safe_in_the_inbox(world):  # noqa: F811
     assert len(list(inbox.glob("*.eml"))) == 1          # still there, nothing lost
     set_mode(world, "normal")
     assert [o.status for o in world.intake.process_folder(inbox)] == ["needs_consent"]
+
+
+def test_the_learning_step_saves_only_what_an_allowed_person_enters(desk):
+    w = desk.world
+    before = Catalog().past_projects
+
+    def saved():
+        with connect(w.queue.db_path) as db:
+            return [row[0] for row in db.execute("SELECT by FROM actuals")]
+
+    for session in ("not-a-session", w.login("viewer")):
+        with pytest.raises(Denied):
+            desk.deal.record_actual(session, "C-1", "R1", 10, 12, "done")
+    assert saved() == []
+    desk.deal.record_actual(w.login("cse"), "C-1", "R1", 10, 12, "done")
+    assert len(saved()) == 1 and saved()[0].startswith("staff:")
+    assert Catalog().past_projects == before

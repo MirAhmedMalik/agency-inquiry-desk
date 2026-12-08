@@ -145,12 +145,27 @@ class Dashboard:
             who = self.ctx.auth.require(token, "read_audit", case)
         except Denied as error:
             return self._show(request, f"Not allowed: {error}", 403)
-        rows = self.ctx.audit.read(case, viewer=f"staff:{who.name}")[-200:]
-        body = (f'<form method=get><input name=case value="{escape(case or "")}" placeholder="case number">'
-                "<button>Search</button></form>"
+        from urllib.parse import quote
+        from shared.management import log_tools
+        q = request.query_params
+        try:
+            found = log_tools.search(self.ctx.audit.read(case, viewer=f"staff:{who.name}"),
+                                     agent=q.get("agent", ""), event=q.get("event", ""),
+                                     start=q.get("from", ""), end=q.get("to", ""))
+        except ValueError as error:
+            return self._show(request, str(error), 400)
+        rows = found[-200:]
+        fields = "".join(f'<input name={n} value="{escape(q.get(n, ""))}" placeholder="{h}">'
+                         for n, h in (("case", "case number"), ("agent", "who or agent"),
+                                      ("event", "what happened"), ("from", "from 2026-12-01"),
+                                      ("to", "to 2026-12-31")))
+        links = (f'<p><a href="/audit/replay/{quote(case)}">Step through this case</a> '
+                 f'<a href="/audit/export?case={quote(case)}">Export this case</a></p>') if case else ""
+        body = (f"<form method=get>{fields}<button>Search</button></form>" + links
                 + pages.table(["#", "Time", "Case", "Who", "What", "Result"], [
-                    [str(r["seq"]), pages.short_time(r["at"]), escape(r["case_id"] or ""), escape(r["actor"]),
-                     escape(r["action"]), escape(r["result"])] for r in rows])
+                    [f'<a href="/audit/row/{r["seq"]}">{r["seq"]}</a>', pages.short_time(r["at"]),
+                     escape(r["case_id"] or ""), escape(r["actor"]), escape(log_tools.plain(r["action"])),
+                     escape(r["result"])] for r in rows])
                 + '<p><a href="/">Back</a></p>')
         return HTMLResponse(pages.page("Audit timeline", body))
 
@@ -185,10 +200,18 @@ def build_app(ctx) -> Starlette:
               Route("/approval/{number:int}/approve", d.decide(True), methods=["POST"]),
               Route("/approval/{number:int}/reject", d.decide(False), methods=["POST"])]
     routes += [Route(path, d.act(run), methods=["POST"]) for path, run in actions.items()]
+    from services.dashboard import log_screens
+    routes += log_screens.routes(d)
     if getattr(ctx, "srs", None) is not None:
         from services.dashboard import srs_screens
         routes += srs_screens.routes(d, ctx.srs)
     if getattr(ctx, "scope", None) is not None:
         from services.dashboard import scope_screens
         routes += scope_screens.routes(d, ctx.scope)
+    if getattr(ctx, "clients", None) is not None:
+        from services.dashboard import client_screens
+        routes += client_screens.routes(d, ctx.clients)
+    if getattr(ctx, "after_deal", None) is not None:
+        from services.dashboard import hours_screens
+        routes += hours_screens.routes(d, ctx.after_deal)
     return Starlette(routes=routes, middleware=[Middleware(LocalOnly)])

@@ -55,7 +55,7 @@ pre{max-height:62vh;overflow:auto}
 .card input{display:block;width:100%;margin-top:.3rem}.card button{width:100%;padding:.5rem;background:var(--brand);color:#1a1405;border-color:var(--brand)}"""
 
 NAV = ('<a href="/">Home</a><a href="/srs">SRS cases</a><a href="/scope">Scope requests</a>'
-       '<a href="/report">Daily report</a>')
+       '<a href="/report">Daily report</a><a href="/client">Client data</a><a href="/hours">Hours</a>')
 
 
 def page(title: str, body: str, message: str = "", nav: bool = True, lead: str = "", top_right: str = "") -> str:

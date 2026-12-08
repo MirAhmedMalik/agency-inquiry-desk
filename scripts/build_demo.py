@@ -236,7 +236,7 @@ def journey():
                "rows": planted},
               {"type": "list", "tone": "info", "label": "Ops questions for the client",
                "items": [q.get("text", "") for q in r["ops"].get("questions", [])]}], STAGE),
-        step("✍️", "Staff sign-offs", "human", ["human", "client"], "Four sign-offs",
+        step("✍️", "Staff sign-offs", "human", ["human", "client"], "Five sign-offs",
              "The SRS is ready only when every person on the path has said yes.",
              [{"type": "check", "items": [
                  "Internal approval by a second person (four eyes)",
@@ -261,7 +261,7 @@ def journey():
                  f"A matching ready-made solution ({', '.join(demo.get('chose', []))}) and a demo email",
                  "A priced offer in plain words, checked by a reviewer",
                  "An SRS in two versions, reviewed by QA and Ops",
-                 "Four human sign-offs, then handoff"]}]),
+                 "Five human sign-offs, then handoff"]}]),
     ]
 
 

@@ -108,3 +108,64 @@ def test_the_reply_is_an_answer_only_after_the_question_was_sent(tmp_path):
     assert asyncio.run(questions.send_answers(send)) == [("C1", "client_answer accepted")]
     assert asyncio.run(questions.send_answers(send)) == []
     assert sent == [("C1", {"question_id": "1", "answer": "Yes, cards too."})]
+
+def alerts_flow(tmp_path, text):
+    flow, _ = back_flow(tmp_path)
+    raw = sqlite3.connect(flow.db_path)
+    raw.execute("CREATE TABLE alerts (id INTEGER PRIMARY KEY, at TEXT, kind TEXT, detail TEXT,"
+                " seen_by TEXT)")
+    raw.execute("UPDATE srs_questions SET text = ? WHERE id = 1", (text,))
+    raw.commit()
+    raw.close()
+    return flow
+
+
+def rows(flow, sql):
+    raw = sqlite3.connect(flow.db_path)
+    found = raw.execute(sql).fetchall()
+    raw.close()
+    return found
+
+
+def test_a_question_that_breaks_the_plain_words_rule_is_not_marked_sent(tmp_path):
+    flow = alerts_flow(tmp_path, "Please open https://example.com and tell us?")
+    sent = []
+
+    async def send(case, body):
+        sent.append(body)
+        return "accepted"
+
+    assert asyncio.run(send_client_questions(flow, send)) == [("C1", "question 1 blocked: not sent")]
+    assert sent == []
+    assert rows(flow, "SELECT * FROM question_sent") == []
+    alerts = rows(flow, "SELECT kind, detail FROM alerts")
+    assert len(alerts) == 1 and alerts[0][0] == "needs_human" and "Reword" in alerts[0][1]
+
+
+def test_a_reworded_question_is_sent_on_the_next_pass(tmp_path):
+    flow = alerts_flow(tmp_path, "Please open https://example.com and tell us?")
+    sent = []
+
+    async def send(case, body):
+        sent.append(body)
+        return "accepted"
+
+    asyncio.run(send_client_questions(flow, send))
+    raw = sqlite3.connect(flow.db_path)
+    raw.execute("UPDATE srs_questions SET text = 'Do you take cards?' WHERE id = 1")
+    raw.commit()
+    raw.close()
+    assert asyncio.run(send_client_questions(flow, send)) == [("C1", "client_question accepted")]
+    assert sent == [{"question_id": "1", "question": "Do you take cards?"}]
+    assert rows(flow, "SELECT question_id FROM question_sent") == [(1,)]
+
+
+def test_a_blocked_question_does_not_flood_the_alerts(tmp_path):
+    flow = alerts_flow(tmp_path, "Please open https://example.com and tell us?")
+
+    async def send(case, body):
+        return "accepted"
+
+    for _ in range(3):
+        asyncio.run(send_client_questions(flow, send))
+    assert len(rows(flow, "SELECT * FROM alerts")) == 1

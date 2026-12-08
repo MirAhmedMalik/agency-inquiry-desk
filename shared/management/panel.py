@@ -82,6 +82,15 @@ class Panel:
             db.execute("INSERT OR REPLACE INTO blocked_senders VALUES (?, ?)", (sender_key, reason))
         self._log(who, "blocklist.add", "blocked", reason=reason)
 
+    def unblock_sender(self, token: str, sender_key: str, reason: str) -> None:
+        """Undo a block (spec 3.4: block or unblock a sender)."""
+        who = self.auth.require(token, "block_sender")
+        with connect(self.db_path) as db:
+            done = db.execute("DELETE FROM blocked_senders WHERE sender_key = ?", (sender_key,)).rowcount
+        if not done:
+            raise ValueError("this sender is not blocked")
+        self._log(who, "blocklist.remove", "unblocked", reason=reason)
+
     # ---- alerts and feedback ----
 
     def acknowledge(self, token: str, alert_id: int) -> None:

@@ -258,3 +258,42 @@ def test_consent_notice_and_summary_confirmation(world):
     assert not coordinator.confirm_summary("C-1", "No, that is not right")
     assert coordinator.confirm_summary("C-1", yes)
     assert cases.state("C-1")["status"] == "confirmed"
+
+
+def test_an_expired_code_in_a_reply_brings_a_new_code(world):
+    world.send_offer()
+    old = world.code()
+    world.clock.advance(minutes=15)
+    result = world.says(old)
+    assert "expired" in result and "a new code was sent" in result
+    new = world.code()
+    assert new != old
+    assert world.says(new) == "approved"
+
+
+def test_a_plain_request_for_a_new_code_gets_one(world):
+    world.send_offer()
+    old = world.code()
+    assert "a new code was sent" in world.says("Please send me a new code")
+    new = world.code()
+    assert new != old
+    assert world.says(old + " third try") == "wrong code"  # the old one was replaced
+    assert world.says(new) == "approved"
+
+
+def test_new_code_requests_stop_at_the_cap_of_three(world):
+    world.send_offer()
+    assert "a new code was sent" in world.says("Please send a new code")
+    assert "a new code was sent" in world.says("Please send another code")
+    out = world.says("Please send a new code again")
+    assert "no new code sent" in out and "too many" in out
+
+
+def test_a_locked_code_is_not_replaced_by_a_mail(world):
+    world.send_offer()
+    mails = lambda: len(list((world.path / "outbox").glob("C-1-code-*.eml")))
+    for i in range(5):
+        assert world.client.confirm(Outcome("ready", "C-1"), "OK-AAAAAAAA") == "wrong code"
+    before = mails()
+    assert "locked" in world.client.confirm(Outcome("ready", "C-1"), "Please send a new code")
+    assert mails() == before

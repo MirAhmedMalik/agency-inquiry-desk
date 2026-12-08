@@ -2,7 +2,10 @@
 Without --yes it only lists what it would copy. No key, no AI call.
 Databases are copied with the SQLite backup call (safe while a service runs).
 Every copy is read back and checked by SHA-256 against manifest.json.
-The copies are NOT encrypted: keep them on the USB drive and use BitLocker.
+With --encrypt the copy is packed into ONE file backups/<name>.aidbak protected by a passphrase you
+type (at least 12 characters, never stored: lose it and the backup is gone). The plain copy is then
+deleted. Without --encrypt the copies are NOT encrypted: keep them on the USB drive and use BitLocker.
+Restore with scripts/restore_backup.py.
 """
 
 import hashlib
@@ -50,7 +53,26 @@ def main() -> None:
     (target / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     bad = [name for name, digest in manifest.items() if sha(target / name) != digest]
     print(f"Copied {len(manifest)} files to {target}. Read-back check: {'FAILED ' + str(bad) if bad else 'ok'}")
-    sys.exit(1 if bad else 0)
+    if bad:
+        sys.exit(1)
+    if "--encrypt" in sys.argv:
+        import getpass
+        from shared.backup_crypto import BadBackup, decrypt_to_folder, encrypt_folder
+        phrase = getpass.getpass("Backup passphrase (at least 12 characters, not stored): ")
+        if phrase != getpass.getpass("Type it again: "):
+            sys.exit("The two passphrases differ. The plain copy was kept.")
+        packed, check = target.parent / (target.name + ".aidbak"), target.parent / (target.name + "-check")
+        try:
+            encrypt_folder(target, packed, phrase)
+            decrypt_to_folder(packed, check, phrase)
+        except BadBackup as problem:
+            sys.exit(f"Not encrypted: {problem}. The plain copy was kept.")
+        again = {name: sha(check / name) for name in manifest}
+        shutil.rmtree(check)
+        if again != manifest:
+            sys.exit("The encrypted copy FAILED the check. The plain copy was kept.")
+        shutil.rmtree(target)
+        print(f"Encrypted backup: {packed} (plain copy deleted). Keep the passphrase safe.")
 
 
 if __name__ == "__main__":

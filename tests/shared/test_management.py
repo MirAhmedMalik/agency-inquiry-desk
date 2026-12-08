@@ -15,6 +15,7 @@ from shared.management.panel import Panel
 from shared.management.watchdog import Watchdog
 
 PASSWORD = "fake-test-password-1"  # pragma: allowlist secret
+WRONG_PASSWORD = "fake-wrong-password-9"  # pragma: allowlist secret
 
 
 @pytest.fixture
@@ -237,3 +238,293 @@ def test_deletion_needs_a_second_owner_and_removes_personal_details(world):
     with pytest.raises(Denied):                            # a token works once
         client_rights.erase(approvals, token, target, "C-1")
 
+
+
+def test_deletion_also_removes_outbox_mails_and_proposal_files(world):
+    approvals, box = rights_world(world)
+    from pathlib import Path
+    from shared.management import client_rights
+    base = Path(approvals.db_path).parent
+    (base / "mail" / "outbox").mkdir(parents=True, exist_ok=True)
+    mine = base / "mail" / "outbox" / "C-1-offer.eml"
+    other = base / "mail" / "outbox" / "C-2-offer.eml"
+    mine.write_text("x")
+    other.write_text("y")
+    (base / "proposals" / "C-1").mkdir(parents=True, exist_ok=True)
+    pdf = base / "proposals" / "C-1" / "proposal.pdf"
+    pdf.write_text("z")
+    with connect(world.db) as db:
+        secret_b = world.auth._insert(db, "owner_b", PASSWORD, ["owner"])
+    first = world.login("owner")
+    number, target = client_rights.propose_erase(approvals, first, "C-1")
+    world.clock.advance(seconds=60)
+    second = world.auth.login("owner_b", PASSWORD, totp_code(secret_b, int(world.clock.now().timestamp()) // 30))
+    token = approvals.decide(second, number, target.content_hash, True)
+    done = client_rights.erase(approvals, token, target, "C-1")
+    assert done["files"] == 2
+    assert not mine.exists() and not pdf.exists()
+    assert other.exists()                                  # another case's mail is untouched
+    assert world.audit.verify() == []
+
+
+def test_a_rejected_deletion_can_be_asked_again_as_version_2(world):
+    approvals, box = rights_world(world)
+    from shared.management import client_rights
+    with connect(world.db) as db:
+        secret_b = world.auth._insert(db, "owner_b", PASSWORD, ["owner"])
+    first = world.login("owner")
+    number, target = client_rights.propose_erase(approvals, first, "C-1")
+    assert target.version == 1
+    world.clock.advance(seconds=60)
+    second = world.auth.login("owner_b", PASSWORD, totp_code(secret_b, int(world.clock.now().timestamp()) // 30))
+    approvals.decide(second, number, target.content_hash, False, "not now")
+    number2, target2 = client_rights.propose_erase(approvals, first, "C-1")
+    assert number2 != number and target2.version == 2
+    token = approvals.decide(second, number2, target2.content_hash, True)
+    done = client_rights.erase(approvals, token, target2, "C-1")
+    assert done["held_text"] == 1
+
+
+def test_a_second_deletion_request_is_refused_while_one_is_waiting(world):
+    approvals, box = rights_world(world)
+    from shared.management import client_rights
+    first = world.login("owner")
+    client_rights.propose_erase(approvals, first, "C-1")
+    with pytest.raises(Denied):
+        client_rights.propose_erase(approvals, first, "C-1")
+
+
+def test_watchdog_ignores_logged_out_page_loads(world):
+    for _ in range(8):
+        with pytest.raises(Denied):
+            world.auth.require("not-a-token", "set_mode")
+    assert world.watchdog.run() == []
+    assert world.control.mode() == "normal"
+
+
+def test_watchdog_still_counts_denied_logged_in_staff(world):
+    token = world.login("cse")
+    for _ in range(6):
+        with pytest.raises(Denied):
+            world.auth.require(token, "set_mode")
+    assert "attacks" in world.watchdog.run()
+    assert world.control.mode() == "safe"
+
+
+def test_watchdog_records_every_switch_to_safe_mode(world):
+    with connect(world.db) as db:
+        db.execute("INSERT INTO llm_costs (at, case_id, agent, provider, model, usd)"
+                   " VALUES (?, 'C-1', 'matching', 'p', 'm', 0.9)", (world.clock.now().isoformat(),))
+    world.watchdog.run()
+    world.panel.set_mode(world.login("owner"), "normal", "test resume")
+    assert world.watchdog.run() == []  # its alert is still open, so no new alert
+    assert world.control.mode() == "safe"
+    flips = [r for r in world.audit.recent("0") if r["action"] == "mode.set" and r["actor"] == "watchdog"]
+    assert len(flips) == 2
+
+
+# ---- dashboard page for client data (spec 16.3) ----
+
+def two_owners(world):
+    with connect(world.db) as db:
+        secret_b = world.auth._insert(db, "owner_b", PASSWORD, ["owner"])
+    first = world.login("owner")
+
+    def second():
+        world.clock.advance(seconds=60)
+        return world.auth.login("owner_b", PASSWORD, totp_code(secret_b, int(world.clock.now().timestamp()) // 30))
+    return first, second
+
+
+def test_page_deletion_needs_a_second_owner_and_then_deletes(world):
+    from services.dashboard import client_screens
+    approvals, box = rights_world(world)
+    first, second = two_owners(world)
+    message = client_screens.ask_to_erase(world.auth, approvals, first, "C-1", {"password": PASSWORD})
+    assert "second Owner" in message
+    number, version = client_screens.waiting(world.db, "C-1")
+    form = {"number": str(number), "password": PASSWORD}
+    with pytest.raises(Denied):   # the one who asked cannot approve
+        client_screens.approve_erase(world.auth, approvals, first, "C-1", form, world.db)
+    with connect(world.db) as db:
+        assert db.execute("SELECT status FROM cases").fetchone()[0] == "open"
+    done = client_screens.approve_erase(world.auth, approvals, second(), "C-1", form, world.db)
+    assert done.startswith("Deleted.")
+    with connect(world.db) as db:
+        assert db.execute("SELECT status FROM cases").fetchone()[0] == "erased"
+        assert db.execute("SELECT address FROM contacts").fetchone()[0] == "[deleted]"
+    assert client_screens.waiting(world.db, "C-1") is None
+
+
+def test_page_deletion_is_refused_with_a_wrong_password(world):
+    from services.dashboard import client_screens
+    approvals, box = rights_world(world)
+    first = world.login("owner")
+    with pytest.raises(Denied):
+        client_screens.ask_to_erase(world.auth, approvals, first, "C-1", {"password": WRONG_PASSWORD})
+    assert client_screens.waiting(world.db, "C-1") is None
+
+
+def test_page_approve_without_a_waiting_request_is_refused(world):
+    from services.dashboard import client_screens
+    approvals, box = rights_world(world)
+    first = world.login("owner")
+    with pytest.raises(ValueError):
+        client_screens.approve_erase(world.auth, approvals, first, "C-1",
+                                     {"number": "99", "password": PASSWORD}, world.db)
+
+
+def test_the_client_data_page_shows_what_is_held_and_the_delete_form(world):
+    from starlette.testclient import TestClient
+    from services.dashboard.app import build_app
+    approvals, box = rights_world(world)
+    ctx = SimpleNamespace(auth=world.auth, panel=world.panel, overview=world.overview, audit=world.audit,
+                          queue=None, clients=SimpleNamespace(approvals=approvals, box=box, db_path=world.db))
+    client = TestClient(build_app(ctx), base_url="http://127.0.0.1")
+    client.cookies.set("session", world.login("cse"))
+    page = client.get("/client/C-1")
+    assert page.status_code == 200 and "client@example.com" in page.text and "Ask to delete" in page.text
+    assert "C-1" in client.get("/client").text
+
+def test_page_block_sender_blocks_the_case_sender(world):
+    from services.dashboard import client_screens
+    rights_world(world)
+    with pytest.raises(Denied):   # a CSE may not block senders
+        client_screens.block_sender(world.panel, world.login("cse"), "C-1", {"reason": "spam"}, world.db)
+    with pytest.raises(ValueError):
+        client_screens.block_sender(world.panel, world.login("owner"), "C-1", {"reason": " "}, world.db)
+    message = client_screens.block_sender(world.panel, world.login("owner"), "C-1", {"reason": "spam"}, world.db)
+    assert "blocked" in message
+    with connect(world.db) as db:
+        assert db.execute("SELECT reason FROM blocked_senders WHERE sender_key = 'fp'").fetchone()[0] == "spam"
+    assert any(r["action"] == "blocklist.add" for r in world.audit.recent("0"))
+
+
+def test_an_erased_client_cannot_be_blocked(world):
+    from services.dashboard import client_screens
+    rights_world(world)
+    with connect(world.db) as db:
+        db.execute("UPDATE contacts SET sender_key = 'erased:C-1'")
+    with pytest.raises(ValueError):
+        client_screens.block_sender(world.panel, world.login("owner"), "C-1", {"reason": "spam"}, world.db)
+
+
+def test_the_block_button_shows_only_to_those_who_may_block(world):
+    from starlette.testclient import TestClient
+    from services.dashboard.app import build_app
+    approvals, box = rights_world(world)
+    ctx = SimpleNamespace(auth=world.auth, panel=world.panel, overview=world.overview, audit=world.audit,
+                          queue=None, clients=SimpleNamespace(approvals=approvals, box=box, db_path=world.db))
+    client = TestClient(build_app(ctx), base_url="http://127.0.0.1")
+    client.cookies.set("session", world.login("cse"))
+    assert "Block this sender" not in client.get("/client/C-1").text
+    client.cookies.set("session", world.login("owner"))
+    assert "Block this sender" in client.get("/client/C-1").text
+
+# ---- using the audit log (spec 20): search, explain, step through, export ----
+
+def log_world(world):
+    world.audit.append("matching", "match", "saved", case_id="C-1", details={"labels": 3})
+    world.audit.append("estimator", "llm.call", "provider error", case_id="C-1", details={"usd": 0})
+    world.audit.append("input_guard", "email.in", "ready", case_id="C-2", details={"reason": "ok"})
+    return world.audit.append("estimator", "llm.call", "ok", case_id="C-1", details={"usd": 0})
+
+
+def test_log_search_by_agent_event_and_date(world):
+    from shared.management import log_tools
+    log_world(world)
+    rows = world.audit.read(None, viewer="staff:owner")
+    assert {r["actor"] for r in log_tools.search(rows, agent="estim")} == {"estimator"}
+    assert {r["action"] for r in log_tools.search(rows, event="the AI was asked")} == {"llm.call"}
+    assert log_tools.search(rows, start="2026-12-03") == []
+    assert len(log_tools.search(rows, start="2026-12-02", end="2026-12-02")) >= 4
+    with pytest.raises(ValueError):
+        log_tools.search(rows, start="yesterday")
+
+
+def test_log_explain_shows_the_record_and_what_came_before(world):
+    from shared.management import log_tools
+    seq = log_world(world)
+    info = log_tools.explain(world.audit.read(None, viewer="staff:owner"), seq)
+    assert info["row"]["seq"] == seq and info["row"]["case_id"] == "C-1"
+    assert info["before"] and all(b["case_id"] == "C-1" and b["seq"] < seq for b in info["before"])
+    with pytest.raises(ValueError):
+        log_tools.explain(world.audit.read(None, viewer="staff:owner"), 99999)
+
+
+def test_log_marks_problems_and_exports_valid_json(world):
+    import json
+    from shared.management import log_tools
+    log_world(world)
+    rows = [r for r in world.audit.read("C-1", viewer="staff:owner")]
+    assert [log_tools.problem(r) for r in rows if r["action"] == "llm.call"] == [True, False]
+    assert len(json.loads(log_tools.export_json(rows))) == len(rows)
+    assert log_tools.plain("some_new.action") == "some new: action"
+
+
+def log_client(world, who):
+    from starlette.testclient import TestClient
+    from services.dashboard.app import build_app
+    ctx = SimpleNamespace(auth=world.auth, panel=world.panel, overview=world.overview,
+                          audit=world.audit, queue=SimpleNamespace(waiting=lambda: []))
+    client = TestClient(build_app(ctx), base_url="http://127.0.0.1")
+    client.cookies.set("session", world.login(who))
+    return client
+
+
+def test_log_pages_work_for_the_owner(world):
+    seq = log_world(world)
+    client = log_client(world, "owner")
+    assert "estimator" in client.get("/audit?agent=estimator").text
+    assert client.get("/audit?from=yesterday").status_code == 400
+    assert "Why (what was logged)" in client.get(f"/audit/row/{seq}").text
+    assert client.get("/audit/row/99999").status_code == 404
+    page = client.get("/audit/replay/C-1")
+    assert page.status_code == 200 and "First problem" in page.text
+    export = client.get("/audit/export?case=C-1")
+    assert export.status_code == 200 and "attachment" in export.headers["content-disposition"]
+    assert export.json()[0]["case_id"] == "C-1"
+    assert client.get("/audit/export").status_code == 400
+
+
+def test_log_pages_are_closed_to_other_roles(world):
+    seq = log_world(world)
+    client = log_client(world, "cse")
+    for path in (f"/audit/row/{seq}", "/audit/replay/C-1", "/audit/export?case=C-1"):
+        assert client.get(path).status_code == 403, path
+
+
+def test_the_viewer_may_use_the_log_pages(world):
+    seq = log_world(world)
+    client = log_client(world, "viewer")
+    assert client.get(f"/audit/row/{seq}").status_code == 200
+    assert client.get("/audit/replay/C-1").status_code == 200
+
+def test_an_owner_can_unblock_a_sender_and_it_is_logged(world):
+    from services.dashboard import client_screens
+    rights_world(world)
+    owner = world.login("owner")
+    client_screens.block_sender(world.panel, owner, "C-1", {"reason": "spam"}, world.db)
+    with pytest.raises(Denied):
+        client_screens.unblock_sender(world.panel, world.login("cse"), "C-1", {"reason": "mistake"}, world.db)
+    assert client_screens.is_blocked(world.db, "C-1")
+    message = client_screens.unblock_sender(world.panel, owner, "C-1", {"reason": "mistake"}, world.db)
+    assert "unblocked" in message and not client_screens.is_blocked(world.db, "C-1")
+    assert any(r["action"] == "blocklist.remove" for r in world.audit.recent("0"))
+    with pytest.raises(ValueError):
+        client_screens.unblock_sender(world.panel, owner, "C-1", {"reason": "mistake"}, world.db)
+
+
+def test_the_page_offers_unblock_for_a_blocked_sender(world):
+    from starlette.testclient import TestClient
+    from services.dashboard import client_screens
+    from services.dashboard.app import build_app
+    approvals, box = rights_world(world)
+    ctx = SimpleNamespace(auth=world.auth, panel=world.panel, overview=world.overview, audit=world.audit,
+                          queue=None, clients=SimpleNamespace(approvals=approvals, box=box, db_path=world.db))
+    client = TestClient(build_app(ctx), base_url="http://127.0.0.1")
+    owner = world.login("owner")
+    client.cookies.set("session", owner)
+    client_screens.block_sender(world.panel, owner, "C-1", {"reason": "spam"}, world.db)
+    page = client.get("/client/C-1").text
+    assert "Unblock this sender" in page and "/client/C-1/block_sender" not in page

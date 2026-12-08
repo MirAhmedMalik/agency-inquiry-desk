@@ -4,7 +4,7 @@ import asyncio
 
 from mcp.client import Client
 
-from mcp_servers.backends import FakeCalendar, FakeGitHub
+from mcp_servers.backends import pick_backends
 from mcp_servers.handoff_server import HandoffTools, build_server
 from services.back_office.after_deal import AfterDeal
 from services.back_office.handoff import Handoff
@@ -32,8 +32,10 @@ if __name__ == "__main__":
     flow, inbox_db = build_flow(folder, office.audit), folder / f"{BACK}.db"
     handoff = Handoff(flow, flow.queue)
     deal = AfterDeal(flow.db_path, flow.auth, office.catalog)
-    # FAKE GitHub and calendar: nothing real is created until the real accounts are wired in
-    tools = HandoffTools(flow.db_path, office.agents, office.audit, FakeGitHub(), FakeCalendar())
+    # Real GitHub / Calendar only when their credentials exist (else the fakes); see pick_backends
+    github, calendar = pick_backends()
+    print(f"back office tools: github={github!r} calendar={calendar!r}", flush=True)
+    tools = HandoffTools(flow.db_path, office.agents, office.audit, github, calendar)
 
     def make_client():
         return Client(build_server(tools))

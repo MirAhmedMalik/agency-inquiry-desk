@@ -79,10 +79,17 @@ def build(folder: Path = FOLDER) -> SrsFlow:
     flow.cse_review(login("cse"), "C-2", True)
     flow.request_internal("C-2", model.render_technical(document))
     with connect(folder / "main.db") as db:
-        for case_id, hours in (("C-1", 3), ("C-2", 2)):
+        box = Fernet((folder / "field.key").read_bytes())
+        for number, (case_id, hours) in enumerate((("C-1", 3), ("C-2", 2)), start=1):
             opened = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat()
-            db.execute("INSERT INTO cases (case_id, contact_id, status, opened) VALUES (?, 1, 'open', ?)",
-                       (case_id, opened))
+            db.execute("INSERT INTO contacts (id, sender_key, address) VALUES (?, ?, ?)",
+                       (number, f"demo-{number}", box.encrypt(f"client{number}@example.com".encode()).decode()))
+            db.execute("INSERT INTO held_text (case_id, at, content) VALUES (?, ?, ?)",
+                       (case_id, opened, box.encrypt(b"Fake demo email: I need a cafe app").decode()))
+            db.execute("INSERT INTO case_facts (case_id, round, at, item, status, value) VALUES"
+                       " (?, 1, ?, 'goal', 'known', ?)", (case_id, opened, box.encrypt(b"cafe app").decode()))
+            db.execute("INSERT INTO cases (case_id, contact_id, status, opened) VALUES (?, ?, 'open', ?)",
+                       (case_id, number, opened))
     print(f"Demo data ready in {folder}: C-1 is READY, C-2 waits for approval.")
     print(f"Users: {', '.join(secrets)}. Password for all: {PASSWORD}")
     return flow

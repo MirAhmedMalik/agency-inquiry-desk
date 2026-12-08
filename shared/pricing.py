@@ -113,8 +113,11 @@ def build_quote(catalog: Catalog, items: list[Item]) -> Quote:
     doable = [i for i in items if i.label != "not_possible"]
     if not any(i.kind == "must" for i in doable):
         raise BadPrice("there is nothing we can offer as a must-have")
+    musts = [i for i in doable if i.kind == "must"]
+    # basic is a first phase: the must-haves that need no new work (all must-haves if there are none),
+    # so the three options still differ when every need is a must-have
     groups = {
-        "basic": [i for i in doable if i.kind == "must"],
+        "basic": [i for i in musts if i.label != "gap"] or musts,
         "standard": [i for i in doable if i.kind == "must" or i.label != "gap"],
         "complete": doable,
     }
