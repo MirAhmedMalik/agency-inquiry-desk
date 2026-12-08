@@ -21,6 +21,8 @@ def _is_error(row: dict) -> bool:
 
 
 def _is_attack(row: dict) -> bool:
+    if row["action"] == "permission" and row["actor"] == "unknown":
+        return False  # a page opened with no valid login is not an attack by staff
     return (row["action"], row["result"]) in ATTACK or row["action"].startswith("attack")
 
 
@@ -62,13 +64,16 @@ class Watchdog:
         if broken:
             trips["audit"] = "the audit chain check failed: " + "; ".join(broken[:3])
         notes = {**trips, **self._stuck(now), **self._silent(now)}
-        raised = []
+        raised, flipped = [], False
         with connect(self.db_path) as db:
             for kind, detail in notes.items():
                 if self._alert(db, kind, detail):
                     raised.append(kind)
             if trips and current_mode(db) == "normal":
                 db.execute("INSERT OR REPLACE INTO controls VALUES ('mode', 'safe')")
+                flipped = True
+        if flipped:  # every switch to safe mode is written down, even if its alert was already open
+            self.audit.append("watchdog", "mode.set", "safe", details={"by": "watchdog", "kinds": sorted(trips)})
         for kind in raised:
             tripped = kind in trips
             self.audit.append("watchdog", "watchdog.trigger", "safe_mode" if tripped else "alert",

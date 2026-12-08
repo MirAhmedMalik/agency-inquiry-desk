@@ -237,3 +237,32 @@ def test_deletion_needs_a_second_owner_and_removes_personal_details(world):
     with pytest.raises(Denied):                            # a token works once
         client_rights.erase(approvals, token, target, "C-1")
 
+
+
+def test_watchdog_ignores_logged_out_page_loads(world):
+    for _ in range(8):
+        with pytest.raises(Denied):
+            world.auth.require("not-a-token", "set_mode")
+    assert world.watchdog.run() == []
+    assert world.control.mode() == "normal"
+
+
+def test_watchdog_still_counts_denied_logged_in_staff(world):
+    token = world.login("cse")
+    for _ in range(6):
+        with pytest.raises(Denied):
+            world.auth.require(token, "set_mode")
+    assert "attacks" in world.watchdog.run()
+    assert world.control.mode() == "safe"
+
+
+def test_watchdog_records_every_switch_to_safe_mode(world):
+    with connect(world.db) as db:
+        db.execute("INSERT INTO llm_costs (at, case_id, agent, provider, model, usd)"
+                   " VALUES (?, 'C-1', 'matching', 'p', 'm', 0.9)", (world.clock.now().isoformat(),))
+    world.watchdog.run()
+    world.panel.set_mode(world.login("owner"), "normal", "test resume")
+    assert world.watchdog.run() == []  # its alert is still open, so no new alert
+    assert world.control.mode() == "safe"
+    flips = [r for r in world.audit.recent("0") if r["action"] == "mode.set" and r["actor"] == "watchdog"]
+    assert len(flips) == 2
