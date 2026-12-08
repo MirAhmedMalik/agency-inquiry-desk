@@ -1,8 +1,10 @@
 """Retention cleanup (spec 16.2), plain code, no LLM.
 Raw emails in mail/processed: 30 days. Case data: 90 days after the case is Closed, Declined or
 Cancelled, and 90 days after the last mail for a case that went cold. A project that is ready or
-handed off is never cold. The audit log is only pruned (AuditLog.prune keeps the chain valid). Runs once a week."""
+handed off is never cold. The audit log is only pruned (AuditLog.prune keeps the chain valid). Outbox mails and proposal PDFs of an erased case go with it. Runs once a week."""
 
+import re
+import shutil
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -71,15 +73,44 @@ def old_mail(mail_folder, now: datetime) -> list[Path]:
     return [f for f in folder.iterdir() if f.is_file() and f.stat().st_mtime <= limit]
 
 
+SAFE_ID = re.compile(r"^[A-Za-z0-9_-]+$")
+
+
+def erase_case_files(mail_folder, case_id: str) -> int:
+    """Delete the outbox mails (mail/outbox/<case>-*.eml) and the proposal folder
+    (proposals/<case>, next to mail/) of one case. Returns how many files went.
+    A case id with anything but letters, digits, - and _ is ignored (no path tricks)."""
+    if not SAFE_ID.match(str(case_id)):
+        return 0
+    mail = Path(mail_folder)
+    count = 0
+    if (mail / "outbox").is_dir():
+        for path in (mail / "outbox").glob(f"{case_id}-*.eml"):
+            try:
+                path.unlink()
+                count += 1
+            except OSError:
+                pass
+    work = mail.parent / "proposals" / case_id
+    if work.is_dir():
+        count += sum(1 for path in work.rglob("*") if path.is_file())
+        shutil.rmtree(work, ignore_errors=True)
+    return count
+
+
 def run(db_path, mail_folder, audit, now: datetime | None = None, apply: bool = True) -> dict:
     now = now or datetime.now(timezone.utc)
     cases, mails = due_cases(db_path, now), old_mail(mail_folder, now)
     if not apply:
         return {"cases": cases, "mail_files": len(mails)}
+    files = 0
     for case_id, why in cases:
         done = erase_rows(db_path, case_id)
         audit.append("system", "retention.erase", "deleted", case_id=case_id,
                      details={"why": why, **done})
+        files += erase_case_files(mail_folder, case_id)
+    if files:
+        audit.append("system", "retention.files", "deleted", details={"files": files})
     deleted = 0
     for path in mails:
         try:

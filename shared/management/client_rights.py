@@ -71,6 +71,9 @@ def erase(approvals: Approvals, token: str, target: Target, case_id: str) -> dic
         raise Denied("this is not the approved deletion")
     approvals.consume(token, target, "system")
     done = erase_rows(approvals.db_path, case_id)
+    from pathlib import Path
+    from shared.management.retention import erase_case_files  # inside: retention imports this module
+    done["files"] = erase_case_files(Path(approvals.db_path).parent / "mail", case_id)
     approvals.audit.append("system", "client_data.erase", "deleted", case_id=case_id, details=done)
     return done
 

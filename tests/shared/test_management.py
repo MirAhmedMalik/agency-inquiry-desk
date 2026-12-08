@@ -240,6 +240,33 @@ def test_deletion_needs_a_second_owner_and_removes_personal_details(world):
 
 
 
+def test_deletion_also_removes_outbox_mails_and_proposal_files(world):
+    approvals, box = rights_world(world)
+    from pathlib import Path
+    from shared.management import client_rights
+    base = Path(approvals.db_path).parent
+    (base / "mail" / "outbox").mkdir(parents=True, exist_ok=True)
+    mine = base / "mail" / "outbox" / "C-1-offer.eml"
+    other = base / "mail" / "outbox" / "C-2-offer.eml"
+    mine.write_text("x")
+    other.write_text("y")
+    (base / "proposals" / "C-1").mkdir(parents=True, exist_ok=True)
+    pdf = base / "proposals" / "C-1" / "proposal.pdf"
+    pdf.write_text("z")
+    with connect(world.db) as db:
+        secret_b = world.auth._insert(db, "owner_b", PASSWORD, ["owner"])
+    first = world.login("owner")
+    number, target = client_rights.propose_erase(approvals, first, "C-1")
+    world.clock.advance(seconds=60)
+    second = world.auth.login("owner_b", PASSWORD, totp_code(secret_b, int(world.clock.now().timestamp()) // 30))
+    token = approvals.decide(second, number, target.content_hash, True)
+    done = client_rights.erase(approvals, token, target, "C-1")
+    assert done["files"] == 2
+    assert not mine.exists() and not pdf.exists()
+    assert other.exists()                                  # another case's mail is untouched
+    assert world.audit.verify() == []
+
+
 def test_a_rejected_deletion_can_be_asked_again_as_version_2(world):
     approvals, box = rights_world(world)
     from shared.management import client_rights
