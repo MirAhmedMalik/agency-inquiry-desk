@@ -58,8 +58,15 @@ def erase(approvals: Approvals, token: str, target: Target, case_id: str) -> dic
             or target.content_hash != content_hash(request_text(case_id)):
         raise Denied("this is not the approved deletion")
     approvals.consume(token, target, "system")
+    done = erase_rows(approvals.db_path, case_id)
+    approvals.audit.append("system", "client_data.erase", "deleted", case_id=case_id, details=done)
+    return done
+
+
+def erase_rows(db_path, case_id: str) -> dict:
+    """The deletion itself, with no approval: used by erase() and by the retention cleanup."""
     done = {}
-    with connect(approvals.db_path) as db:
+    with connect(db_path) as db:
         if db.execute("SELECT 1 FROM cases WHERE case_id = ?", (case_id,)).fetchone() is None:
             raise Denied("no such case")
         for table in REMOVE:
@@ -80,6 +87,5 @@ def erase(approvals: Approvals, token: str, target: Target, case_id: str) -> dic
         db.execute("UPDATE cases SET status = 'erased' WHERE case_id = ?", (case_id,))
         db.execute("INSERT OR REPLACE INTO stops VALUES (?, 'client data deleted')", (case_id,))
     done["drafts"] = drafts
-    approvals.audit.append("system", "client_data.erase", "deleted", case_id=case_id, details=done)
     return done
 

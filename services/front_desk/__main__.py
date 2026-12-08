@@ -64,6 +64,8 @@ async def work(private_key, folder, audit) -> None:
     import time as _time
     from shared.management.watchdog import Watchdog
     watchdog, watchdog_last = Watchdog(folder / "main.db", audit), 0.0
+    from shared.management import retention
+    retention_last = -1e9
     from shared.settings import load_settings
     if load_settings().app_env == "test":  # scripted test approver: test mode only (spec 26.2)
         from shared.scripted_approver import ScriptedApprover
@@ -77,6 +79,9 @@ async def work(private_key, folder, audit) -> None:
             if _time.monotonic() - watchdog_last >= 60:  # cost, errors, attacks, stuck cases, silent agents
                 watchdog_last = _time.monotonic()
                 await asyncio.to_thread(watchdog.run)
+            if _time.monotonic() - retention_last >= 3600:  # cleanup of expired data, at most weekly (spec 16.2)
+                retention_last = _time.monotonic()
+                await asyncio.to_thread(retention.run_if_due, folder / "main.db", folder / "mail", audit)
             await retry_new(folder / f"{FRONT}.db", make_handler(holder), control, audit,
                             types=RETRY)
         except Exception as error:  # the loop never dies; the Watchdog counts these
