@@ -191,4 +191,7 @@ def build_app(ctx) -> Starlette:
     if getattr(ctx, "scope", None) is not None:
         from services.dashboard import scope_screens
         routes += scope_screens.routes(d, ctx.scope)
+    if getattr(ctx, "clients", None) is not None:
+        from services.dashboard import client_screens
+        routes += client_screens.routes(d, ctx.clients)
     return Starlette(routes=routes, middleware=[Middleware(LocalOnly)])

@@ -15,6 +15,7 @@ from shared.management.panel import Panel
 from shared.management.watchdog import Watchdog
 
 PASSWORD = "fake-test-password-1"  # pragma: allowlist secret
+WRONG_PASSWORD = "fake-wrong-password-9"  # pragma: allowlist secret
 
 
 @pytest.fixture
@@ -266,3 +267,67 @@ def test_watchdog_records_every_switch_to_safe_mode(world):
     assert world.control.mode() == "safe"
     flips = [r for r in world.audit.recent("0") if r["action"] == "mode.set" and r["actor"] == "watchdog"]
     assert len(flips) == 2
+
+
+# ---- dashboard page for client data (spec 16.3) ----
+
+def two_owners(world):
+    with connect(world.db) as db:
+        secret_b = world.auth._insert(db, "owner_b", PASSWORD, ["owner"])
+    first = world.login("owner")
+
+    def second():
+        world.clock.advance(seconds=60)
+        return world.auth.login("owner_b", PASSWORD, totp_code(secret_b, int(world.clock.now().timestamp()) // 30))
+    return first, second
+
+
+def test_page_deletion_needs_a_second_owner_and_then_deletes(world):
+    from services.dashboard import client_screens
+    approvals, box = rights_world(world)
+    first, second = two_owners(world)
+    message = client_screens.ask_to_erase(world.auth, approvals, first, "C-1", {"password": PASSWORD})
+    assert "second Owner" in message
+    number, version = client_screens.waiting(world.db, "C-1")
+    form = {"number": str(number), "password": PASSWORD}
+    with pytest.raises(Denied):   # the one who asked cannot approve
+        client_screens.approve_erase(world.auth, approvals, first, "C-1", form, world.db)
+    with connect(world.db) as db:
+        assert db.execute("SELECT status FROM cases").fetchone()[0] == "open"
+    done = client_screens.approve_erase(world.auth, approvals, second(), "C-1", form, world.db)
+    assert done.startswith("Deleted.")
+    with connect(world.db) as db:
+        assert db.execute("SELECT status FROM cases").fetchone()[0] == "erased"
+        assert db.execute("SELECT address FROM contacts").fetchone()[0] == "[deleted]"
+    assert client_screens.waiting(world.db, "C-1") is None
+
+
+def test_page_deletion_is_refused_with_a_wrong_password(world):
+    from services.dashboard import client_screens
+    approvals, box = rights_world(world)
+    first = world.login("owner")
+    with pytest.raises(Denied):
+        client_screens.ask_to_erase(world.auth, approvals, first, "C-1", {"password": WRONG_PASSWORD})
+    assert client_screens.waiting(world.db, "C-1") is None
+
+
+def test_page_approve_without_a_waiting_request_is_refused(world):
+    from services.dashboard import client_screens
+    approvals, box = rights_world(world)
+    first = world.login("owner")
+    with pytest.raises(ValueError):
+        client_screens.approve_erase(world.auth, approvals, first, "C-1",
+                                     {"number": "99", "password": PASSWORD}, world.db)
+
+
+def test_the_client_data_page_shows_what_is_held_and_the_delete_form(world):
+    from starlette.testclient import TestClient
+    from services.dashboard.app import build_app
+    approvals, box = rights_world(world)
+    ctx = SimpleNamespace(auth=world.auth, panel=world.panel, overview=world.overview, audit=world.audit,
+                          queue=None, clients=SimpleNamespace(approvals=approvals, box=box, db_path=world.db))
+    client = TestClient(build_app(ctx), base_url="http://127.0.0.1")
+    client.cookies.set("session", world.login("cse"))
+    page = client.get("/client/C-1")
+    assert page.status_code == 200 and "client@example.com" in page.text and "Ask to delete" in page.text
+    assert "C-1" in client.get("/client").text

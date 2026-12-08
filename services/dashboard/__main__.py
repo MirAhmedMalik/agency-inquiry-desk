@@ -23,8 +23,11 @@ if __name__ == "__main__":
     folder = data_dir(load_settings().app_env)
     audit = AuditLog(folder / "audit.db", folder / "audit.key")
     auth = StaffAuth(folder / "main.db", folder / "field.key", audit)
-    queue = ApprovalQueue(Approvals(auth), Fernet((folder / "field.key").read_bytes()))
+    box = Fernet((folder / "field.key").read_bytes())
+    approvals = Approvals(auth)
+    queue = ApprovalQueue(approvals, box)
     ctx = SimpleNamespace(auth=auth, panel=Panel(auth), overview=Overview(folder / "main.db", audit),
                           queue=queue, audit=audit, srs=SrsFlow(folder / "main.db", auth, queue),
-                          scope=ScopeDesk(folder / "main.db", auth))
+                          scope=ScopeDesk(folder / "main.db", auth),
+                          clients=SimpleNamespace(approvals=approvals, box=box, db_path=folder / "main.db"))
     uvicorn.run(build_app(ctx), host="127.0.0.1", port=PORT, log_level="warning")
