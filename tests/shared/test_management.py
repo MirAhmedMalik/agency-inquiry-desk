@@ -331,3 +331,38 @@ def test_the_client_data_page_shows_what_is_held_and_the_delete_form(world):
     page = client.get("/client/C-1")
     assert page.status_code == 200 and "client@example.com" in page.text and "Ask to delete" in page.text
     assert "C-1" in client.get("/client").text
+
+def test_page_block_sender_blocks_the_case_sender(world):
+    from services.dashboard import client_screens
+    rights_world(world)
+    with pytest.raises(Denied):   # a CSE may not block senders
+        client_screens.block_sender(world.panel, world.login("cse"), "C-1", {"reason": "spam"}, world.db)
+    with pytest.raises(ValueError):
+        client_screens.block_sender(world.panel, world.login("owner"), "C-1", {"reason": " "}, world.db)
+    message = client_screens.block_sender(world.panel, world.login("owner"), "C-1", {"reason": "spam"}, world.db)
+    assert "blocked" in message
+    with connect(world.db) as db:
+        assert db.execute("SELECT reason FROM blocked_senders WHERE sender_key = 'fp'").fetchone()[0] == "spam"
+    assert any(r["action"] == "blocklist.add" for r in world.audit.recent("0"))
+
+
+def test_an_erased_client_cannot_be_blocked(world):
+    from services.dashboard import client_screens
+    rights_world(world)
+    with connect(world.db) as db:
+        db.execute("UPDATE contacts SET sender_key = 'erased:C-1'")
+    with pytest.raises(ValueError):
+        client_screens.block_sender(world.panel, world.login("owner"), "C-1", {"reason": "spam"}, world.db)
+
+
+def test_the_block_button_shows_only_to_those_who_may_block(world):
+    from starlette.testclient import TestClient
+    from services.dashboard.app import build_app
+    approvals, box = rights_world(world)
+    ctx = SimpleNamespace(auth=world.auth, panel=world.panel, overview=world.overview, audit=world.audit,
+                          queue=None, clients=SimpleNamespace(approvals=approvals, box=box, db_path=world.db))
+    client = TestClient(build_app(ctx), base_url="http://127.0.0.1")
+    client.cookies.set("session", world.login("cse"))
+    assert "Block this sender" not in client.get("/client/C-1").text
+    client.cookies.set("session", world.login("owner"))
+    assert "Block this sender" in client.get("/client/C-1").text
