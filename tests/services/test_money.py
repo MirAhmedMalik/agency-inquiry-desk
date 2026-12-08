@@ -212,3 +212,29 @@ def test_price_approval_belongs_to_the_owner_with_four_eyes():
     rule = rules()["actions"]["approve_price"]
     assert rule["roles"] == ["owner"] and rule["four_eyes"]
     assert (ROOT / "config" / "estimate.toml").exists()
+
+
+def test_tiers_differ_even_when_every_need_is_a_must_have():
+    musts = estimator.estimate(CATALOG, [
+        Item("R1", "Show the food menu", "must", "covered", "SOL-01.D1"),
+        Item("R2", "Show our logo and colors", "must", "configurable", "SOL-01.C1"),
+        Item("R3", "Give reward points to repeat restaurant guests", "must", "gap"),
+    ])
+    quote = build_quote(CATALOG, musts)
+    basic, standard, complete = (quote.options[k] for k in ("basic", "standard", "complete"))
+    assert basic.price == 120000 + 8000
+    assert not any(line.name == "New work" for line in basic.lines)
+    assert standard.price == complete.price > basic.price
+    assert any(line.name == "New work" for line in standard.lines)
+    pricing.verify(CATALOG, quote)
+
+
+def test_when_every_must_have_is_new_work_basic_still_holds_it():
+    gaps = estimator.estimate(CATALOG, [
+        Item("R1", "Give reward points to repeat restaurant guests", "must", "gap"),
+        Item("R2", "Show our logo and colors", "nice", "configurable", "SOL-01.C1"),
+    ])
+    quote = build_quote(CATALOG, gaps)
+    assert quote.options["basic"].reqs == ("R1",)
+    assert any(line.name == "New work" for line in quote.options["basic"].lines)
+    pricing.verify(CATALOG, quote)
