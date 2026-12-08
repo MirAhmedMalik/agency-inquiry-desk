@@ -211,4 +211,7 @@ def build_app(ctx) -> Starlette:
     if getattr(ctx, "clients", None) is not None:
         from services.dashboard import client_screens
         routes += client_screens.routes(d, ctx.clients)
+    if getattr(ctx, "after_deal", None) is not None:
+        from services.dashboard import hours_screens
+        routes += hours_screens.routes(d, ctx.after_deal)
     return Starlette(routes=routes, middleware=[Middleware(LocalOnly)])
