@@ -9,6 +9,9 @@ import pytest
 from mcp.client import Client
 
 from mcp_servers.backends import FakeCalendar, FakeGitHub, RealCalendar, RealGitHub, Refused
+from shared.config import _load
+
+OWNER = _load("handoff.toml")["allowed_owner"]  # the tests follow the configured account
 from mcp_servers.handoff_server import HandoffTools, build_server
 from services.back_office import handoff as handoff_module
 from services.back_office.agents.ops_review import Question
@@ -34,7 +37,7 @@ def ready(world):  # noqa: F811
     flow.answer_question(ids[0])
     flow.ops_signoff(world.login("ops_lead"), "C-1")
     agents = AgentAuth(world.queue.approvals, world.audit)
-    github, calendar = FakeGitHub(), FakeCalendar()
+    github, calendar = FakeGitHub(owner=OWNER), FakeCalendar()
     tools = HandoffTools(flow.db_path, agents, world.audit, github, calendar, world.clock)
     handoff = handoff_module.Handoff(flow, world.queue)
     plan = handoff.build_plan("C-1")
@@ -102,7 +105,7 @@ def test_a_failed_step_is_finished_on_restart_never_repeated(ready):
 
 def test_a_crash_after_creating_but_before_noting_is_found_not_repeated(ready):
     # the repo exists, and the ledger only says "started" (the crash happened in between)
-    ready.github.create_repo("TEST-ACCOUNT", "case-c-1-srs", True)
+    ready.github.create_repo(OWNER, "case-c-1-srs", True)
     with connect(ready.flow.db_path) as db:
         db.execute("INSERT INTO handoff_actions (case_id, key, kind, status)"
                    " VALUES ('C-1', 'repo', 'repo', 'started')")
@@ -175,15 +178,15 @@ def test_the_agent_cannot_choose_names_paths_or_make_things_public(ready):
 
 
 def test_the_fakes_refuse_public_or_foreign_repos_and_overwrites():
-    github, calendar = FakeGitHub(), FakeCalendar()
+    github, calendar = FakeGitHub(owner=OWNER), FakeCalendar()
     with pytest.raises(Refused):
-        github.create_repo("TEST-ACCOUNT", "x", False)
+        github.create_repo(OWNER, "x", False)
     with pytest.raises(Refused):
         github.create_repo("someone-else", "x", True)
-    github.create_repo("TEST-ACCOUNT", "x", True)
-    github.put_file("TEST-ACCOUNT", "x", "README.md", "one")
+    github.create_repo(OWNER, "x", True)
+    github.put_file(OWNER, "x", "README.md", "one")
     with pytest.raises(Refused):
-        github.put_file("TEST-ACCOUNT", "x", "README.md", "two")
+        github.put_file(OWNER, "x", "README.md", "two")
     with pytest.raises(Refused):
         calendar.create_event("someone-elses-calendar", "m", "t", "2026-12-12")
 
