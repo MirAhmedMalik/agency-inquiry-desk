@@ -268,3 +268,17 @@ def test_srs_can_be_rebuilt_from_saved_data():
         __import__("dataclasses").asdict(original))))
     assert again == original and again.fingerprint() == original.fingerprint()
     assert model.render_technical(again) == model.render_technical(original)
+
+
+def test_the_plan_does_not_change_when_it_is_rebuilt_on_a_later_day(ready):
+    """An approval must not go stale overnight: the start is the last sign-off day."""
+    from datetime import timedelta
+    first = ready.handoff.build_plan("C-1")
+    clock = ready.world.clock
+    real_now = clock.now
+    clock.now = lambda: real_now() + timedelta(days=5)
+    try:
+        later = ready.handoff.build_plan("C-1")
+    finally:
+        clock.now = real_now
+    assert later.text() == first.text() and later.hash() == first.hash()
