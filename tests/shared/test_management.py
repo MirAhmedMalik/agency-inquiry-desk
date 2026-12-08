@@ -240,6 +240,33 @@ def test_deletion_needs_a_second_owner_and_removes_personal_details(world):
 
 
 
+def test_a_rejected_deletion_can_be_asked_again_as_version_2(world):
+    approvals, box = rights_world(world)
+    from shared.management import client_rights
+    with connect(world.db) as db:
+        secret_b = world.auth._insert(db, "owner_b", PASSWORD, ["owner"])
+    first = world.login("owner")
+    number, target = client_rights.propose_erase(approvals, first, "C-1")
+    assert target.version == 1
+    world.clock.advance(seconds=60)
+    second = world.auth.login("owner_b", PASSWORD, totp_code(secret_b, int(world.clock.now().timestamp()) // 30))
+    approvals.decide(second, number, target.content_hash, False, "not now")
+    number2, target2 = client_rights.propose_erase(approvals, first, "C-1")
+    assert number2 != number and target2.version == 2
+    token = approvals.decide(second, number2, target2.content_hash, True)
+    done = client_rights.erase(approvals, token, target2, "C-1")
+    assert done["held_text"] == 1
+
+
+def test_a_second_deletion_request_is_refused_while_one_is_waiting(world):
+    approvals, box = rights_world(world)
+    from shared.management import client_rights
+    first = world.login("owner")
+    client_rights.propose_erase(approvals, first, "C-1")
+    with pytest.raises(Denied):
+        client_rights.propose_erase(approvals, first, "C-1")
+
+
 def test_watchdog_ignores_logged_out_page_loads(world):
     for _ in range(8):
         with pytest.raises(Denied):

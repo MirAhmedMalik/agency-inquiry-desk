@@ -15,7 +15,13 @@ def paths(ctx):
 def test_client_routes_are_added_with_the_client_tools():
     found = paths(SimpleNamespace(auth=None, panel=None, clients=object()))
     assert {"/client", "/client/{case}", "/client/{case}/request_erase",
-            "/client/{case}/approve_erase"} <= found
+            "/client/{case}/approve_erase", "/client/{case}/reject_erase"} <= found
+
+
+def test_rejecting_a_deletion_needs_a_reason():
+    import pytest
+    with pytest.raises(ValueError):
+        client_screens.reject_erase(None, None, "t", "C-1", {"number": "1", "reason": "  "}, None)
 
 
 def test_no_client_routes_without_the_client_tools():

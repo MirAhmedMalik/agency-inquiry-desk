@@ -48,7 +48,19 @@ def view(approvals: Approvals, box: Fernet, session: str, case_id: str) -> dict:
 
 def propose_erase(approvals: Approvals, session: str, case_id: str) -> tuple[int, Target]:
     who = approvals.auth.require(session, "delete_client_data", case_id)
-    target = Target("approve_data_deletion", case_id, "erase", 1, content_hash(request_text(case_id)))
+    import sqlite3
+    from shared.auth import Denied
+    db = sqlite3.connect(approvals.db_path)
+    try:
+        last = db.execute("SELECT MAX(version) FROM approvals WHERE case_id = ? AND item = 'erase'",
+                          (case_id,)).fetchone()[0] or 0
+        open_one = db.execute("SELECT 1 FROM approvals WHERE case_id = ? AND item = 'erase'"
+                              " AND status = 'waiting'", (case_id,)).fetchone()
+    finally:
+        db.close()
+    if open_one:
+        raise Denied("a deletion request is already waiting")
+    target = Target("approve_data_deletion", case_id, "erase", last + 1, content_hash(request_text(case_id)))
     return approvals.request(target, {f"staff:{who.name}"}), target
 
 

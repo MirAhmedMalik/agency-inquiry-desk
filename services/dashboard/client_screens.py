@@ -53,6 +53,20 @@ def approve_erase(auth, approvals, token: str, case_id: str, form: dict, db_path
     return "Deleted. " + ", ".join(f"{table} {count}" for table, count in done.items())
 
 
+def reject_erase(auth, approvals, token: str, case_id: str, form: dict, db_path) -> str:
+    number = int(form["number"])
+    reason = form.get("reason", "").strip()
+    if not reason:
+        raise ValueError("say why you reject it")
+    row = waiting(db_path, case_id, number)
+    if row is None:
+        raise ValueError("no waiting deletion request for this case")
+    auth.reenter_password(token, form["password"])
+    target = target_for(case_id, row[1])
+    approvals.decide(token, number, target.content_hash, False, reason)
+    return f"Deletion request {number} for {case_id} rejected. It can be asked for again."
+
+
 def block_sender(panel, token: str, case_id: str, form: dict, db_path) -> str:
     reason = form.get("reason", "").strip()
     if not reason:
@@ -128,6 +142,10 @@ def routes(dash, rights) -> list[Route]:
                 form = pages.form(f"/client/{safe}/approve_erase", csrf,
                                   f"<input type=hidden name=number value={pending[0]}>{password}",
                                   "Approve and delete")
+                form += pages.form(f"/client/{safe}/reject_erase", csrf,
+                                   f"<input type=hidden name=number value={pending[0]}>{password}"
+                                   '<input name=reason placeholder="why reject" required>',
+                                   "Reject")
             else:
                 form = pages.form(f"/client/{safe}/request_erase", csrf, password,
                                   "Ask to delete this client's data")
@@ -165,6 +183,9 @@ def routes(dash, rights) -> list[Route]:
             Route("/client/{case}/approve_erase", act(
                 lambda case, form, token: approve_erase(auth(), rights.approvals, token, case, form,
                                                         rights.db_path)), methods=["POST"]),
+            Route("/client/{case}/reject_erase", act(
+                lambda case, form, token: reject_erase(auth(), rights.approvals, token, case, form,
+                                                       rights.db_path)), methods=["POST"]),
             Route("/client/{case}/unblock_sender", act(
                 lambda case, form, token: unblock_sender(dash.ctx.panel, token, case, form,
                                                          rights.db_path)), methods=["POST"]),
