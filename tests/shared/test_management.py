@@ -445,3 +445,32 @@ def test_the_viewer_may_use_the_log_pages(world):
     client = log_client(world, "viewer")
     assert client.get(f"/audit/row/{seq}").status_code == 200
     assert client.get("/audit/replay/C-1").status_code == 200
+
+def test_an_owner_can_unblock_a_sender_and_it_is_logged(world):
+    from services.dashboard import client_screens
+    rights_world(world)
+    owner = world.login("owner")
+    client_screens.block_sender(world.panel, owner, "C-1", {"reason": "spam"}, world.db)
+    with pytest.raises(Denied):
+        client_screens.unblock_sender(world.panel, world.login("cse"), "C-1", {"reason": "mistake"}, world.db)
+    assert client_screens.is_blocked(world.db, "C-1")
+    message = client_screens.unblock_sender(world.panel, owner, "C-1", {"reason": "mistake"}, world.db)
+    assert "unblocked" in message and not client_screens.is_blocked(world.db, "C-1")
+    assert any(r["action"] == "blocklist.remove" for r in world.audit.recent("0"))
+    with pytest.raises(ValueError):
+        client_screens.unblock_sender(world.panel, owner, "C-1", {"reason": "mistake"}, world.db)
+
+
+def test_the_page_offers_unblock_for_a_blocked_sender(world):
+    from starlette.testclient import TestClient
+    from services.dashboard import client_screens
+    from services.dashboard.app import build_app
+    approvals, box = rights_world(world)
+    ctx = SimpleNamespace(auth=world.auth, panel=world.panel, overview=world.overview, audit=world.audit,
+                          queue=None, clients=SimpleNamespace(approvals=approvals, box=box, db_path=world.db))
+    client = TestClient(build_app(ctx), base_url="http://127.0.0.1")
+    owner = world.login("owner")
+    client.cookies.set("session", owner)
+    client_screens.block_sender(world.panel, owner, "C-1", {"reason": "spam"}, world.db)
+    page = client.get("/client/C-1").text
+    assert "Unblock this sender" in page and "/client/C-1/block_sender" not in page

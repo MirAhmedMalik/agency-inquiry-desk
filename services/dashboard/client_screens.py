@@ -68,6 +68,25 @@ def block_sender(panel, token: str, case_id: str, form: dict, db_path) -> str:
     return f"The sender of {case_id} is blocked. New emails from them are ignored."
 
 
+def is_blocked(db_path, case_id: str) -> bool:
+    with connect(db_path) as db:
+        return db.execute("SELECT 1 FROM cases c JOIN contacts p ON p.id = c.contact_id JOIN blocked_senders b"
+                          " ON b.sender_key = p.sender_key WHERE c.case_id = ?", (case_id,)).fetchone() is not None
+
+
+def unblock_sender(panel, token: str, case_id: str, form: dict, db_path) -> str:
+    reason = form.get("reason", "").strip()
+    if not reason:
+        raise ValueError("write why")
+    with connect(db_path) as db:
+        row = db.execute("SELECT p.sender_key FROM cases c JOIN contacts p ON p.id = c.contact_id"
+                         " WHERE c.case_id = ?", (case_id,)).fetchone()
+    if row is None:
+        raise ValueError("no such case")
+    panel.unblock_sender(token, row[0], reason[:300])
+    return f"The sender of {case_id} is unblocked. New emails from them are read again."
+
+
 def routes(dash, rights) -> list[Route]:
     from services.dashboard import pages
     from services.dashboard.app import csrf_for
@@ -115,7 +134,12 @@ def routes(dash, rights) -> list[Route]:
             body += ("<h2>Delete this client's data</h2><p>This removes the address and everything the "
                      "client wrote. The case number and the audit log stay. A first Owner asks and a "
                      "second Owner approves. A wrong password ends your session.</p>" + form)
-        if seen["status"] != "erased" and "block_sender" in dash.ctx.auth.allowed_actions(token)[1]:
+        may_block = seen["status"] != "erased" and "block_sender" in dash.ctx.auth.allowed_actions(token)[1]
+        if may_block and is_blocked(rights.db_path, case):
+            body += ("<h2>This sender is blocked</h2><p>New emails from this address are ignored.</p>"
+                     + pages.form(f"/client/{escape(case)}/unblock_sender", csrf_for(token),
+                                  '<input name=reason placeholder="why" required>', "Unblock this sender"))
+        elif may_block:
             body += ("<h2>Block this sender</h2><p>New emails from this address are ignored.</p>"
                      + pages.form(f"/client/{escape(case)}/block_sender", csrf_for(token),
                                   '<input name=reason placeholder="why" required>', "Block this sender"))
@@ -141,6 +165,9 @@ def routes(dash, rights) -> list[Route]:
             Route("/client/{case}/approve_erase", act(
                 lambda case, form, token: approve_erase(auth(), rights.approvals, token, case, form,
                                                         rights.db_path)), methods=["POST"]),
+            Route("/client/{case}/unblock_sender", act(
+                lambda case, form, token: unblock_sender(dash.ctx.panel, token, case, form,
+                                                         rights.db_path)), methods=["POST"]),
             Route("/client/{case}/block_sender", act(
                 lambda case, form, token: block_sender(dash.ctx.panel, token, case, form,
                                                        rights.db_path)), methods=["POST"])]
