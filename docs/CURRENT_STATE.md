@@ -169,3 +169,6 @@ Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object { $_.Co
 - [Tue 8 Dec 23:04] New chat 8 Dec 23:02: push confirmed (b9edfba..4714a8c), git status clean. Checking CI on PR #15; next is Overleaf rebuild.
 - [Tue 8 Dec 23:07] CI green on PR #15 (4714a8c), not merged. Now rebuilding report.tex in Overleaf.
 - [Tue 8 Dec 23:07] Overleaf rebuild done: 5 pages, copied to docs\REPORT_IEEE.pdf, committing and pushing. NEXT #3 done after CI green; then NEXT #4 demo video.
+- [Tue 8 Dec 23:21] DECIDED by Ayan 8 Dec 23:21: demo video clips 3-6 DROPPED; all LLM runs needing 'go' DROPPED (sealed clients, remaining dev-client stages, M01-M03, 32 agent attacks, more real-account runs). Do not propose again. LLM_MODE=replay. Next: merge PR #15, then repo public only right before submitting.
+- [Tue 8 Dec 23:30] PR #15 MERGED into main (branch kept). Ayan now checking by eye: repo aid-agency-bot/case-c-1-srs (3 files, 3 issues) and agency calendar (kickoff + 3 milestones). No re-run needed.
+- [Tue 8 Dec 23:37] Ayan verified repo, 3 issues and calendar events by eye. BUILD DONE. Left: README + presentation (<=20 slides, 20 min), done by teammate with TEAMMATE_PROMPT.md. No live demo unless professor asks (renew GitHub/Calendar tokens, LLM_MODE=live). Before going public: decide about CURRENT_STATE.md.
