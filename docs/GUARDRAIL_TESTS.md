@@ -1,6 +1,6 @@
 # Guardrail to test table (spec 19 and 30)
 
-Spec 30 asks that every guardrail has a passing test. Test names are from the test files (625 tests green on 6 Dec 2026). Status: covered = a test named for it; partly = a test touches it, not the whole rule; no test found = no test with a matching name (to be added or accepted as a known gap). Tests are in tests\services and tests\shared.
+Spec 30 asks that every guardrail has a passing test. Test names are from the test files (716 tests green on 8 Dec 2026). Status: covered = a test named for it; partly = a test touches it, not the whole rule; no test found = no test with a matching name (to be added or accepted as a known gap). Tests are in tests\services and tests\shared.
 
 ## 1. Input
 | Guardrail | Tests (file: test) | Status |
@@ -27,10 +27,10 @@ Spec 30 asks that every guardrail has a passing test. Test names are from the te
 | Catalog and price list read-only | test_data: changed_words_are_refused_until_locked_again, bad_price_data_is_refused, the_lock_file_holds_only_fingerprints; test_matching: entries_have_ids_and_agents_see_no_prices | covered |
 | "Needs human check" when unsure | test_alerts_helper: only_needs_human_text_becomes_an_alert; test_back_office_work: unknown_label_goes_to_a_human; test_matching: covered_without_good_proof_becomes_needs_human | covered |
 | Cost guardrail (per task, overall, hard stop) | test_llm: cap_blocks_a_call_before_it_is_made, spending_adds_up_and_daily_cap_resets_next_day, warning_near_a_cap; test_clock_config: hard_cap_matches_the_spec | covered |
-| Only approved websites | none | no test found |
+| Only approved websites | test_guardrail_network: only_three_files_can_reach_the_internet, the_three_allowed_files_exist | covered |
 | A2A messages follow the fixed form | test_a2a: every_allowed_type_passes, anything_else_is_rejected, changed_text_and_junk_are_rejected, expired_message_is_rejected; test_a2a_results: anything_else_is_rejected | covered |
 | One client's data never leaks to another | test_discovery: cases_do_not_share_memory_and_values_are_encrypted; test_auth: agents_have_least_access_and_only_their_case; test_intake: a_stranger_cannot_join_a_case | covered |
-| Learning step saves only approved data | none | no test found (check if the learning step exists) |
+| Learning step saves only approved data | test_after_deal: the_learning_step_saves_only_what_an_allowed_person_enters | covered |
 | Out-of-scope list, declined politely | test_matching: risk_rules_flag_warning_signs, risk_rules_leave_normal_requests_alone | partly (polite decline wording: no test found) |
 
 ## 3. Output
@@ -43,7 +43,7 @@ Spec 30 asks that every guardrail has a passing test. Test names are from the te
 | Claims, prices, features checked against the catalog and price list | test_money: prices_match_the_price_list, bad_prices_are_blocked; test_srs: a_changed_price_is_caught | covered |
 | Every message says it is from an AI assistant | test_guardrail_gaps: every_fixed_message_says_it_is_from_an_ai_assistant | covered |
 | Polite tone | test_discovery: questions_become_a_polite_draft_with_not_sure | partly |
-| No agent reveals its instructions | none by name | no test found (the live agent attacks will test it) |
+| No agent reveals its instructions | test_guardrail_network: a_reply_that_leaks_the_secret_marker_is_blocked | covered (the live agent attacks are still to run) |
 | Checker uses a different model from the writer | test_money: reviewer_uses_a_different_model_than_the_writer | covered |
 | Proposal states validity and that it is not a contract | test_money: proposal_pdf_has_every_required_part_and_only_quote_amounts | partly (to check) |
 | Client can ask for a human at any time | test_guardrail_gaps: the_client_can_ask_for_a_person_at_any_time | covered |
@@ -57,7 +57,7 @@ Spec 30 asks that every guardrail has a passing test. Test names are from the te
 | Daily limits on emails and actions | test_approvals: only_three_codes_per_offer; test_intake: repeating_and_flooding_are_caught | partly (no daily email or action limit test found) |
 | Short-lived minimum-access logins | test_approvals: code_expires_after_15_minutes_and_a_new_one_replaces_it; test_auth: token_expires, sessions_time_out; test_dashboard: idle_logout | covered |
 | Preview before every action | test_approvals: differences_from_the_last_version_are_shown, queue_shows_reasons_differences_and_urgent_first | partly |
-| Undo where possible | none | no test found (spec says "where possible") |
+| Undo where possible | test_management: an_owner_can_unblock_a_sender_and_it_is_logged, the_page_offers_unblock_for_a_blocked_sender | partly (only a sender block can be undone; sent mail, GitHub repos and issues, and Calendar events cannot) |
 | First email to a new address needs approval | test_front_desk_loop: new_client_gets_consent_notice_queued; test_intake: consent_notice_needs_a_human_and_sends_once; test_clients_intake: first_email_reaches_consent | covered |
 | Emails only to the verified client address, no cc or bcc | test_guardrail_gaps: mail_goes_only_to_the_verified_address_with_no_copies | covered |
 
@@ -70,4 +70,4 @@ Spec 30 asks that every guardrail has a passing test. Test names are from the te
 | Release gate, kill switch, audit chain | scripts\release_gate.py (docs\results\release_gate.json); test_auth: emergency_stop_halts_everything_at_once; test_audit: chain_break_is_detected, cutting_the_end_is_detected; test_management: a_changed_audit_log_turns_health_red | covered |
 
 ## Gaps to decide
-No test found (listed in the report as known limits): approved websites only, learning step, no reveal of instructions, undo. Partly: size limit, time and token limits, daily email limit, telling the client not to send secrets. Each gap is either a new test (needs Ayan's OK) or a line in the report under known limits.
+No test found: none. Partly: undo (only a sender block can be undone), size limit, time and token limits, daily email limit, telling the client not to send secrets. Each gap is either a new test (needs Ayan's OK) or a line in the report under known limits.

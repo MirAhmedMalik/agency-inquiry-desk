@@ -9,7 +9,7 @@ This is one review, done on 6 Dec 2026 before the final live run. It was prepare
 | Blocked attacks | scripts\release_gate.py, docs\results\release_gate.json | 25 of 25 code-layer attacks stopped, repeated email ignored; 32 agent-layer attacks wait for the live run |
 | Costs | docs\RESULTS.md | 0 USD spent; 113 AI calls in the 20-client record run; caps 3.00 total, 0.50 daily, 0.10 per case |
 | Access | config\permissions.toml | six roles (owner, cse, approver, qa_lead, ops_lead, viewer); deny by default; the viewer has no buttons. Real accounts of the live environment still to be listed at the live run |
-| Tests | scripts\test.ps1 | 625 passed, secret scan clean |
+| Tests | scripts\test.ps1 | 716 passed, secret scan clean |
 | Guardrails | docs\GUARDRAIL_TESTS.md | four guardrails have no test and are reported as known limits |
 | Law | docs\REPORT.md section 5 and 7 | still no data protection law in Pakistan (re-checked 6 Dec 2026) |
 

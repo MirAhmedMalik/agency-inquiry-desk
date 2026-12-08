@@ -23,7 +23,7 @@ Checked 6 Dec 2026 against secondary sources (not the owasp.org pages themselves
 |---|---|
 | Govern | docs\policies (4 pages), role table, docs\RISK_REGISTER.md, audit log, docs\RUNBOOK.md |
 | Map | Risk register (48 risks), docs\DIAGRAMS.md (system, threat map, process), docs\agent_cards |
-| Measure | 625 tests, replay check of 20 clients, scripts\release_gate.py, docs\RESULTS.md |
+| Measure | 716 tests, replay check of 20 clients, scripts\release_gate.py, docs\RESULTS.md |
 | Manage | Approvals, emergency stop and resume, pause and take over, retry loop, backup and restore |
 
 Not done: mapping to the 12 risks named in NIST AI 600-1 (list not retrieved).

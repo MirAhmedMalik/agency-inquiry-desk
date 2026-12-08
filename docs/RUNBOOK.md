@@ -56,7 +56,7 @@ Run the hidden Read-Host block that rewrites the GEMINI_API_KEY line in .env. Ne
 ## 9. Checks
 - All tests (about 3 minutes, includes the secret scan): .\scripts\test.ps1
 - Replay check of the 20 dev clients (no key, no AI call): .\.venv\Scripts\python.exe scripts\run_dev_clients_replay.py
-- Demo page (no key): .\.venv\Scripts\python.exe scripts\build_demo.py --tests 621
+- Demo page (no key): .\.venv\Scripts\python.exe scripts\build_demo.py --tests 716
 - Demo dashboard: scripts\demo_dashboard.py with build, start or code <user>. Close the dashboard window before a rebuild.
 
 ## 10. Known limits (see the report)
@@ -73,7 +73,7 @@ Restore (stop Front Desk, Back Office and the dashboard first):
     2. Copy the files from the chosen backups\ folder back into var\<env>, keeping the sub folder keys\.
     3. Run .\.venv\Scripts\python.exe scripts\check_audit.py to check the audit chain.
     4. Start the services again.
-Limits: the copies are not encrypted (spec asks for encrypted backups), so keep them on the USB drive and use BitLocker. Retention (spec 16.2): backups follow the same rules as the data. Check a backup with: .\.venv\Scripts\python.exe scripts\verify_backup.py (file hashes plus the audit chain on the copy).
+Encrypted copy: run backup.py --encrypt (it asks for a passphrase of at least 12 characters; the passphrase is never stored, so keep it safe). Restore it with scripts\restore_backup.py (same passphrase). Plain copies are not encrypted, so keep those on the USB drive and use BitLocker. Retention (spec 16.2): backups follow the same rules as the data. Check a backup with: .\.venv\Scripts\python.exe scripts\verify_backup.py (file hashes plus the audit chain on the copy).
 
 ## 12. Incident (spec 21.7, policy 5)
 1. Stop it: EMERGENCY STOP (section 7). Not during a planned live run unless it is a real incident: agent keys stay cancelled afterwards. For a smaller problem set Mode to safe.
